@@ -14,7 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
     /// <summary>
     /// One candy (all kinds are this one projectile). ai[0] = the kind (CandyKind), ai[1] = the style (0..9: row * 5 + column inside the kind's two rows
     /// of Candy.png), ai[2] = 0 normal, 1 = "break now" (the owner pushed it out because of the cap or the enemy it hung on was pushed out; every machine sees it and breaks it), 2 = blue stuck to a block, 3 + n = blue stuck to enemy n (the velocity then holds the offset from the enemy's center).
-    /// Red: falls and goes off in a small AoE (CandyBlastProjectile) when it touches a block. Green: waits on the ground, drifts to a player and heals
+    /// Red: falls and goes off in a small AoE (CandyBlastProjectile) when it touches a block OR an enemy other than the one it popped out of (SourceNpc, ignored for its whole life; the owner's client sees the touch, sets ai[2] = 2 and every machine then goes off). Green: waits on the ground, drifts to a player and heals
     /// him 5. Yellow: the same, but gives Sugar Rush (+2 s each, max 10 s). Blue: sticks to the first enemy it touches (after a short delay) or to a block, and an enemy that touches a block-stuck one takes it; stuck to an enemy it hurts it every BlueHitIntervalTicks for BlueDamageMultiplier of the sword's damage (up to BlueMaxPerEnemy per player on one enemy, the oldest comes off). Every candy breaks when its lifetime runs out.
     /// MULTIPLAYER: the owner's client decides what spawns (kind, style, velocity, the cap). Every machine runs the same physics and the same timers
     /// (a bounce or settle is corrected by the owner's netUpdate) and draws the same look from ai. ANY player can pick up a green or yellow candy:
@@ -340,6 +340,24 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             Projectile.netUpdate = true;
         }
 
+        // Owner's client: a red candy touches an enemy that is not the one it popped out of.
+        bool TouchesOtherEnemy()
+        {
+            int reach = (int)CandyCaneSwordTuning.RedEnemyReach;
+            Rectangle box = Projectile.Hitbox;
+            box.Inflate(reach, reach);
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC npc = Main.npc[i];
+                if (i == SourceNpc)
+                    continue; // the first enemy is ignored
+                if (!npc.active || npc.life <= 0 || npc.friendly || (!npc.CanBeChasedBy() && npc.type != NPCID.TargetDummy) || !box.Intersects(npc.Hitbox))
+                    continue;
+                return true;
+            }
+            return false;
+        }
+
         // ---- every machine ----
 
         void Start()
@@ -367,6 +385,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             }
             if (kind == CandyKind.Blue && StepBlue())
                 return;
+            if (kind == CandyKind.Red)
+            {
+                if (State == 2)
+                {
+                    Explode(); // the owner saw it touch a second enemy (every machine goes off; only the owner spawns the damage)
+                    return;
+                }
+                if (CandyCaneSwordTuning.RedExplodeOnEnemy && Projectile.owner == Main.myPlayer && TouchesOtherEnemy())
+                {
+                    Projectile.ai[2] = 2f;
+                    Projectile.netUpdate = true; // the others hear it and go off next tick
+                    return;
+                }
+            }
 
             bool magnet = false;
             if (CandyKinds.IsPickup(kind) && Age >= CandyCaneSwordTuning.PickupDelayTicks && !Claimed)

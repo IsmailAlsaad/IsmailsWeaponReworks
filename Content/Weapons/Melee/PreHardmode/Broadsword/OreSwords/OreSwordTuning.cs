@@ -34,6 +34,9 @@
         public static float FlareLight => 0.3f;
         public static int FlareMax => 24;               // flares alive at once per player (one more removes the oldest)
 
+        // ---- hit camera shake ----
+        public static float HitShake => 2f;             // camera punch on every hit (the blade scales it by 0.6 without a charge, so 2 is a punch of 1.2); 0 = none
+
         // ---- hit sound (Assets/Sounds/MetalSword/MetalSword1..N) ----
         public static int HitSoundCount => 3;           // how many MetalSword files there are (MetalSword1 to MetalSwordN)
         public static float HitSoundVolume => 0.8f;

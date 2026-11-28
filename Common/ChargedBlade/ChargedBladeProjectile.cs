@@ -66,6 +66,20 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         protected virtual void DrawAfterBlade(ChargedBladePose pose) { }
         /// <summary>Owner's client, for every true melee hit, before the charge changes. 'fullBefore' = the sword was already fully charged before this swing (the swing that fills it does not count).</summary>
         protected virtual void OnOwnerHit(NPC target, NPC.HitInfo hit, bool fullBefore) { }
+        /// <summary>Owner's client, every time a new swing begins (also a swing chained out of the previous one): the weapon resets whatever it counts per swing. The hit memory of the swing was just cleared.</summary>
+        protected virtual void OnOwnerSwingBegan() { }
+        /// <summary>Sideways grip, in pixels at scale 1 (visual only, the reach and the hit line stay): positive slides the sprite toward the lower side of the blade, negative toward the upper side, whichever way the player faces. 0 = the hilt corner sits in the hand.</summary>
+        protected virtual float GripSideOffset => 0f;
+
+        // Where the sprite is drawn relative to the hand: back along the blade by the grip offset, and sideways by GripSideOffset.
+        Vector2 SpriteGripShift()
+        {
+            Vector2 shift = HeldSwordPose.GripShift(Projectile.rotation, Tune.GripOffset, Projectile.scale);
+            float side = GripSideOffset;
+            if (side != 0f)
+                shift += (Projectile.rotation + Projectile.spriteDirection * MathHelper.PiOver2).ToRotationVector2() * (side * Projectile.scale);
+            return shift;
+        }
         /// <summary>Owner's client, once per swing at the moment the strike begins (the blade starts to cut): 'hand' is the owner's center, 'direction' the swing's aim as a unit vector. The Night's Edge throws its flame wave from here.</summary>
         protected virtual void OnOwnerStrikeStart(Vector2 hand, Vector2 direction) { }
         /// <summary>The sprite the sword is drawn with (and measured from). By default the projectile's own texture; the wooden swords return the held item's sprite.</summary>
@@ -621,6 +635,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
                 swingSpeed = speed;
                 swingChained = chain;
                 Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length); // every enemy can be hit again by this swing
+                OnOwnerSwingBegan();
                 Projectile.netUpdate = true;
                 Owner.ChangeDir(facing);
             }
@@ -815,7 +830,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             Texture2D texture = SpriteOverride ?? SpriteAsset.Value;
             HeldSwordPose.Sprite(texture, Projectile.spriteDirection, out Vector2 origin, out float rotationOffset, out SpriteEffects effects);
 
-            Vector2 position = Projectile.Center + HeldSwordPose.GripShift(Projectile.rotation, Tune.GripOffset, Projectile.scale) - Main.screenPosition;
+            Vector2 position = Projectile.Center + SpriteGripShift() - Main.screenPosition;
             float rotation = Projectile.rotation + rotationOffset;
             float scale = Projectile.scale;
             if (stabBlend > 0f)
@@ -857,7 +872,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             {
                 Texture2D texture = custom ?? asset.Value;
                 HeldSwordPose.Sprite(texture, Projectile.spriteDirection, out Vector2 origin, out float rotationOffset, out SpriteEffects effects);
-                Vector2 position = Projectile.Center + HeldSwordPose.GripShift(Projectile.rotation, Tune.GripOffset, Projectile.scale);
+                Vector2 position = Projectile.Center + SpriteGripShift();
                 if (stabBlend > 0f)
                     position += stabShake + Projectile.rotation.ToRotationVector2() * (stabSlide * stabBlend);
                 pose.SpritePosition = position;

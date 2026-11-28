@@ -73,7 +73,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreS
         public float HitWidth => inner.HitWidth;
         public float DamageMultiplier => inner.DamageMultiplier;
         public float KnockbackMultiplier => inner.KnockbackMultiplier;
-        public float HitShake => inner.HitShake;
+        public float HitShake => OreSwordTuning.HitShake;
         public float ChargePerHit => inner.ChargePerHit;
         public float GripOffset => inner.GripOffset;
         public float GlowMaxAlpha => inner.GlowMaxAlpha;

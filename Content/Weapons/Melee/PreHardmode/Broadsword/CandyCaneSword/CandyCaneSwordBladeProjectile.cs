@@ -14,7 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
     /// The held Candy Cane Sword: the shared charged blade (Common/ChargedBlade/ChargedBladeProjectile holds the whole swing machinery), used as the
     /// plain swing of the Light's Bane WITHOUT any charge, speed-up or stab, exactly as the wooden and ore swords use it (the swing numbers come from
     /// WoodenSwordTuning through CandyCaneSwordBladeTune), with a faint red trail. The sprite is the vanilla item sprite and the length is measured from it.
-    /// Every true melee hit rolls CandyCaneSwordTuning.SpawnChance (1/4) for a candy of the sword's current color (CandyCaneSwordPlayer.NextCandy; after it spawns the next color is rolled and the sword, its trail and its sparks change to it) that pops out of the enemy; a hit that KILLS the enemy shoots a
+    /// Every true melee hit rolls CandyCaneSwordTuning.SpawnChance (1/4) for a candy, but one swing spawns at most ONE (once a candy spawned, the other enemies of the same swing do not roll; the next swing starts fresh) of the sword's current color (CandyCaneSwordPlayer.NextCandy; after it spawns the next color is rolled and the sword, its trail and its sparks change to it) that pops out of the enemy; a hit that KILLS the enemy shoots a
     /// fan of candies upward instead (CandyProjectile.SpawnOne / SpawnBurst).
     /// MULTIPLAYER: the owner's client decides everything (the click, the hits, the roll, what spawns); the base syncs the swing. The candies are normal
     /// projectiles (see CandyProjectile for their sync and the pickup packets).
@@ -56,6 +56,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
 
         protected override bool DrawsTrail => true;
 
+        // Sideways grip (CandyCaneSwordTuning.GripSideOffset).
+        protected override float GripSideOffset => CandyCaneSwordTuning.GripSideOffset;
+
+        // Owner's client: this swing already spawned its one candy, so no other enemy it hits rolls the chance again. A new swing clears it.
+        bool candySpawnedThisSwing;
+
+        protected override void OnOwnerSwingBegan()
+        {
+            candySpawnedThisSwing = false;
+        }
+
         protected override ChargedBladeTrailStyle CreateTrailStyle()
         {
             return new CandyCaneSwordSweepTrailStyle(() => NextKind);
@@ -92,8 +103,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
                 CandyProjectile.SpawnBurst(Projectile.GetSource_FromThis(), owner, target.Center, damage);
                 return;
             }
-            if (Main.rand.NextFloat() >= CandyCaneSwordTuning.SpawnChance)
-                return;
+            if (candySpawnedThisSwing || Main.rand.NextFloat() >= CandyCaneSwordTuning.SpawnChance)
+                return; // a swing spawns at most one candy: each enemy it hits rolls the chance only until one spawned
 
             Vector2 hand = Projectile.Center;
             Vector2 tip = hand + Projectile.rotation.ToRotationVector2() * (Tune.BladeLength * Projectile.scale * Tune.HitLengthScale);
@@ -101,6 +112,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             CandyCaneSwordPlayer state = owner.GetModPlayer<CandyCaneSwordPlayer>();
             CandyProjectile.SpawnOne(Projectile.GetSource_FromThis(), owner, point, damage, state.NextCandy, target.whoAmI);
             state.NextCandy = CandyKinds.Pick(owner); // rolls again: the sword, its trail and its sparks take the new color
+            candySpawnedThisSwing = true;
         }
     }
 }
