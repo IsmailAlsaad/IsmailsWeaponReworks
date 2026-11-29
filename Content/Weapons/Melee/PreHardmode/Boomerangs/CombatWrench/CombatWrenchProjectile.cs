@@ -55,6 +55,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         Vector2 contactOffset;     // where the head is pinned, relative to the enemy's center (synced)
         Vector2 snapCenter;        // the enemy's center when it was latched: a movable enemy is held there (synced)
         bool movable;              // the owner's Snarable.CanGrip decision: true = held in place (the Reel from W3 on), false = only strained against (synced)
+        bool pullsPlayer;          // W8: the owner's decision at the latch: an immovable enemy with a block-free line to the player is not strained against, the PLAYER is pulled to it (synced)
+        bool pullActive;           // owner only: this wrench has pulled the player (so the pull's speed is taken off if the wrench ends before the swing)
         bool latchBegun;           // this machine has started the Snap
         int latchTicks;            // ticks since the latch began
         int latchedType = -1;      // the enemy's type when latched, so a recycled npc slot is never mistaken for it
@@ -367,9 +369,74 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             aimAngle = fromPlayer.LengthSquared() > 16f ? fromPlayer.ToRotation() : (side >= 0 ? 0f : MathHelper.Pi);
             sentAimAngle = aimAngle;
             movable = Snarable.CanGrip(npc, CombatWrenchTuning.MaxHoldSize);
+            pullsPlayer = !movable && ClearLine(Main.player[Projectile.owner], npc);   // W8: an immovable enemy the player can see is not strained against: the player is pulled to it
             Projectile.ai[0] = (float)Phase.Snap;
             Projectile.ai[1] = npc.whoAmI + 1;
             Projectile.netUpdate = true;
+        }
+
+        // True when the enemy's stage is a reel: a movable enemy is pulled to the player, or the player is pulled to an immovable one (W8).
+        // Only an immovable enemy with no clear line (a block between) is strained against.
+        bool Reels => movable || pullsPlayer;
+
+        // Owner only, at the latch: is there a line from the player to the enemy with no solid block on it? It is checked from the player's
+        // head height, middle and feet to the enemy's center, so the whole body has a way through. Platforms do not count as blocks.
+        static bool ClearLine(Player owner, NPC npc)
+        {
+            float ray = CombatWrenchTuning.PullBodyRayPx;
+            for (int i = -1; i <= 1; i++)
+            {
+                Vector2 from = owner.position + new Vector2(0f, ray * i);
+                if (!Collision.CanHitLine(from, owner.width, owner.height, npc.position, npc.width, npc.height))
+                    return false;
+            }
+            return true;
+        }
+
+        // How far from the player's center the enemy is when the swing hits. A reeled-in enemy: SwingDistancePx. An enemy the player is pulled to:
+        // the player stops PullEdgeGapPx from its edge along the line (so a big boss is not walked into), never closer than SwingDistancePx.
+        internal static float StopDistance(NPC npc, Vector2 fromPlayerToEnemy)
+        {
+            float swing = CombatWrenchTuning.SwingDistancePx;
+            if (npc == null || fromPlayerToEnemy.LengthSquared() < 1f)
+                return swing;
+            Vector2 d = Vector2.Normalize(fromPlayerToEnemy);
+            float alongX = Math.Abs(d.X) < 0.001f ? float.MaxValue : npc.width * 0.5f / Math.Abs(d.X);
+            float alongY = Math.Abs(d.Y) < 0.001f ? float.MaxValue : npc.height * 0.5f / Math.Abs(d.Y);
+            return Math.Max(swing, Math.Min(alongX, alongY) + CombatWrenchTuning.PullEdgeGapPx);
+        }
+
+        // Owner only: the player moves by this velocity this tick, the way a grappling hook drags (vanilla collision still stops them at blocks).
+        // The fall counter is reset every tick, so the pull and the recoil never cause fall damage.
+        internal static void DragPlayer(Player owner, Vector2 velocity)
+        {
+            owner.velocity = velocity;
+            owner.fallStart = (int)(owner.position.Y / 16f);
+            owner.fallStart2 = owner.fallStart;
+        }
+
+        // Owner only, every tick of a pulling reel: the player moves toward the enemy at the reel speed and stops at the stop point.
+        void PullOwner(Player owner, NPC npc)
+        {
+            Vector2 toEnemy = npc.Center - owner.MountedCenter;
+            float distance = toEnemy.Length();
+            if (distance < 0.01f)
+                return;
+            float remaining = distance - StopDistance(npc, toEnemy);
+            float step = remaining > 0.01f ? Math.Min(remaining, Math.Min(CombatWrenchTuning.ReelSpeedPx, CombatWrenchTuning.PullMaxSpeedPx)) : 0f;
+            DragPlayer(owner, toEnemy / distance * step);
+            pullActive = true;
+        }
+
+        // Every machine, every tick while the player is pulled: the reel line is simply the line to the enemy (the cursor does not steer it,
+        // because the enemy cannot be moved), so the swing that follows points at it.
+        void AimAtEnemy(Player owner, NPC npc)
+        {
+            Vector2 toEnemy = npc.Center - owner.MountedCenter;
+            if (toEnemy.LengthSquared() < 16f)
+                return;
+            reelAngle = toEnemy.ToRotation();
+            reelDir = reelAngle.ToRotationVector2();
         }
 
         // The latched enemy, or null when it is gone (dead, despawned, or the slot now holds another type).
@@ -413,10 +480,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             reelAngle = reelDir.ToRotation();
             latchOwnerCenter = owner.MountedCenter;
             reelStartDistance = toEnemy.Length();
-            float reelDistance = Math.Max(0f, Vector2.Distance(snapCenter, owner.MountedCenter) - CombatWrenchTuning.SwingDistancePx);
+            float stopDistance = pullsPlayer ? StopDistance(LatchedNpc(), snapCenter - owner.MountedCenter) : CombatWrenchTuning.SwingDistancePx;   // W8: the player stops at the edge of a big enemy
+            float reelDistance = Math.Max(0f, Vector2.Distance(snapCenter, owner.MountedCenter) - stopDistance);
             reelTicks = Math.Max(CombatWrenchTuning.MinReelTicks, (int)Math.Ceiling(reelDistance / Math.Max(0.1f, CombatWrenchTuning.ReelSpeedPx)));   // a constant speed: the longer the way, the longer it takes
             float startDistance = Vector2.Distance(snapCenter, owner.MountedCenter);
-            float travel = startDistance - CombatWrenchTuning.SwingDistancePx;
+            float travel = startDistance - stopDistance;
             pickupDelay = travel <= 0.01f ? 0 : Math.Min(reelTicks, (int)Math.Ceiling(reelTicks * MathHelper.Clamp(CombatWrenchTuning.PickupProgress, 0f, 1f)));   // the wrench is picked up when the enemy is this far along its reel
             NPC npc = LatchedNpc();
             Vector2 contact = (npc != null ? npc.Center : snapCenter) + contactOffset;
@@ -487,7 +555,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             Phase now;
             if (latchTicks < snapEnd)
                 now = Phase.Snap;
-            else if (!movable || latchTicks < pickupTick)
+            else if (!Reels || latchTicks < pickupTick)
                 now = Phase.Reel;
             else if (latchTicks < retractEnd)
                 now = Phase.Retract;
@@ -496,14 +564,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
 
             NPC npc = LatchedNpc();
             bool returning = false;   // the owner has sent the wrench back this tick
-            if (isOwner && (npc == null || (!movable && latchTicks >= strikeTick)))
+            if (isOwner && (npc == null || (!Reels && latchTicks >= strikeTick)))
             {
                 BeginReturn();        // the enemy died or left, or the strike is done: the wrench goes back to the hand
                 returning = true;
             }
 
             if (latchTicks == snapEnd)
-                reelSound = CombatWrenchFx.Reel(Projectile.Center, movable);   // the drag or the reel begins
+                reelSound = CombatWrenchFx.Reel(Projectile.Center, Reels);   // the drag or the reel begins
 
             // The stage changes FIRST, so what a stage starts from (the Retract's start point) is set before the stage uses it.
             if (!returning)
@@ -522,7 +590,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                 Projectile.ai[0] = (float)now;   // local, like Out and Back; the owner's Return is the next synced change
             }
 
-            if (movable && !returning && npc != null && SwingTakenOver())
+            if (Reels && !returning && npc != null && SwingTakenOver())
             {
                 // The heavy swing holds the enemy from here on (it must not be pulled around by two holders in one tick); the wrench ends quietly.
                 Projectile.Kill();
@@ -538,6 +606,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                     if (reelSound != null)
                         reelSound.Position = heldCenter;
                 }
+                else if (pullsPlayer)
+                {
+                    // W8: the enemy stays; the player is pulled to it (the owner's client moves the player, everyone sees it through the normal player sync).
+                    AimAtEnemy(owner, npc);
+                    if (isOwner)
+                        PullOwner(owner, npc);
+                    if (reelSound != null)
+                        reelSound.Position = owner.Center;
+                }
 
                 if (now == Phase.Snap || now == Phase.Reel)
                 {
@@ -546,7 +623,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                     Vector2 contact = npc.Center + contactOffset;
                     Vector2 headDirection = AwayFromPlayer(owner, contact);
                     float pull = 0f;
-                    if (!movable && latchTicks > snapEnd)
+                    if (!Reels && latchTicks > snapEnd)
                     {
                         float u = MathHelper.Clamp((latchTicks - snapEnd) / (float)Math.Max(1, CombatWrenchTuning.StrainDragTicks), 0f, 1f);
                         float v = -2f * u + 2f;
@@ -562,7 +639,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                     Projectile.rotation = snapStartRotation + MathHelper.WrapAngle(targetRotation - snapStartRotation) * eased;
 
                     // The strike: the wrench is back at the pin. Everyone plays the effects; only the owner deals the damage.
-                    if (!movable && latchTicks == strikeTick)
+                    if (!Reels && latchTicks == strikeTick)
                     {
                         CombatWrenchFx.Strike(contact, headDirection);
                         if (isOwner)
@@ -603,7 +680,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                 ApplyArm(owner, HeldAim.ToWorld(owner, (armAt - owner.MountedCenter).ToRotation()) - Tilt(owner));
             }
 
-            if (movable && !returning && npc != null)
+            if (Reels && !returning && npc != null)
             {
                 // W4: once the enemy has arrived and the wrench is in the hand, the owner starts the heavy swing (a separate projectile that holds
                 // the enemy from its very first tick). The wrench keeps holding the enemy until that swing has run on this machine, then it ends
@@ -612,7 +689,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                     SpawnSwing(owner, npc);   // the wrench is caught: the swing's direction is fixed now; the enemy may still be on its way (the swing keeps it coming)
                 if (latchTicks >= handOverEnd)
                 {
-                    CarriedNPC.Release(npc);
+                    if (movable)
+                        CarriedNPC.Release(npc);
                     CombatWrenchFx.Catch(Projectile.Center);
                     Projectile.Kill();
                 }
@@ -645,7 +723,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             float aimArm = HeldAim.ToWorld(owner, angle) - Tilt(owner);
             float startLocal = HeldAim.Facing(angle) * MathHelper.WrapAngle(armWorld - aimArm);
             Projectile.NewProjectile(Projectile.GetSource_FromThis(), hand, Vector2.Zero, ModContent.ProjectileType<CombatWrenchSwingProjectile>(),
-                Projectile.damage, Projectile.knockBack, owner.whoAmI, npc.whoAmI + 1, angle, startLocal);
+                Projectile.damage, Projectile.knockBack, owner.whoAmI, pullsPlayer ? -(npc.whoAmI + 1) : npc.whoAmI + 1, angle, startLocal);   // a negative index tells the swing the player is pulled, not the enemy
         }
 
         // Every machine: the heavy swing for the enemy this wrench holds exists and has run a tick here, so it holds the enemy now.
@@ -655,7 +733,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile other = Main.projectile[i];
-                if (other.active && other.type == swingType && other.owner == Projectile.owner && (int)other.ai[0] == (int)Projectile.ai[1]
+                if (other.active && other.type == swingType && other.owner == Projectile.owner && Math.Abs((int)other.ai[0]) == (int)Projectile.ai[1]
                     && ((CombatWrenchSwingProjectile)other.ModProjectile).Started)
                     return true;
             }
@@ -669,6 +747,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             writer.Write(snapCenter.X);
             writer.Write(snapCenter.Y);
             writer.Write(movable);
+            writer.Write(pullsPlayer);
             writer.Write(aimAngle);
         }
 
@@ -677,6 +756,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             contactOffset = new Vector2(reader.ReadSingle(), reader.ReadSingle());
             snapCenter = new Vector2(reader.ReadSingle(), reader.ReadSingle());
             movable = reader.ReadBoolean();
+            pullsPlayer = reader.ReadBoolean();
             aimAngle = reader.ReadSingle();
         }
 
@@ -772,6 +852,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
 
         public override void OnKill(int timeLeft)
         {
+            if (pullActive && !swingSpawned && Projectile.owner == Main.myPlayer)
+                Main.player[Projectile.owner].velocity *= 0.25f;   // the pull ended before the swing took over: do not fling the player on
             reelSound?.FadeOut();
             reelSound = null;
             DetachedTrails.Hand(trail);

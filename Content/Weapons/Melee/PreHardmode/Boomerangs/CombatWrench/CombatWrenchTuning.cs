@@ -149,6 +149,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         public static float ReelSoundVolume => 0f;            // W7a: volume of Ismail's WrenchReel clip (plays while a movable enemy is reeled in)
         public static float ReelSoundPitchVariance => 0.05f;    // W7a: random pitch shift per reel
         public static int ReelSoundFadeTicks => 15;             // W7a: the reel clip fades out over this many ticks once the wrench is picked up
+        public static float PullMaxSpeedPx => 24f;              // W8: the fastest the player is dragged toward an immovable enemy it can see (pixels per tick); the reel speed is the normal speed
+        public static float PullEdgeGapPx => 30f;               // W8: the player stops this far from the enemy's EDGE (a big boss is not walked into), but never closer than SwingDistancePx to its center
+        public static float PullBodyRayPx => 14f;               // W8: the line of sight is checked from the player's middle and from this far above and below it, so the whole body has a way through
+        public static float RecoilSpeedPx => 11f;               // W8: the heavy hit throws the player back, away from the enemy, at this speed (pixels per tick)
+        public static float RecoilLift => 0.3f;                 // W8: the recoil direction gets this much "up" added (0 = flat)
         public static bool ShowHitboxDebug => false;          // true: a magenta line from the hand to the head's tip during the swing and a cyan dot at the stop point
     }
 

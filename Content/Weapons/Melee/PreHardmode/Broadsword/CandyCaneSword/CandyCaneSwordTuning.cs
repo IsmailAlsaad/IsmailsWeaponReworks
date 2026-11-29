@@ -22,7 +22,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         public static float PopSpeedMin => 4.5f;        // upward speed of a single candy from a normal hit
         public static float PopSpeedMax => 7f;
         public static float PopSideSpeed => 2.5f;       // sideways speed, random both ways
-        public static int MaxCandies => 24;             // alive per player; one more makes the oldest break
+        public static int MaxCandies => 50;             // alive per player; one more makes the oldest break
 
         // ---- lifetimes ----
         public static int RedLifeTicks => 360;

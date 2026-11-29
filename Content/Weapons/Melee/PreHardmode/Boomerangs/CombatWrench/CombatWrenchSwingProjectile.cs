@@ -30,7 +30,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         // Vanilla art until a CombatWrenchProjectile.png exists (the same sprite the thrown wrench uses).
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.CombatWrench;
 
-        int TargetIndex => (int)Projectile.ai[0] - 1;
+        // ai[0] is the enemy's index plus 1, NEGATIVE when the player is pulled to an immovable enemy it can see (W8): that enemy is neither held nor launched.
+        bool PullsOwner => Projectile.ai[0] < 0f;
+        int TargetIndex => (int)Math.Abs(Projectile.ai[0]) - 1;
         float ReelAngle => Projectile.ai[1];
         float StartLocal => Projectile.ai[2];
         Player Owner => Main.player[Projectile.owner];
@@ -222,6 +224,25 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             CarriedNPC.Hold(target, heldCenter);
         }
 
+        // Owner only, every tick until the hit (W8): the player keeps being pulled toward the enemy and stops at the stop point, arriving exactly on the
+        // hit tick (the speed eases down the way a reeled enemy's does in HoldTarget). A player who is already there is held still until the hit.
+        void PullOwner(Player owner, NPC target)
+        {
+            Vector2 toEnemy = target.Center - owner.MountedCenter;
+            float distance = toEnemy.Length();
+            if (distance < 0.01f)
+                return;
+            float remaining = distance - CombatWrenchProjectile.StopDistance(target, toEnemy);
+            float step = 0f;
+            if (remaining > 0.01f)
+            {
+                int ticksToHit = Math.Max(1, HitTick - (int)timer);
+                heldSpeed = Math.Max(remaining / ticksToHit, heldSpeed * MathHelper.Clamp(CombatWrenchTuning.SwingApproachDecay, 0f, 1f));
+                step = Math.Min(remaining, Math.Min(heldSpeed, CombatWrenchTuning.PullMaxSpeedPx));
+            }
+            CombatWrenchProjectile.DragPlayer(owner, toEnemy / distance * step);
+        }
+
         // ---- AI ----
 
         public override void SetDefaults()
@@ -288,7 +309,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
 
             NPC target = Target();
             if (!struck && target != null)
-                HoldTarget(owner, target);
+            {
+                if (PullsOwner)
+                {
+                    if (IsOwner)
+                        PullOwner(owner, target);   // the owner's client moves the player; everyone else sees it through the player sync
+                }
+                else
+                    HoldTarget(owner, target);
+            }
 
             int t = (int)timer;
             if (t == CombatWrenchTuning.WindupTicks)
@@ -317,7 +346,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             Vector2 contact = target != null ? Vector2.Clamp(tip, target.Hitbox.TopLeft(), target.Hitbox.BottomRight()) : tip;
             CombatWrenchFx.HeavyHit(contact, away);
 
-            if (target != null)
+            if (target != null && !PullsOwner)
             {
                 // The enemy is let go (its AI is back on this tick, so the velocity given next is kept) and flung away from the player.
                 // Server (or single player) only: it sets the velocity and syncs it.
@@ -332,6 +361,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
 
             if (IsOwner && target != null)
                 armed = 2;   // the hit tick and the next one (the enemy can only be hit once)
+
+            if (PullsOwner && IsOwner)
+            {
+                // W8: the hit throws the PLAYER back, away from the enemy (the owner's client owns the player's motion).
+                Vector2 back = Vector2.Normalize(-away + new Vector2(0f, -CombatWrenchTuning.RecoilLift * (owner.gravDir >= 0f ? 1f : -1f)));
+                CombatWrenchProjectile.DragPlayer(owner, back * CombatWrenchTuning.RecoilSpeedPx);
+            }
         }
 
         // Many points per tick, laid between the previous tick's pose and this one, so the fan follows a smooth arc.

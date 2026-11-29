@@ -106,7 +106,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         }
 
         // The reel begins. A movable enemy gets Ismail's WrenchReel clip: it plays while the enemy is pulled in, follows the enemy, and the
-        // caller fades it out (FadeOut on the returned handle) when the wrench is picked up. An immovable enemy (or a missing clip) keeps the
+        // caller fades it out (FadeOut on the returned handle) when the wrench is picked up. A strained-against enemy (no line of sight) or a missing clip keeps the
         // vanilla placeholder and returns null.
         public static ReelSound Reel(Vector2 position, bool movable)
         {
