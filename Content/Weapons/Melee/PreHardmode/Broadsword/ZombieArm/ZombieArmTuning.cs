@@ -29,6 +29,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public static int RefractoryMinTicks => 30;         // after a hold the arm cannot start again for this long (0.5 s) ...
         public static int RefractoryTicksPerFatigue => 180; // ... plus this much times the fatigue reached (a full tire-out = 3.5 s in all); the arm is red and fades back over it
 
+        // ---- right click, held: where the enemy hangs (Z3b) ----
+        public static float HoldGripAlongPx => -10f;          // how far beyond the hold distance (player's center to the arm's tip) along the arm the enemy's CENTER sits; negative = toward the player
+        public static float GripPullEase => 0.3f;           // how fast the spot the enemy was caught at melts into the arm's line (share per tick; 1 = at once)
+        public static bool GrabNeedsLineOfSight => true;    // the grab box does not reach an enemy behind a wall
+
         // ---- right click: the arm (ticks: 60 = 1 second, lengths in pixels) ----
         public static int WindupTicks => 8;         // the arm is drawn back and turns to the cursor
         public static int LungeTicks => 5;          // the jump forward

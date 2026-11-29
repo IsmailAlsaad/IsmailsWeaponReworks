@@ -70,7 +70,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         Vector2 targetCenter;     // the enemy's center at the clamp
         Vector2 gripOffset;       // the enemy's center minus the hand's tip at the clamp: the spot the hand holds it by
         float poseAim;            // the aim the arm is posed with: the click's until the hold, then it follows the cursor (the player's own frame; synced in ai[0] while holding)
-        float holdExtension;      // the extension the hold wants: the cursor's distance, eased (synced in ai[1] while holding)
+        float holdReach;          // the distance from the player's center to the held enemy's grip point along the arm: the cursor's distance, eased (synced in ai[1] while holding)
+        Vector2 lastShake;        // this tick's shake (the held enemy shakes with the arm)
         int holdTicks;            // ticks the hand has held the enemy; the fatigue is holdTicks / MaxHoldTicks
         int blockedTicks;         // owner: ticks the enemy has been kept far from where the hand wants it (a wall in the way)
         float fatigueShown;       // the fatigue when the hand let go (the red of the retract, and the start of the refractory's red)
@@ -190,8 +191,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                     extension = clampExtension;
                     break;
                 case ArmPhase.Hold:
-                    aimBlend = 1f;
-                    extension = holdExtension;
+                    aimBlend = 1f;   // the extension is worked out in ApplyPose (it needs the hand's place)
                     break;
                 default:
                     aimBlend = 1f - MathHelper.SmoothStep(0f, 1f, t);
@@ -206,8 +206,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 ZombieArmFx.Windup(owner.MountedCenter);
             }
 
-            if (IsOwner && phase == ArmPhase.Lunge)
-                TryGrab();
+            if (IsOwner && (phase == ArmPhase.Lunge || (phase == ArmPhase.Clamp && kind == GripKind.None)))
+                TryGrab(owner);   // the grab box is live the whole time the hand is out or shut on nothing, not just where it closes
 
             if (phase == ArmPhase.Hold)
                 HoldEnemy();   // the enemy hangs from the hand; no timer here, TickHold decides when the hand lets go
@@ -273,9 +273,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             Vector2 direction = rotation.ToRotationVector2();
             Projectile.rotation = rotation;
             Projectile.spriteDirection = facing;
+            if (phase == ArmPhase.Hold)
+            {
+                // The hand's tip sits holdReach from the player's CENTER along the arm, whatever the arm's angle (the hand moves on a small circle
+                // around the body, so the part of that along the arm is taken off).
+                extension = holdReach - TipLength - Vector2.Dot(hand - owner.MountedCenter, direction);
+                lastShake = HoldShake();
+            }
             Projectile.Center = hand + direction * extension;
             if (phase == ArmPhase.Hold)
-                Projectile.Center += HoldShake();
+                Projectile.Center += lastShake;
             tip = Projectile.Center + direction * (Tune.BladeLength * Projectile.scale * ZombieArmTuning.GrabTipFraction);
             owner.heldProj = Projectile.whoAmI; // also ends the projectile when the player swaps items
         }
@@ -284,16 +291,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
 
         // Owner only, every tick of the lunge: the first enemy the hand touches (the line the tip travelled this tick, ZombieArmTuning.GrabWidthPx
         // thick) is what it clamps on; a tile stops it too. A movable enemy (Snarable.CanGrip) and an immovable one are told apart here.
-        void TryGrab()
+        void TryGrab(Player owner)
         {
+            // The grab box is the whole arm: a rectangle (a line GrabWidthPx thick) from the player's center to the tip. It is tested every tick of
+            // the lunge and for as long as the hand stays shut on nothing, so an enemy that walks into the closed arm is caught too.
+            Vector2 origin = owner.MountedCenter;
             NPC best = null;
             float bestDistance = float.MaxValue;
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC npc = Main.npc[i];
-                if (!Snarable.CanBite(npc) || !SegmentHit.Overlaps(npc.Hitbox, prevTip, tip, ZombieArmTuning.GrabWidthPx))
+                if (!Snarable.CanBite(npc) || !SegmentHit.Overlaps(npc.Hitbox, origin, tip, ZombieArmTuning.GrabWidthPx))
                     continue;
-                float distance = Vector2.DistanceSquared(prevTip, npc.Center);
+                if (ZombieArmTuning.GrabNeedsLineOfSight && !Collision.CanHitLine(origin, 1, 1, npc.Center, 1, 1))
+                    continue;   // an enemy behind a wall is not grabbed through it
+                float distance = Vector2.DistanceSquared(tip, npc.Center);
                 if (distance < bestDistance)
                 {
                     bestDistance = distance;
@@ -304,11 +316,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             if (best != null)
             {
                 GripKind grip = Snarable.CanGrip(best, ZombieArmTuning.GripMaxSize) ? GripKind.Movable : GripKind.Immovable;
-                SetClamp(extension, best.whoAmI, grip, Contact.EntryPoint(prevTip, tip, best.Hitbox), best.Center, best.Center - tip);
+                SetClamp(extension, best.whoAmI, grip, Contact.EntryPoint(origin, tip, best.Hitbox), best.Center, best.Center - tip);
                 ClampFx();
                 return;
             }
-            if (Collision.SolidCollision(tip - new Vector2(4f), 8, 8))
+            if (phase == ArmPhase.Lunge && Collision.SolidCollision(tip - new Vector2(4f), 8, 8))
             {
                 SetClamp(extension, -1, GripKind.None, tip, tip);
                 ClampFx();
@@ -330,9 +342,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             {
                 holdTicks = 0;
                 blockedTicks = 0;
-                holdExtension = atExtension;
+                holdReach = IsOwner ? Vector2.Distance(tip, Owner.MountedCenter) : Projectile.ai[1];   // the owner's value arrives in ai[1] with the clamp
                 if (IsOwner)
-                    Projectile.ai[1] = atExtension;
+                    Projectile.ai[1] = holdReach;
             }
             if (IsOwner)
                 Projectile.netUpdate = true;
@@ -369,16 +381,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             {
                 poseAim = LerpAngle(poseAim, HeldAim.Capture(owner), ZombieArmTuning.HoldAimEase);
                 float reach = MathHelper.Clamp(Vector2.Distance(Main.MouseWorld, owner.MountedCenter), ZombieArmTuning.HoldMinReachPx, ZombieArmTuning.HoldMaxReachPx);
-                holdExtension = MathHelper.Lerp(holdExtension, reach - TipLength, ZombieArmTuning.HoldReachEase);
+                holdReach = MathHelper.Lerp(holdReach, reach, ZombieArmTuning.HoldReachEase);
                 Projectile.ai[0] = poseAim;
-                Projectile.ai[1] = holdExtension;
+                Projectile.ai[1] = holdReach;
                 if (holdTicks % 3 == 0)
                     Projectile.netUpdate = true;
             }
             else
             {
                 poseAim = LerpAngle(poseAim, Projectile.ai[0], 0.5f);
-                holdExtension = MathHelper.Lerp(holdExtension, Projectile.ai[1], 0.5f);
+                holdReach = MathHelper.Lerp(holdReach, Projectile.ai[1], 0.5f);
             }
 
             bool tired = holdTicks >= ZombieArmTuning.MaxHoldTicks + (IsOwner ? 0 : 30);   // the others wait a little for the owner's word
@@ -411,7 +423,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             NPC npc = HeldNpc();
             if (npc == null)
                 return;
-            Vector2 wanted = tip + gripOffset;
+            // The grip point is holdReach (+ HoldGripAlongPx) from the player's center along the arm, every tick, whatever the arm's angle; the offset
+            // the enemy was caught at melts away (GripPullEase) so it does not jump to it at the grab.
+            gripOffset = Vector2.Lerp(gripOffset, Vector2.Zero, ZombieArmTuning.GripPullEase);
+            Vector2 wanted = Owner.MountedCenter + Projectile.rotation.ToRotationVector2() * (holdReach + ZombieArmTuning.HoldGripAlongPx) + lastShake + gripOffset;
             Vector2 place = CarriedNPC.ClampToOpenAir(npc.Center, wanted, npc);
             CarriedNPC.Hold(npc, place);
             if (IsOwner)
@@ -480,7 +495,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 return; // the owner knows its own state
 
             // A clamp is applied once (a movable enemy goes straight into the hold).
-            if (sentPhase >= ArmPhase.Clamp && phase < ArmPhase.Clamp)
+            bool grabAfterEmptyClamp = phase == ArmPhase.Clamp && kind == GripKind.None && (GripKind)grip != GripKind.None;   // the box caught something while the hand was shut
+            if (sentPhase >= ArmPhase.Clamp && (phase < ArmPhase.Clamp || grabAfterEmptyClamp))
             {
                 SetClamp(atExtension, id, (GripKind)grip, point, center, offset);
                 clampFxPending = true;
@@ -541,11 +557,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         void DrawDebug()
         {
             Texture2D pixel = TextureAssets.MagicPixel.Value;
-            float length = Vector2.Distance(prevTip, tip);
+            Vector2 origin = Owner.MountedCenter;
+            float length = Vector2.Distance(origin, tip);
             int dots = Math.Max(2, (int)(length / 2f));
             for (int i = 0; i <= dots; i++)
             {
-                Vector2 point = Vector2.Lerp(prevTip, tip, i / (float)dots) - Main.screenPosition;
+                Vector2 point = Vector2.Lerp(origin, tip, i / (float)dots) - Main.screenPosition;
                 Main.spriteBatch.Draw(pixel, point, new Rectangle(0, 0, 1, 1), Color.Magenta, 0f, new Vector2(0.5f), new Vector2(2f), SpriteEffects.None, 0f);
             }
             Main.spriteBatch.Draw(pixel, tip - Main.screenPosition, new Rectangle(0, 0, 1, 1), Color.Cyan, 0f, new Vector2(0.5f), new Vector2(5f), SpriteEffects.None, 0f);

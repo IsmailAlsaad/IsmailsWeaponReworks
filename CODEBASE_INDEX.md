@@ -1107,7 +1107,7 @@ tModLoader/other bases -> project types:
 ### Content/Weapons/Melee/PreHardmode/Broadsword/ZombieArm/
 **ZombieArmBladeProjectile.cs** uses: ChargedBladeProjectile, ChargedBladeTrailStyle, IChargedBladeTuning, OreSwordBladeTune, WoodenSwordFx, ZombieArmPlayer, ZombieArmSweepTrailStyle, ZombieArmTuning
   class ZombieArmBladeProjectile : ChargedBladeProjectile
-    +Texture:string[ov] #Tune:IChargedBladeTuning[ov] #ItemType:int[ov] #SpriteAsset:Asset<Texture2D>[ov] +OnSpawn(IEntitySource)[ov] #TintSword(Color)[ov] #OwnerCharge(Player)[ov] #AddOwnerCharge(Player,float)[ov] #DrawsTrail:bool[ov] #CreateTrailStyle()[ov] #StabAvailable(Player)[ov] #OnStabImpacted(Player)[ov] #FxPlaySwing(Vector2,float)[ov] #FxSwingDust(Vector2,Vector2,float)[ov] #FxChargeHit(Vector2)[ov] #FxCharged(Vector2,Vector2)[ov] #FxPlayStabWindup(Vector2)[ov] #FxStabImpact(Vector2)[ov] #FxSparkle(Vector2,Vector2)[ov] #FxHitSpark(Vector2,float)[ov]
+    +Texture:string[ov] #Tune:IChargedBladeTuning[ov] #ItemType:int[ov] #SpriteAsset:Asset<Texture2D>[ov] +OnSpawn(IEntitySource)[ov] +ReadyBurst() #TintSword(Color)[ov] #OwnerCharge(Player)[ov] #AddOwnerCharge(Player,float)[ov] #DrawsTrail:bool[ov] #CreateTrailStyle()[ov] #StabAvailable(Player)[ov] #OnStabImpacted(Player)[ov] #FxPlaySwing(Vector2,float)[ov] #FxSwingDust(Vector2,Vector2,float)[ov] #FxChargeHit(Vector2)[ov] #FxCharged(Vector2,Vector2)[ov] #FxPlayStabWindup(Vector2)[ov] #FxStabImpact(Vector2)[ov] #FxSparkle(Vector2,Vector2)[ov] #FxHitSpark(Vector2,float)[ov]
 **ZombieArmFx.cs**
   static class ZombieArmFx
     +Windup(Vector2)[s] +Lunge(Vector2,Vector2)[s] +Hold(Vector2,float,int)[s] +Release(Vector2,bool)[s] +Tired(Vector2)[s] +Clamp(Vector2,bool,bool)[s]
@@ -1129,7 +1129,7 @@ tModLoader/other bases -> project types:
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +Fade:SweepFade[ov] +TailLifeScale:float[ov] +GetColor(float,float)[ov]
 **ZombieArmTuning.cs**
   static class ZombieArmTuning
-    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
+    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/BallOHurt/
 **BallOHurtBallProjectile.cs** uses: AfterimageTrail, BallOHurtFx, BallOHurtTuning, DetachedTrails, FlailTrailStyle, PixelTrail, RemoteHitTracker, Snarable

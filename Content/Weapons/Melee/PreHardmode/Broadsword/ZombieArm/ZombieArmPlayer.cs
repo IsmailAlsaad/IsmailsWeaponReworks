@@ -24,6 +24,23 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         // How red the arm is now: the fatigue the hold ended with, fading to 0 over the refractory (the held blade reads it when it draws).
         public float TiredAmount => refractoryTotal > 0 ? refractoryStrength * RefractoryTicks / refractoryTotal : 0f;
 
+        // A few particles along the held arm (every machine): it is ready to grab again.
+        void ReadyBurst()
+        {
+            if (Main.dedServ || !ReworkToggle.Holds(Player, ItemID.ZombieArm))
+                return;
+            int type = ModContent.ProjectileType<ZombieArmBladeProjectile>();
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile projectile = Main.projectile[i];
+                if (projectile.active && projectile.owner == Player.whoAmI && projectile.type == type && projectile.ModProjectile is ZombieArmBladeProjectile blade)
+                {
+                    blade.ReadyBurst();
+                    return;
+                }
+            }
+        }
+
         // Called by the arm projectile when it ends after a hold, on every machine.
         public void StartRefractory(int ticks, float strength)
         {
@@ -35,7 +52,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public override void PostUpdate()
         {
             if (RefractoryTicks > 0)
+            {
                 RefractoryTicks--;
+                if (RefractoryTicks == 0)
+                    ReadyBurst();   // the arm can grab again: a few particles on it (every machine)
+            }
             if (Player.whoAmI != Main.myPlayer)
                 return;
             bool pressed = Player.controlUseTile && !rightWasDown;
@@ -49,7 +70,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             if (!ReworkToggle.Holds(Player, ItemID.ZombieArm))
                 return;
 
-            if (pressed && Cooldown <= 0 && !Player.mouseInterface && !Player.tileInteractionHappened)
+            // AUTO REUSE: holding right click starts the arm again as soon as it is ready (no fresh press needed).
+            if (Player.controlUseTile && Cooldown <= 0 && !Player.mouseInterface && !Player.tileInteractionHappened)
                 ZombieArmGrabProjectile.TryStart(Player, Player.GetSource_ItemUse(item), Player.GetWeaponDamage(item), Player.GetWeaponKnockback(item, item.knockBack));
             else if (pressed && RefractoryTicks > 0 && !Player.mouseInterface && !Player.tileInteractionHappened && !ZombieArmGrabProjectile.Active(Player.whoAmI))
                 ZombieArmFx.Tired(Player.MountedCenter);   // the arm is tired: it does not start, a small red puff says why
