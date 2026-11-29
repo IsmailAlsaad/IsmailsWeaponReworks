@@ -88,7 +88,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         protected override void FxStabImpact(Vector2 chest) { }
         protected override void FxSparkle(Vector2 hand, Vector2 tip) { }
 
-        // No flare on a hit (removed in Z1b): the swing's hit feel is the camera nudge from OreSwordTuning.HitShake only.
-        protected override void FxHitSpark(Vector2 position, float charge) { }
+        // A swing hit (every machine, for every hit it sees): the slap sound, no flare (removed in Z1b). The camera nudge comes from OreSwordTuning.HitShake.
+        protected override void FxHitSpark(Vector2 position, float charge)
+        {
+            ZombieArmFx.Slap(position);
+        }
     }
 }

@@ -1,4 +1,6 @@
 ﻿using IsmailsWeaponReworks.Common.Rework;
+using IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Muramasa;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -31,6 +33,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public override bool CanUseItem(Item item, Player player)
         {
             return false;
+        }
+
+        public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
+        {
+            tooltips.Add(new TooltipLine(Mod, "ZombieArm1", "Right click to grab enemies"));
         }
     }
 }

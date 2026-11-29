@@ -8,6 +8,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
     /// <summary>The sounds and dust of the Zombie Arm's right click (vanilla sounds and dust only). Every machine calls these for the same event; all of it is audio and particles, nothing here is synced.</summary>
     public static class ZombieArmFx
     {
+        // The swing hits an enemy: one of Assets/Sounds/Slap/Slap1..Slap3 (Ismail's own files).
+        public static void Slap(Vector2 position)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Slap/Slap", 1, 3) { Volume = ZombieArmTuning.SlapSoundVolume, PitchVariance = ZombieArmTuning.SlapPitchVariance, MaxInstances = ZombieArmTuning.SlapMaxInstances }, position);
+        }
+
         // The arm is drawn back.
         public static void Windup(Vector2 position)
         {
@@ -62,7 +70,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             if (Main.dedServ)
                 return;
             SoundEngine.PlaySound(SoundID.Item1 with { Volume = 1f, Pitch = 0.6f }, where);
-            SoundEngine.PlaySound(SoundID.NPCHit4 with { Volume = 0.7f, Pitch = -0.1f }, where);
+            SoundEngine.PlaySound(SoundID.NPCHit1 with { Volume = 0.7f, Pitch = -0.1f }, where);
             for (int i = 0; i < 18; i++)
             {
                 Vector2 velocity = direction.RotatedByRandom(0.5f) * Main.rand.NextFloat(3f, 10f);
@@ -112,7 +120,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(SoundID.NPCHit4 with { Pitch = grabbed ? -0.2f : 0.2f, Volume = grabbed ? 0.9f : 0.5f }, point);
+            SoundEngine.PlaySound(SoundID.NPCHit1 with { Pitch = grabbed ? -0.2f : 0.2f, Volume = grabbed ? 0.9f : 0.5f }, point);
             int count = grabbed ? 12 : 4;
             int type = movable ? DustID.GreenTorch : (grabbed ? DustID.Torch : DustID.Smoke);
             for (int i = 0; i < count; i++)
