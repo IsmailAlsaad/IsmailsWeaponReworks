@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-11-29 | 439 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-11-30 | 439 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -236,9 +236,9 @@ tModLoader/other bases -> project types:
     +Begin(Player,Vector2,DashSettings,Action<Vector2, Vector2, bool>,Vector2?)[s] +Bounce(Player,Vector2)[s] +End(Player)[s] +IsDashing(Player)[s] +Afterimage(Player)[s]
 **PlayerPull.cs** uses: Immunity
   static class PlayerPull
-    +Protect(Player,int)[s] +DragPlayer(Player,Vector2,int)[s] +HoldFall(Player)[s] +SetTarget(Player,Vector2,float)[s] +ClearTarget(Player)[s] +TargetActive(Player)[s]
+    +Protect(Player,int)[s] +DragPlayer(Player,Vector2,int)[s] +HoldFall(Player)[s] +SetTarget(Player,Vector2,float,bool)[s] +ClearTarget(Player)[s] +TargetActive(Player)[s]
   class PlayerPullPlayer : ModPlayer
-    +ProtectTicks:int +TargetPoint:Vector2 +TargetMaxStep:float +TargetStamp:long +TargetFresh:bool +PreUpdateMovement()[ov] +PostUpdate()[ov]
+    +ProtectTicks:int +TargetPoint:Vector2 +TargetMaxStep:float +TargetThroughPlatforms:bool +TargetStamp:long +TargetFresh:bool +PreUpdateMovement()[ov] +PostUpdate()[ov]
 **RemoteHitTracker.cs**
   class RemoteHitTracker
     +Update(Projectile,int,Action<NPC>) +TouchOnce(Projectile,Action<NPC>)[s]
@@ -1132,9 +1132,9 @@ tModLoader/other bases -> project types:
       {Windup, Lunge, Clamp, Hold, Lift, Retract}
     enum GripKind
       {None, Movable, Immovable}
-**ZombieArmPlayer.cs** uses: ReworkToggle, ZombieArmBladeProjectile, ZombieArmFx, ZombieArmGrabProjectile
+**ZombieArmPlayer.cs** uses: ReworkToggle, ZombieArmBladeProjectile, ZombieArmFx, ZombieArmGrabProjectile, ZombieArmTuning
   class ZombieArmPlayer : ModPlayer
-    +Cooldown:int +RefractoryTicks:int +TiredAmount:float +StartRefractory(int,float) +PostUpdate()[ov]
+    +Cooldown:int +RefractoryTicks:int +TiredAmount:float +Fatigue:float +StartRefractory(int,float) +PostUpdate()[ov]
 **ZombieArmSweepTrailStyle.cs** uses: ChargedBladeTrailStyle, OreSwordTuning, SweepFade, ZombieArmTuning
   class ZombieArmSweepTrailStyle : ChargedBladeTrailStyle
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +Fade:SweepFade[ov] +TailLifeScale:float[ov] +GetColor(float,float)[ov]
@@ -1143,7 +1143,7 @@ tModLoader/other bases -> project types:
     +AiOffTicks:int +Gravity:float +MaxFall:float +ImpactReferenceSpeed:float +ImpactMinSpeed:float +ImpactCooldownTicks:int +ImpactDamageMultiplier:float +ImpactMaxMultiplier:float +ImpactShake:float +CollisionMinSpeed:float +CollisionPadding:float +CollisionVictimDamageMultiplier:float +CollisionThrownDamageMultiplier:float +CollisionKnockback:float +ImpactFx(Vector2,Vector2,float)
 **ZombieArmTuning.cs**
   static class ZombieArmTuning
-    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +ThrowMinAimSpeed:float[s] +ThrowFullAimSpeed:float[s] +ThrowSpeedMemory:float[s] +ThrowSpeedMin:float[s] +ThrowSpeedMax:float[s] +ThrowAiOffTicks:int[s] +ThrowGravity:float[s] +ThrowMaxFall:float[s] +ThrowShake:float[s] +ImpactReferenceSpeed:float[s] +ImpactMinSpeed:float[s] +ImpactDamageMultiplier:float[s] +ImpactMaxMultiplier:float[s] +ImpactCooldownTicks:int[s] +ImpactShake:float[s] +CollisionMinSpeed:float[s] +CollisionPadding:float[s] +CollisionVictimDamageMultiplier:float[s] +CollisionThrownDamageMultiplier:float[s] +CollisionKnockback:float[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +LiftHangPx:float[s] +LiftReelSpeedPx:float[s] +LiftAngleEase:float[s] +LiftMaxSpeedPx:float[s] +LiftStuckPx:float[s] +LiftStuckTicks:int[s] +LiftBlockGraceTicks:int[s] +LiftSnapPx:float[s] +LiftAimEase:float[s] +LiftFlipCos:float[s] +LiftMinReachPx:float[s] +SlapSoundVolume:float[s] +SlapPitchVariance:float[s] +SlapMaxInstances:int[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
+    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +FatigueDecayTicks:int[s] +RefractoryTicksPerFatigue:int[s] +ThrowMinAimSpeed:float[s] +ThrowFullAimSpeed:float[s] +ThrowSpeedMemory:float[s] +ThrowSpeedMin:float[s] +ThrowSpeedMax:float[s] +ThrowAiOffTicks:int[s] +ThrowGravity:float[s] +ThrowMaxFall:float[s] +ThrowShake:float[s] +ImpactReferenceSpeed:float[s] +ImpactMinSpeed:float[s] +ImpactDamageMultiplier:float[s] +ImpactMaxMultiplier:float[s] +ImpactCooldownTicks:int[s] +ImpactShake:float[s] +CollisionMinSpeed:float[s] +CollisionPadding:float[s] +CollisionVictimDamageMultiplier:float[s] +CollisionThrownDamageMultiplier:float[s] +CollisionKnockback:float[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +LiftHangPx:float[s] +LiftReelSpeedPx:float[s] +LiftAngleEase:float[s] +LiftMaxSpeedPx:float[s] +LiftStuckPx:float[s] +LiftStuckTicks:int[s] +LiftBlockGraceTicks:int[s] +LiftSnapPx:float[s] +LiftAimEase:float[s] +LiftFlipCos:float[s] +LiftThroughPlatforms:bool[s] +LiftMinReachPx:float[s] +SlapSoundVolume:float[s] +SlapPitchVariance:float[s] +SlapMaxInstances:int[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/BallOHurt/
 **BallOHurtBallProjectile.cs** uses: AfterimageTrail, BallOHurtFx, BallOHurtTuning, DetachedTrails, FlailTrailStyle, PixelTrail, RemoteHitTracker, Snarable

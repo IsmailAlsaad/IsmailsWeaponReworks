@@ -31,7 +31,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
     /// Z4, THE THROW: releasing right click while the arm is turning fast (ZombieArmTuning.ThrowMinAimSpeed, the decaying peak of how fast the aim eased toward the
     /// cursor) throws the enemy along the arm's pointing direction (speed from ThrowSpeedMin to ThrowSpeedMax with the arm speed) through Common/ThrownNPC; a slow release
     /// just drops it. The owner decides the throw and sends the launch velocity; every machine launches the enemy itself. The hand opens when it lets go.
-    /// The refractory (the red arm and no right click) only follows a FULL tire-out; any other end goes back to normal at once.
+    /// The refractory (the red arm and no right click) only follows a FULL tire-out. Any other end KEEPS the fatigue level the hold reached (ZombieArmPlayer.Fatigue)
+    /// and it fades to 0 at FatigueDecayTicks (a full span in 1 s); the next hold starts from the level the arm has then (it travels in ai[2]), so a quick second grab tires sooner.
     /// Z5, THE LIFT: an IMMOVABLE enemy (a boss, a worm, the target dummy) is not held, the PLAYER is lifted: the Lift phase (instead of the old empty clamp). The pivot
     /// is the grip point on the enemy (where the arm's line entered its hitbox; liftOffset = contact - the enemy's center, so every machine rebuilds it from the NPC id
     /// plus that synced offset and it moves with the enemy; the boss itself is never held). Z5b: the owner's client keeps the player a FIXED distance from the pivot
@@ -68,7 +69,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         IChargedBladeTuning Tune => tune ?? (tune = new OreSwordBladeTune(ItemID.ZombieArm));
 
         // 0..1: how tired the arm is (grows during the hold, stays at what it reached while the hand lets go).
-        float Fatigue => phase == ArmPhase.Hold || phase == ArmPhase.Lift ? MathHelper.Clamp(holdTicks / (float)Math.Max(1, ZombieArmTuning.MaxHoldTicks), 0f, 1f) : fatigueShown;
+        // 0..1: how tired the arm is: the level it started with plus the hold's share; outside a hold it is fatigueShown (what the hand let go with, fading).
+        float Fatigue => phase == ArmPhase.Hold || phase == ArmPhase.Lift ? MathHelper.Clamp(startFatigue + holdTicks / (float)Math.Max(1, ZombieArmTuning.MaxHoldTicks), 0f, 1f) : fatigueShown;
+
+        // How many ticks of holding take the arm from its starting level to full (a quick tap still holds a moment).
+        int TiredTicks => Math.Max(ZombieArmTuning.HoldMinTicks + 1, (int)Math.Ceiling((1f - startFatigue) * Math.Max(1, ZombieArmTuning.MaxHoldTicks)));
 
         ArmPhase phase;
         float phaseTimer;
@@ -92,7 +97,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         Vector2 lastShake;        // this tick's shake (the held enemy shakes with the arm)
         int holdTicks;            // ticks the hand has held the enemy; the fatigue is holdTicks / MaxHoldTicks
         int blockedTicks;         // owner: ticks the enemy has been kept far from where the hand wants it (a wall in the way)
-        float fatigueShown;       // the fatigue when the hand let go (the red of the retract, and the start of the refractory's red)
+        float startFatigue;       // the arm's fatigue level when it started (the owner's, from ai[2]); the hold adds to it
+        float fatigueShown;       // the fatigue outside a hold: the level the hand let go with, fading (and the start of the refractory's red after a full tire-out)
         bool tiredEnd;            // the hold ended because the arm was tired out (the only end that leaves a refractory)
         bool thrown;              // the hold ended in a throw
         Vector2 throwVelocity;    // the thrown enemy's launch velocity (the owner decides it and sends it)
@@ -147,7 +153,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             if (Active(player.whoAmI))
                 return false;
             float aim = HeldAim.Capture(player);
-            Projectile.NewProjectile(source, player.MountedCenter, Vector2.Zero, ModContent.ProjectileType<ZombieArmGrabProjectile>(), damage, knockback, player.whoAmI, aim);
+            Projectile.NewProjectile(source, player.MountedCenter, Vector2.Zero, ModContent.ProjectileType<ZombieArmGrabProjectile>(), damage, knockback, player.whoAmI, aim, 0f, player.GetModPlayer<ZombieArmPlayer>().Fatigue);
             return true;
         }
 
@@ -179,7 +185,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             }
 
             if (ticks == 0)
+            {
                 poseAim = Projectile.ai[0];
+                startFatigue = MathHelper.Clamp(Projectile.ai[2], 0f, 0.999f);
+                fatigueShown = startFatigue;
+            }
+            else if (phase != ArmPhase.Hold && phase != ArmPhase.Lift && !tiredEnd)
+                fatigueShown = Math.Max(0f, fatigueShown - 1f / Math.Max(1, ZombieArmTuning.FatigueDecayTicks));   // not holding: the level fades
 
             // The player faces the side the arm points to (the cursor's side at the click; while holding, the arm follows the cursor): the keys cannot turn him around.
             if (IsOwner)
@@ -460,7 +472,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                     liftFacing = HeldAim.Facing(poseAim);
             }
 
-            bool tired = holdTicks >= ZombieArmTuning.MaxHoldTicks + (IsOwner ? 0 : 30);   // the others wait a little for the owner's word
+            bool tired = holdTicks >= TiredTicks + (IsOwner ? 0 : 30);   // the others wait a little for the owner's word
             bool letGo = false;
             bool broken = false;
             if (IsOwner && !gone)
@@ -491,14 +503,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 if (cursor.LengthSquared() > 16f)
                     liftAngle = LerpAngle(liftAngle, cursor.ToRotation(), ZombieArmTuning.LiftAngleEase);
                 liftWanted = liftAnchor - liftAngle.ToRotationVector2() * ropeLength;
-                PlayerPull.SetTarget(owner, liftWanted, ZombieArmTuning.LiftMaxSpeedPx);
+                PlayerPull.SetTarget(owner, liftWanted, ZombieArmTuning.LiftMaxSpeedPx, ZombieArmTuning.LiftThroughPlatforms);
             }
         }
 
         // The hand lets go of the pivot: the swing ends (the player keeps his speed), the arm comes back, and OnKill starts the refractory only after a full tire-out.
         void EndLift(bool tiredOut)
         {
-            fatigueShown = tiredOut ? 1f : 0f;   // only a full tire-out leaves the arm red
+            fatigueShown = tiredOut ? 1f : Fatigue;   // a full tire-out leaves the refractory; any other end keeps the level it reached (it fades)
             thrown = false;
             throwVelocity = Vector2.Zero;
             ZombieArmFx.Release(tip, tiredOut);
@@ -535,7 +547,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 holdReach = MathHelper.Lerp(holdReach, Projectile.ai[1], 0.5f);
             }
 
-            bool tired = holdTicks >= ZombieArmTuning.MaxHoldTicks + (IsOwner ? 0 : 30);   // the others wait a little for the owner's word
+            bool tired = holdTicks >= TiredTicks + (IsOwner ? 0 : 30);   // the others wait a little for the owner's word
             bool gone = HeldNpc() == null;
             bool letGo = IsOwner && holdTicks > ZombieArmTuning.HoldMinTicks && !owner.controlUseTile;
             bool wedged = IsOwner && blockedTicks > ZombieArmTuning.HoldBreakTicks;
@@ -558,7 +570,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         // The hand lets go: the enemy is thrown (a launch velocity) or dropped, the arm comes back, and OnKill starts the refractory only after a full tire-out.
         void EndHold(bool tiredOut, Vector2 launch = default)
         {
-            fatigueShown = tiredOut ? 1f : 0f;   // only a full tire-out leaves the arm red; any other end is back to normal at once
+            fatigueShown = tiredOut ? 1f : Fatigue;   // a full tire-out leaves the refractory; any other end keeps the level it reached (it fades)
             thrown = launch != Vector2.Zero;
             throwVelocity = launch;
             NPC npc = HeldNpc();
@@ -629,6 +641,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                     Owner.GetModPlayer<ZombieArmPlayer>().StartRefractory(refractory, 1f);
                 }
             }
+            // The fatigue level the arm ends with stays on the player (every machine) and fades there; a full tire-out starts the refractory instead (the level is 0 then).
+            Owner.GetModPlayer<ZombieArmPlayer>().Fatigue = refractory > 0 ? 0f : (phase == ArmPhase.Hold || phase == ArmPhase.Lift ? Fatigue : fatigueShown);
             if (Projectile.owner == Main.myPlayer)
                 Owner.GetModPlayer<ZombieArmPlayer>().Cooldown = Math.Max(ZombieArmTuning.CooldownTicks, refractory);
         }

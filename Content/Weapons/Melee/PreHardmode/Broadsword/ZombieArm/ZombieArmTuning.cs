@@ -27,6 +27,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public static Color TiredColor => new Color(235, 70, 60);   // the red of a tired arm
         public static float TiredTint => 0.8f;              // how red the arm is at full fatigue (0..1)
         public static int RefractoryMinTicks => 30;         // after a hold the arm cannot start again for this long (0.5 s) ...
+        public static int FatigueDecayTicks => 60;          // after a hold that did not tire the arm out, the fatigue it reached stays and then fades to 0 at this pace (a full span = 1 s)
         public static int RefractoryTicksPerFatigue => 180; // ... plus this much times the fatigue reached (a full tire-out = 3.5 s in all); the arm is red and fades back over it
 
         // ---- right click, thrown: the throw (Z4); the flight, impacts and fly-through hits are Common/ThrownNPC's ----
@@ -70,6 +71,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public static float LiftSnapPx => 220f;            // farther than this from the grip point (the boss flew off): the hand lets go
         public static float LiftAimEase => 0.5f;           // how fast the arm turns to the grip point (share of the remaining angle per tick)
         public static float LiftFlipCos => 0.3f;           // the player only turns to the other side when the grip point is this far (cosine) off straight up or down
+        public static bool LiftThroughPlatforms => true;   // the swing passes through platforms and other top-solid blocks (solid blocks still stop it)
         public static float LiftMinReachPx => 45f;         // the hand never comes closer than this to the player's center (looks)
 
         // ---- swing hit sound (Assets/Sounds/Slap/Slap1..3) ----

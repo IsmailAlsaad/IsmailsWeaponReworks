@@ -22,7 +22,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         float refractoryStrength; // how red the arm was when the hand let go (0..1)
 
         // How red the arm is now: the fatigue the hold ended with, fading to 0 over the refractory (the held blade reads it when it draws).
-        public float TiredAmount => refractoryTotal > 0 ? refractoryStrength * RefractoryTicks / refractoryTotal : 0f;
+        public float TiredAmount => MathHelper.Max(refractoryTotal > 0 ? refractoryStrength * RefractoryTicks / refractoryTotal : 0f, Fatigue);
+
+        // The arm's fatigue level between holds (every machine; the arm projectile sets it when it ends): it fades to 0 at ZombieArmTuning.FatigueDecayTicks while no arm runs. The next arm starts from it.
+        public float Fatigue;
 
         // A few particles along the held arm (every machine): it is ready to grab again.
         void ReadyBurst()
@@ -51,6 +54,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
 
         public override void PostUpdate()
         {
+            if (Player.dead)
+                Fatigue = 0f;
+            else if (Fatigue > 0f && !ZombieArmGrabProjectile.Active(Player.whoAmI))
+                Fatigue = MathHelper.Max(0f, Fatigue - 1f / System.Math.Max(1, ZombieArmTuning.FatigueDecayTicks));
             if (RefractoryTicks > 0)
             {
                 RefractoryTicks--;

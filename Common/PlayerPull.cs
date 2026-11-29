@@ -46,13 +46,15 @@ namespace IsmailsWeaponReworks.Common
         // (his center), at most maxStepPx long, so he arrives and stays there (a point that moves drags him along). Gravity and run input are overridden for
         // that tick, vanilla tile collision still stops him at blocks, no fall damage. It must be renewed every tick or it ends by itself after 2 ticks;
         // the player keeps the velocity of the last step when it ends (momentum).
-        public static void SetTarget(Player owner, Vector2 point, float maxStepPx)
+        // throughPlatforms: vanilla's tile collision lets him through platforms and other top-solid blocks this tick (solid blocks still stop him); the Zombie Arm's lift sets it.
+        public static void SetTarget(Player owner, Vector2 point, float maxStepPx, bool throughPlatforms = false)
         {
             if (owner.whoAmI != Main.myPlayer)
                 return;
             PlayerPullPlayer state = owner.GetModPlayer<PlayerPullPlayer>();
             state.TargetPoint = point;
             state.TargetMaxStep = Math.Max(0.1f, maxStepPx);
+            state.TargetThroughPlatforms = throughPlatforms;
             state.TargetStamp = (long)Main.GameUpdateCount;
         }
 
@@ -76,6 +78,7 @@ namespace IsmailsWeaponReworks.Common
 
         public Vector2 TargetPoint;
         public float TargetMaxStep;
+        public bool TargetThroughPlatforms;
         public long TargetStamp = -1000;
 
         bool Local => Player.whoAmI == Main.myPlayer;
@@ -95,6 +98,8 @@ namespace IsmailsWeaponReworks.Common
             }
 
             PlayerPull.HoldFall(Player);
+            if (TargetThroughPlatforms)
+                Player.controlDown = true;   // vanilla hands controlDown to the player's tile collision as 'fall through platforms': he passes them this tick
             Vector2 step = TargetPoint - Player.Center;
             if (step.LengthSquared() > TargetMaxStep * TargetMaxStep)
                 step = Vector2.Normalize(step) * TargetMaxStep;
