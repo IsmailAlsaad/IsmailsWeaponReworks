@@ -411,7 +411,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         // A shorter grant never shortens a longer one.
         internal static void Protect(Player owner, int ticks)
         {
-            IsmailsWeaponReworks.Common.Immunity.Grant(owner, ticks);
+            Immunity.Grant(owner, ticks);
             CombatWrenchDrawPlayer state = owner.GetModPlayer<CombatWrenchDrawPlayer>();
             state.NoBlinkTicks = System.Math.Max(state.NoBlinkTicks, ticks);
         }
