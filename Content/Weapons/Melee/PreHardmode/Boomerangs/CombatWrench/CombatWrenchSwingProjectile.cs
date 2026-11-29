@@ -371,6 +371,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                 // W8: the hit throws the PLAYER back, away from the enemy (the owner's client owns the player's motion).
                 Vector2 back = Vector2.Normalize(-away + new Vector2(0f, -CombatWrenchTuning.RecoilLift * (owner.gravDir >= 0f ? 1f : -1f)));
                 CombatWrenchProjectile.DragPlayer(owner, back * CombatWrenchTuning.RecoilSpeedPx);
+                CombatWrenchProjectile.Protect(owner, CombatWrenchTuning.PullImmuneAfterHitTicks);   // immune (no blink) until half a second after the hit
             }
         }
 

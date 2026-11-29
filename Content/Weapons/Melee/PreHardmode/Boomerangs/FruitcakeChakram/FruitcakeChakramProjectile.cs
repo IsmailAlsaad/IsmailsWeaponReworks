@@ -55,7 +55,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
 
             Player owner = Main.player[Projectile.owner];
             int damage = Math.Max(1, (int)(Projectile.damage * damageMultiplier));
-            CandyProjectile.EnforceCap(owner, count); // the owner's oldest candies break to make room
+            CandyProjectile.EnforceFruitCap(owner, count, FruitcakeChakramTuning.MaxFruits); // at most MaxFruits fruit candies: the oldest fruit candies break to make room
+            CandyProjectile.EnforceCap(owner, count); // and the overall candy cap (shared with the Candy Cane Sword)
 
             int pickups = 0;
             for (int i = 0; i < count; i++)

@@ -78,6 +78,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         // The owner has too many candies: the oldest ones break so that 'extra' more fit.
         public static void EnforceCap(Player owner, int extra)
         {
+            Enforce(owner, extra, CandyCaneSwordTuning.MaxCandies, false);
+        }
+
+        // The Fruitcake Chakram's candies only: the owner may have at most 'cap' fruit candies alive, one more makes the oldest FRUIT candy break
+        // (the sword's own candies are not counted and never evicted by this). The caller still calls EnforceCap for the overall limit.
+        public static void EnforceFruitCap(Player owner, int extra, int cap)
+        {
+            Enforce(owner, extra, cap, true);
+        }
+
+        static void Enforce(Player owner, int extra, int cap, bool fruitOnly)
+        {
             int type = ModContent.ProjectileType<CandyProjectile>();
             while (true)
             {
@@ -87,7 +99,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile p = Main.projectile[i];
-                    if (!p.active || p.type != type || p.owner != owner.whoAmI || p.ai[2] == 1f)
+                    if (!p.active || p.type != type || p.owner != owner.whoAmI || p.ai[2] == 1f || (fruitOnly && p.ai[1] < FruitSprites.StyleBase))
                         continue;
                     count++;
                     int age = p.ModProjectile is CandyProjectile candy ? candy.Age : 0;
@@ -97,7 +109,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
                         oldest = p;
                     }
                 }
-                if (count + extra <= CandyCaneSwordTuning.MaxCandies || oldest == null)
+                if (count + extra <= cap || oldest == null)
                     break;
                 oldest.ai[2] = 1f; // pushed out: every machine sees it and breaks it
                 oldest.netUpdate = true;

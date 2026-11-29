@@ -33,6 +33,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
         public static float BurstRadius => 14f;           // pixels: where on the chakram's outer circle the candies start
         public static float BurstSpeed => 8f;             // they leave outward at this speed, then fall like any candy
         public static float BurstDamageMultiplier => 0.5f; // of the chakram's damage: the damage a candy carries (a red blast and a blue candy's hit are CandyCaneSwordTuning's multiple of it)
+        public static int MaxFruits => 30;                // alive per player: one more fruit candy makes the oldest fruit candy break (the Candy Cane Sword's 50-candy cap still applies to all candies together)
         public static int MaxPickupsPerRing => 2;         // at most this many green / yellow candies in one ring; the others are rolled red or blue instead
 
         // ---- latch (the first enemy it hits: it sticks to it and shreds it) ----

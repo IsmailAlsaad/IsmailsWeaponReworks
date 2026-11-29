@@ -13,6 +13,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
     {
         readonly Item nothing = new Item();
 
+        /// <summary>Owner's client: ticks left in which the player does not blink (see CombatWrenchProjectile.Protect).</summary>
+        public int NoBlinkTicks;
+
+        // Player.Update has already worked out the vanilla blink by now; zeroing it hides a blink that was already running when the pull began.
+        public override void PostUpdate()
+        {
+            if (NoBlinkTicks <= 0)
+                return;
+            NoBlinkTicks--;
+            Player.immuneAlpha = 0;
+        }
+
         public override void ModifyDrawInfo(ref PlayerDrawSet drawInfo)
         {
             if (Player.HeldItem.type == ItemID.CombatWrench && (Player.ownedProjectileCounts[ModContent.ProjectileType<CombatWrenchProjectile>()] > 0
