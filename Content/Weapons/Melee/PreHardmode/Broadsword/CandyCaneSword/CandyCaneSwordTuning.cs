@@ -92,7 +92,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         public static float FallbackSize => 14f;        // the colored square drawn until Candy.png exists
         public static float LightStrength => 0.25f;
         public static float GripOffset => 5f;           // where the hand holds the sword: pixels up from the end of the handle, along the blade, at scale 1 (the sprite is drawn that much further back; visual only, the reach and the hit line stay)
-        public static float GripSideOffset => 0f;       // sideways grip: pixels at scale 1 the sprite is slid across the blade (positive = toward the lower side of the blade, negative = toward the upper side, same whichever way the player faces; visual only)
+        public static float GripSideOffset => 5f;       // sideways grip: pixels at scale 1 the sprite is slid across the blade (positive = toward the lower side of the blade, negative = toward the upper side, same whichever way the player faces; visual only)
         public static bool ShowHitboxDebug => false;    // true: a magenta circle on every candy's hitbox (radius = half of HitboxSize) and a dot on its center
 
         // ---- dust, sound, shake ----
