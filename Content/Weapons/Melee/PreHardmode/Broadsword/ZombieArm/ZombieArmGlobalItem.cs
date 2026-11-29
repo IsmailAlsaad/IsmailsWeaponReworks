@@ -8,8 +8,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
     /// <summary>
     /// Overhauls the vanilla Zombie Arm (ItemID.ZombieArm): the item itself swings nothing. While it is held, a ZombieArmBladeProjectile
     /// (spawned by ZombieArmPlayer) holds the arm for as long as it is in the hand and swings it while the left button is down: exactly the ore
-    /// broadswords' swing and idle pose, with a faint sickly-green trail and a small flare on every hit. The right click (the grabbing arm)
-    /// comes in the next patches. Recipe, drops and base stats stay vanilla.
+    /// broadswords' swing and idle pose, with a faint sickly-green trail. The right click (the grabbing arm) is ZombieArmGrabProjectile,
+    /// started by ZombieArmPlayer. Recipe, drops and base stats stay vanilla.
     /// </summary>
     public class ZombieArmGlobalItem : GlobalItem
     {

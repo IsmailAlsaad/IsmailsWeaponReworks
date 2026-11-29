@@ -16,18 +16,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
     /// The held Zombie Arm: the shared charged blade (Common/ChargedBlade/ChargedBladeProjectile holds the whole swing machinery), used exactly
     /// as the ore broadswords use it (no charge, no speed-up, no stab; the swing numbers come from OreSwordBladeTune, which forwards to
     /// WoodenSwordTuning, and the trail geometry from OreSwordTuning), with three differences: the arm is fixed (ItemID.ZombieArm: its sprite is the
-    /// vanilla item sprite, its length is measured from that sprite), the trail is a faint sickly green (ZombieArmTuning), and the hit flare
-    /// is green and plays no extra sound. The right click (the grabbing arm) is added in later patches.
-    /// MULTIPLAYER: the owner's client decides everything (the click, the hits, the damage); the base syncs the swing. The flare is visual only:
-    /// the owner adds it from OnHitNPC, the other machines from the shared blade's remote hit tracker (both call FxHitSpark), each machine draws
-    /// its own copy. No custom packets.
+    /// vanilla item sprite, its length is measured from that sprite), the trail is a faint sickly green (ZombieArmTuning), and a hit has no flare and no extra sound.
+    /// The right click (the grabbing arm) is ZombieArmGrabProjectile; while it runs this blade is ended (ZombieArmPlayer spawns a new one afterwards).
+    /// MULTIPLAYER: the owner's client decides everything (the click, the hits, the damage); the base syncs the swing. No custom packets.
     /// </summary>
     public class ZombieArmBladeProjectile : ChargedBladeProjectile
     {
         // A placeholder so the mod loads; the real sprite is the item's (SpriteAsset).
         public override string Texture => "Terraria/Images/Item_" + ItemID.ZombieArm;
-
-        FlareParticleSet flares;
 
         IChargedBladeTuning tune;
         protected override IChargedBladeTuning Tune => tune ?? (tune = new OreSwordBladeTune(ItemID.ZombieArm));
@@ -70,49 +66,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         protected override void FxStabImpact(Vector2 chest) { }
         protected override void FxSparkle(Vector2 hand, Vector2 tip) { }
 
-        // Every machine, for every hit it sees (the owner's real hit, the others' tracked hit): a flare where the arm touched the enemy.
-        protected override void FxHitSpark(Vector2 position, float charge)
-        {
-            if (Main.dedServ)
-                return;
-
-            Color color = Color.Lerp(Color.White, ZombieArmTuning.FlareColor, ZombieArmTuning.FlareTint);
-            if (flares == null)
-                flares = new FlareParticleSet(new OreSwordFlareStyle());
-            flares.Add(ContactPoint(position), color);
-        }
-
-        // The hit position the shared blade hands over is the enemy's center: find that enemy and take the point where the blade line enters its box.
-        Vector2 ContactPoint(Vector2 enemyCenter)
-        {
-            for (int i = 0; i < Main.maxNPCs; i++)
-            {
-                NPC npc = Main.npc[i];
-                if (!npc.active || npc.Center != enemyCenter)
-                    continue;
-                Vector2 hand = Projectile.Center;
-                Vector2 tip = hand + Projectile.rotation.ToRotationVector2() * (Tune.BladeLength * Projectile.scale * Tune.HitLengthScale);
-                return Contact.EntryPoint(hand, tip, npc.Hitbox);
-            }
-            return enemyCenter;
-        }
-
-        protected override void TickVisuals(ChargedBladePose pose)
-        {
-            flares?.Tick();
-        }
-
-        protected override void DrawAfterBlade(ChargedBladePose pose)
-        {
-            flares?.Draw();
-        }
-
-        // The flares outlive the blade (when the arm is put away): they finish their life on their own.
-        public override void OnKill(int timeLeft)
-        {
-            base.OnKill(timeLeft);
-            DetachedFlares.Hand(flares);
-            flares = null;
-        }
+        // No flare on a hit (removed in Z1b): the swing's hit feel is the camera nudge from OreSwordTuning.HitShake only.
+        protected override void FxHitSpark(Vector2 position, float charge) { }
     }
 }
