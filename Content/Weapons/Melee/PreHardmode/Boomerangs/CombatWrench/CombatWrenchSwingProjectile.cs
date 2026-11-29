@@ -240,7 +240,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                 heldSpeed = Math.Max(remaining / ticksToHit, heldSpeed * MathHelper.Clamp(CombatWrenchTuning.SwingApproachDecay, 0f, 1f));
                 step = Math.Min(remaining, Math.Min(heldSpeed, CombatWrenchTuning.PullMaxSpeedPx));
             }
-            PlayerPull.DragPlayer(owner, toEnemy / distance * step);
+            PlayerPull.DragPlayer(owner, toEnemy / distance * step, throughPlatforms: true);   // the pull toward an immovable enemy passes platforms
         }
 
         // ---- AI ----

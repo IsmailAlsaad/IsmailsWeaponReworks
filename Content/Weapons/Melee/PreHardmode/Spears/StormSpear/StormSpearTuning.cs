@@ -32,7 +32,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.StormSpe
         public static ThrustChain Chain => new ThrustChain(
             new ThrustTimeline(WindupTicks, DashTicks, HoldTicks, RecoverTicks, PullBack, EasePower), 1, 0, 0f, CooldownTicks);
 
-        public static DashSettings Dash => new DashSettings(DashSpeed, DashTicks, false, 0f, 0, 0, ImmuneTicks, GrazeCos, 0.88f, ImmuneTailTicks);
+        public static DashSettings Dash => new DashSettings(DashSpeed, DashTicks, false, 0f, 0, 0, ImmuneTicks, GrazeCos, 0.88f, ImmuneTailTicks, passPlatforms: true);
 
         // ---- the spear ----
         public static float Reach => 30f;

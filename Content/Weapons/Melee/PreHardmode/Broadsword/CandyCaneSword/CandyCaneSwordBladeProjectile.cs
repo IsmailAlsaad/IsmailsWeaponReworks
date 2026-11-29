@@ -88,6 +88,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         protected override void FxStabImpact(Vector2 chest) { }
         protected override void FxSparkle(Vector2 hand, Vector2 tip) { }
 
+        // The swing's light is the color of the candy the sword will spawn next (the same color as its trail); it changes when the sword's color changes.
+        protected override Vector3 SwingLight(float charge)
+        {
+            return CandyKinds.Tint(NextKind).ToVector3() * CandyCaneSwordTuning.SwingLight;
+        }
+
         // Every machine, for every hit it sees: a few sparks in the sword's color.
         protected override void FxHitSpark(Vector2 position, float charge) { CandyCaneSwordFx.HitSpark(position, NextKind); }
 

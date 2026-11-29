@@ -27,12 +27,27 @@ namespace IsmailsWeaponReworks.Common
 
         // Owner only: the player moves by this velocity this tick, the way a grappling hook drags (vanilla collision still stops them at blocks).
         // The fall counter is reset every tick, so the pull and the recoil never cause fall damage. protectTicks 0 = no i-frames (the Zombie Arm's lift gives none).
-        public static void DragPlayer(Player owner, Vector2 velocity, int protectTicks = 2)
+        // throughPlatforms: the drag passes platforms and other top-solid blocks (StepThroughPlatforms, done by PlayerPullPlayer right before vanilla moves the
+        // player on the next tick, with exactly this velocity); solid blocks still stop him. Pass it every tick the drag should go through them (the Combat Wrench's pull toward an immovable enemy).
+        public static void DragPlayer(Player owner, Vector2 velocity, int protectTicks = 2, bool throughPlatforms = false)
         {
             owner.velocity = velocity;
             if (protectTicks > 0)
                 Protect(owner, protectTicks);   // every tick of a pull and of the recoil: immune, no blink
             HoldFall(owner);
+
+            if (owner.whoAmI != Main.myPlayer)
+                return;
+            PlayerPullPlayer state = owner.GetModPlayer<PlayerPullPlayer>();
+            if (throughPlatforms)
+            {
+                state.DragVelocity = velocity;
+                state.DragStamp = (long)Main.GameUpdateCount;
+            }
+            else
+            {
+                state.DragStamp = -1000;   // a plain drag (the recoil) never inherits the platform pass of the pull before it
+            }
         }
 
         // No fall damage from what happens while the player is pulled or held at a point.
@@ -101,19 +116,40 @@ namespace IsmailsWeaponReworks.Common
         public bool TargetThroughPlatforms;
         public long TargetStamp = -1000;
 
+        public Vector2 DragVelocity;
+        public long DragStamp = -1000;
+
         bool Local => Player.whoAmI == Main.myPlayer;
 
         // SetTarget runs in a projectile's AI (after the player's update), so the target it sets is used by the NEXT tick's movement; it is fresh for 2 ticks.
         public bool TargetFresh => (long)Main.GameUpdateCount - TargetStamp <= 2;
 
+        // A platform-passing drag (DragPlayer with throughPlatforms) is set in a projectile's AI and used by the NEXT tick's movement, so it is fresh for 1 tick only:
+        // when the weapon stops renewing it (the pull ends, the recoil starts) it ends at once.
+        public bool DragFresh => (long)Main.GameUpdateCount - DragStamp <= 1;
+
         // Right before vanilla moves the player (gravity, run acceleration and jumps are already in the velocity): go to the target point.
         public override void PreUpdateMovement()
         {
-            if (!Local || !TargetFresh)
+            if (!Local)
+                return;
+            bool target = TargetFresh;
+            bool drag = DragFresh;
+            if (!target && !drag)
                 return;
             if (Player.dead || !Player.active || Player.CCed)
             {
                 TargetStamp = -1000;
+                DragStamp = -1000;
+                return;
+            }
+
+            if (!target)
+            {
+                // A drag that passes platforms: exactly the dragged velocity (gravity and run input are overridden for that tick, the way the target pull does it, so
+                // standing on a platform is not mistaken for falling through it), then the platform step.
+                Player.velocity = DragVelocity;
+                PlayerPull.StepThroughPlatforms(Player);
                 return;
             }
 

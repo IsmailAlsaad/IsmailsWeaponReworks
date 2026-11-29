@@ -425,7 +425,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                 return;
             float remaining = distance - StopDistance(npc, toEnemy);
             float step = remaining > 0.01f ? Math.Min(remaining, Math.Min(CombatWrenchTuning.ReelSpeedPx, CombatWrenchTuning.PullMaxSpeedPx)) : 0f;
-            PlayerPull.DragPlayer(owner, toEnemy / distance * step);
+            PlayerPull.DragPlayer(owner, toEnemy / distance * step, throughPlatforms: true);   // the pull toward an immovable enemy passes platforms
             pullActive = true;
         }
 

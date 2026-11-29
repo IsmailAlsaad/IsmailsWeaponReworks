@@ -91,6 +91,12 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         /// <summary>A last tint for the sword sprite itself (not the trail, glow or outline): the Zombie Arm turns red while it is tired. By default the color is unchanged.</summary>
         protected virtual Color TintSword(Color color) { return color; }
 
+        /// <summary>The light the blade tip gives off while the charge outline shows (0..1 = how strongly it shows). By default none: only the sword that wants a glow returns one (the Light's Bane: purple).</summary>
+        protected virtual Vector3 OutlineLight(float outlineShown) { return Vector3.Zero; }
+
+        /// <summary>The light the blade tip gives off while the blade swings (0..1 = how charged it is). By default none: every sword that uses this swing picks its own color (the Light's Bane purple, an ore sword its metal, the Candy Cane Sword its candy).</summary>
+        protected virtual Vector3 SwingLight(float charge) { return Vector3.Zero; }
+
         /// <summary>How many ticks the swing trail lags behind the sword for the swing that is running ('upSwing': the sword travels from low to high, otherwise from high to low). By default the tuning's TrailLagTicks for both directions; a weapon whose two directions need different values overrides this.</summary>
         protected virtual float TrailLag(bool upSwing)
         {
@@ -420,7 +426,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
                 if (outlineShown > 0.3f && Main.rand.NextFloat() < Tune.SparkleChance * outlineShown)
                     FxSparkle(Projectile.Center, tipPosition);
                 if (outlineShown > 0.05f)
-                    Lighting.AddLight(tipPosition, 0.35f * outlineShown, 0.12f * outlineShown, 0.7f * outlineShown);
+                    Lighting.AddLight(tipPosition, OutlineLight(outlineShown));
                 TickVisuals(MakePose());
             }
 
@@ -683,7 +689,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
                 if (trailStyle != null)
                     trailStyle.Charge = chargeShown;
                 FxSwingDust(tipPosition, tipPosition - prevTip, chargeShown);
-                Lighting.AddLight(tipPosition, 0.4f + 0.3f * chargeShown, 0.15f, 0.8f);
+                Lighting.AddLight(tipPosition, SwingLight(chargeShown));
             }
         }
 

@@ -32,6 +32,7 @@
         public static float FlareTint => 1f;          // 0 = white, 1 = fully the metal's color
         public static float FlareOpacity => 1f;
         public static float FlareLight => 0.3f;
+        public static float SwingLight => 0.6f;         // how bright the light at the blade tip is while the sword swings (the metal's color times this)
         public static int FlareMax => 24;               // flares alive at once per player (one more removes the oldest)
 
         // ---- hit camera shake ----

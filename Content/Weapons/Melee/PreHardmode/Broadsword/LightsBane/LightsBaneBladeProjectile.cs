@@ -57,5 +57,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Ligh
         protected override void FxPlayStabWindup(Vector2 position) { LightsBaneFx.PlayStabWindup(position); }
         protected override void FxStabImpact(Vector2 chest) { LightsBaneFx.StabImpact(chest); }
         protected override void FxSparkle(Vector2 hand, Vector2 tip) { LightsBaneFx.Sparkle(hand, tip); }
+
+        // The purple glow used to live in the shared blade, so every sword on it glowed purple; now only the Light's Bane does.
+        protected override Vector3 OutlineLight(float outlineShown)
+        {
+            return new Vector3(0.35f * outlineShown, 0.12f * outlineShown, 0.7f * outlineShown);
+        }
+
+        protected override Vector3 SwingLight(float charge)
+        {
+            return new Vector3(0.4f + 0.3f * charge, 0.15f, 0.8f);
+        }
     }
 }

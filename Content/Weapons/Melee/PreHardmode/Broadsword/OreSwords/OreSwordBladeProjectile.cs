@@ -73,6 +73,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreS
         protected override void FxStabImpact(Vector2 chest) { }
         protected override void FxSparkle(Vector2 hand, Vector2 tip) { }
 
+        // The swing's light is the metal's own color, the same color the hit flare gets (FxHitSpark).
+        protected override Vector3 SwingLight(float charge)
+        {
+            OreSpec metal = OreSwordMetals.Spec(OreSwordMetals.ColumnOf(swordItem));
+            return Color.Lerp(Color.White, metal.Tint, OreSwordTuning.FlareTint).ToVector3() * OreSwordTuning.SwingLight;
+        }
+
         // Every machine, for every hit it sees (the owner's real hit, the others' tracked hit): a flare where the blade touched the enemy.
         protected override void FxHitSpark(Vector2 position, float charge)
         {

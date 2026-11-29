@@ -41,8 +41,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Trident
             return new ThrustChain(new ThrustTimeline(WindupTicks, thrustTicks, HoldTicks, RecoverTicks, PullBack, EasePower), 1, 0, 0f, CooldownTicks);
         }
 
-        public static DashSettings Dash => new DashSettings(DashSpeed, DashTicks, true, BounceSpeed, HitStopTicks, BounceTicks, 0, GrazeCos, BounceDrag);
-        public static DashSettings LiquidDash => new DashSettings(DashSpeed, LiquidDashTicks, true, BounceSpeed, HitStopTicks, BounceTicks, 0, GrazeCos, BounceDrag);
+        public static DashSettings Dash => new DashSettings(DashSpeed, DashTicks, true, BounceSpeed, HitStopTicks, BounceTicks, 0, GrazeCos, BounceDrag, passPlatforms: true);
+        public static DashSettings LiquidDash => new DashSettings(DashSpeed, LiquidDashTicks, true, BounceSpeed, HitStopTicks, BounceTicks, 0, GrazeCos, BounceDrag, passPlatforms: true);
 
         // ---- gills and flipper (refreshed every tick while the head is under water and the Trident is held) ----
         public static int BuffRefreshTicks => 6;
