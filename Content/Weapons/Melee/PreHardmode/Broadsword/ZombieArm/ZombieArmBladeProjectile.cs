@@ -5,7 +5,9 @@ using IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.WoodenSw
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
+using System.Threading;
 using Terraria;
+using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -49,9 +51,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             for (int i = 0; i < 9; i++)
             {
                 Vector2 point = Projectile.Center + direction * (length * Main.rand.NextFloat(0.15f, 1f));
-                Dust dust = Dust.NewDustPerfect(point, i % 3 == 0 ? DustID.WhiteTorch : DustID.GreenTorch, Main.rand.NextVector2Circular(1.4f, 1.4f) + new Vector2(0f, -0.6f), 100, default, Main.rand.NextFloat(0.9f, 1.3f));
+                Dust dust = Dust.NewDustPerfect(point, DustID.Blood, Main.rand.NextVector2Circular(1.4f, 1.4f) + new Vector2(0f, -0.6f), 100, default, Main.rand.NextFloat(0.9f, 1.3f));
                 dust.noGravity = true;
             }
+            SoundEngine.PlaySound(SoundID.NPCHit1 with { Pitch = -0.9f, Volume = 0.4f });
         }
 
         // The arm is red while it is tired (after a long hold) and fades back to normal over the refractory.

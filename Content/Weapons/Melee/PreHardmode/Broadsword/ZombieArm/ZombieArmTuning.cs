@@ -63,30 +63,30 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public static float LiftHangPx => 55f;             // the fixed distance from the grip point to the player's center; it starts as the distance at the grab and is reeled to this
         public static float LiftReelSpeedPx => 3f;         // how fast it is reeled (pixels per tick, in or out)
         public static float LiftAngleEase => 0.15f;        // how fast the player swings around the pivot toward the mouse (share of the remaining angle per tick; lower = heavier)
-        public static float LiftMaxSpeedPx => 18f;         // the fastest the player moves on his way round (pixels per tick); also the speed he keeps when he lets go
+        public static float LiftMaxSpeedPx => 24f;         // the fastest the player moves on his way round (pixels per tick); also the speed he keeps when he lets go
         public static float LiftStuckPx => 10f;            // the player is this far from where the swing wants him (a wall in the way) ...
-        public static int LiftStuckTicks => 60;            // ... for this long: the hand lets go
+        public static int LiftStuckTicks => MaxHoldTicks;            // ... for this long: the hand lets go
         public static int LiftBlockGraceTicks => 3;        // the hand lets go when the line to the grip point has been blocked by tiles for more than this many ticks
         public static float LiftSnapPx => 220f;            // farther than this from the grip point (the boss flew off): the hand lets go
         public static float LiftAimEase => 0.5f;           // how fast the arm turns to the grip point (share of the remaining angle per tick)
         public static float LiftFlipCos => 0.3f;           // the player only turns to the other side when the grip point is this far (cosine) off straight up or down
-        public static float LiftMinReachPx => 24f;         // the hand never comes closer than this to the player's center (looks)
+        public static float LiftMinReachPx => 45f;         // the hand never comes closer than this to the player's center (looks)
 
         // ---- swing hit sound (Assets/Sounds/Slap/Slap1..3) ----
-        public static float SlapSoundVolume => 1f;
-        public static float SlapPitchVariance => 0.15f; // each slap is a little higher or lower, up to this much
-        public static int SlapMaxInstances => 3;        // how many slaps may overlap (a swing through a crowd)
+        public static float SlapSoundVolume => 0.4f;
+        public static float SlapPitchVariance => 0.2f; // each slap is a little higher or lower, up to this much
+        public static int SlapMaxInstances => 1;        // how many slaps may overlap (a swing through a crowd)
 
         // ---- right click: the arm (ticks: 60 = 1 second, lengths in pixels) ----
         public static int WindupTicks => 8;         // the arm is drawn back and turns to the cursor
-        public static int LungeTicks => 5;          // the jump forward
+        public static int LungeTicks => 8;          // the jump forward
         public static int ClampTicks => 16;         // the hand stays shut at the apex (until Z3 replaces it with the hold)
         public static int RetractTicks => 12;       // the arm comes back to the ready pose
         public static int CooldownTicks => 5;      // after the arm is gone, until the next right click may start it (Z3 adds the refractory)
-        public static float WindupPullPx => 12f;     // how far the arm is drawn back along the aim
+        public static float WindupPullPx => 20f;     // how far the arm is drawn back along the aim
         public static float LungeReachPx => 0f;    // how far the arm jumps beyond the hand (about 1 tile; this is the apex)
         public static float GrabWidthPx => 26f;     // thickness of the line the hand's tip sweeps: what it touches it clamps on
-        public static float GrabTipFraction => 1f;  // where along the sprite the hand is (1 = the tip of the sprite)
+        public static float GrabTipFraction => 0.85f;  // where along the sprite the hand is (1 = the tip of the sprite)
         public static float GripMaxSize => 90f;     // the biggest enemy (width or height, px) a hand can hold; bigger ones count as immovable
         public static float GrabShake => 1.5f;      // camera punch when the hand clamps on an enemy; 0 = none
         public static bool ShowHitboxDebug => false; // true: a magenta line along the tip's path this tick and a cyan dot at the tip
