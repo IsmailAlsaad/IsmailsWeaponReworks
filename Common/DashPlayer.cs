@@ -115,16 +115,7 @@ namespace IsmailsWeaponReworks.Common
         // block. The velocity is rebuilt every tick of the dash, so clearing it costs nothing.
         void StepThroughPlatforms()
         {
-            Vector2 velocity = Player.velocity;
-            if (velocity == Vector2.Zero)
-                return;
-            int gravDir = (int)Player.gravDir;
-            Vector2 solid = Collision.TileCollision(Player.position, velocity, Player.width, Player.height, false, false, gravDir);
-            Vector2 through = Collision.TileCollision(Player.position, velocity, Player.width, Player.height, true, true, gravDir);
-            if (solid == through)
-                return;
-            Player.position += through;
-            Player.velocity = Vector2.Zero;
+            PlayerPull.StepThroughPlatforms(Player);   // the same step, moved to PlayerPull when the Zombie Arm's lift needed it
         }
 
         void TickDash()

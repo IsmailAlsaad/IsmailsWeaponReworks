@@ -14,7 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Slap/Slap", 1, 3) { Volume = ZombieArmTuning.SlapSoundVolume, PitchVariance = ZombieArmTuning.SlapPitchVariance, MaxInstances = ZombieArmTuning.SlapMaxInstances }, position);
+            SoundEngine.PlaySound(new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Slap/Slap", 1, 2) { Volume = ZombieArmTuning.SlapSoundVolume, PitchVariance = ZombieArmTuning.SlapPitchVariance, MaxInstances = ZombieArmTuning.SlapMaxInstances }, position);
             for (int i = 0; i < 4; i++)
             {
                 Dust dust = Dust.NewDustPerfect(position, DustID.Blood, Main.rand.NextVector2Circular(2f,2f), 110, default, Main.rand.NextFloat(0.9f, 1.4f));

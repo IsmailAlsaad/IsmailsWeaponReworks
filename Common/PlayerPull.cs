@@ -46,7 +46,7 @@ namespace IsmailsWeaponReworks.Common
         // (his center), at most maxStepPx long, so he arrives and stays there (a point that moves drags him along). Gravity and run input are overridden for
         // that tick, vanilla tile collision still stops him at blocks, no fall damage. It must be renewed every tick or it ends by itself after 2 ticks;
         // the player keeps the velocity of the last step when it ends (momentum).
-        // throughPlatforms: vanilla's tile collision lets him through platforms and other top-solid blocks this tick (solid blocks still stop him); the Zombie Arm's lift sets it.
+        // throughPlatforms: he passes platforms and other top-solid blocks this tick (StepThroughPlatforms; solid blocks still stop him); the Zombie Arm's lift sets it.
         public static void SetTarget(Player owner, Vector2 point, float maxStepPx, bool throughPlatforms = false)
         {
             if (owner.whoAmI != Main.myPlayer)
@@ -62,6 +62,26 @@ namespace IsmailsWeaponReworks.Common
         public static void ClearTarget(Player owner)
         {
             owner.GetModPlayer<PlayerPullPlayer>().TargetStamp = -1000;
+        }
+
+        // Platforms: vanilla's move step only lets a body through a platform with its own "fall through" flag, which is tied to the real Down key
+        // (forcing controlDown never reached it). So the step is done here: when the move the velocity asks for is blocked only because of a platform
+        // (the same TileCollision with and without fall-through gives different answers), the player is moved by the fall-through result and the
+        // velocity is cleared, so vanilla's step that follows has nothing left to block. Call it right before vanilla moves the player (PreUpdateMovement),
+        // with the velocity already set; the caller rebuilds the velocity every tick, so clearing it costs nothing. Moved here from the katana dash's
+        // PlayerDash/DashPlayer when the Zombie Arm's lift needed the same (the dash calls this too).
+        public static void StepThroughPlatforms(Player player)
+        {
+            Vector2 velocity = player.velocity;
+            if (velocity == Vector2.Zero)
+                return;
+            int gravDir = (int)player.gravDir;
+            Vector2 solid = Collision.TileCollision(player.position, velocity, player.width, player.height, false, false, gravDir);
+            Vector2 through = Collision.TileCollision(player.position, velocity, player.width, player.height, true, true, gravDir);
+            if (solid == through)
+                return;
+            player.position += through;
+            player.velocity = Vector2.Zero;
         }
 
         public static bool TargetActive(Player owner)
@@ -98,12 +118,12 @@ namespace IsmailsWeaponReworks.Common
             }
 
             PlayerPull.HoldFall(Player);
-            if (TargetThroughPlatforms)
-                Player.controlDown = true;   // vanilla hands controlDown to the player's tile collision as 'fall through platforms': he passes them this tick
             Vector2 step = TargetPoint - Player.Center;
             if (step.LengthSquared() > TargetMaxStep * TargetMaxStep)
                 step = Vector2.Normalize(step) * TargetMaxStep;
             Player.velocity = step;
+            if (TargetThroughPlatforms)
+                PlayerPull.StepThroughPlatforms(Player);   // vanilla's own move step cannot pass a platform without the real Down key: the step is done here
         }
 
         // Player.Update has already worked out the vanilla blink by now; zeroing it hides a blink that was already running when the pull began.

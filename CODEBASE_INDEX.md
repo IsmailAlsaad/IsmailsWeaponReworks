@@ -116,7 +116,7 @@ tModLoader/other bases -> project types:
 **CrescentPainter.cs** uses: PixelLine
   static class CrescentPainter
     +Draw(Vector2,float,float,float,float,Color,float)[s]
-**DashPlayer.cs** uses: BounceMath, DashSettings, Immunity, Phase
+**DashPlayer.cs** uses: BounceMath, DashSettings, Immunity, Phase, PlayerPull
   enum DashPhase
     {None, Dash, HitStop, Bounce}
   class DashPlayer : ModPlayer
@@ -236,7 +236,7 @@ tModLoader/other bases -> project types:
     +Begin(Player,Vector2,DashSettings,Action<Vector2, Vector2, bool>,Vector2?)[s] +Bounce(Player,Vector2)[s] +End(Player)[s] +IsDashing(Player)[s] +Afterimage(Player)[s]
 **PlayerPull.cs** uses: Immunity
   static class PlayerPull
-    +Protect(Player,int)[s] +DragPlayer(Player,Vector2,int)[s] +HoldFall(Player)[s] +SetTarget(Player,Vector2,float,bool)[s] +ClearTarget(Player)[s] +TargetActive(Player)[s]
+    +Protect(Player,int)[s] +DragPlayer(Player,Vector2,int)[s] +HoldFall(Player)[s] +SetTarget(Player,Vector2,float,bool)[s] +ClearTarget(Player)[s] +StepThroughPlatforms(Player)[s] +TargetActive(Player)[s]
   class PlayerPullPlayer : ModPlayer
     +ProtectTicks:int +TargetPoint:Vector2 +TargetMaxStep:float +TargetThroughPlatforms:bool +TargetStamp:long +TargetFresh:bool +PreUpdateMovement()[ov] +PostUpdate()[ov]
 **RemoteHitTracker.cs**
@@ -1671,7 +1671,7 @@ tModLoader/other bases -> project types:
 - Assets/Sounds/MetalBonk/: MetalBonk1.wav, MetalBonk2.wav
 - Assets/Sounds/MetalHit/: MetalHit1.wav, MetalHit2.wav, MetalHit3.wav
 - Assets/Sounds/MetalSword/: MetalSword1.wav, MetalSword2.wav, MetalSword3.wav
-- Assets/Sounds/Slap/: Slap1.wav, Slap2.wav, Slap3.wav
+- Assets/Sounds/Slap/: Slap1.wav, Slap2.wav
 - Assets/Sounds/WoodSplit/: WoodSplit1.wav, WoodSplit2.wav, WoodSplit3.wav, WoodSplit4.wav
 - Effects/: DarkFlameOrb.fx, PixelGlow.fx; PixelShared.fxh; DarkFlameOrb.xnb, PixelGlow.xnb
 - Localization/: en-US_Mods.IsmailsWeaponReworks.hjson
