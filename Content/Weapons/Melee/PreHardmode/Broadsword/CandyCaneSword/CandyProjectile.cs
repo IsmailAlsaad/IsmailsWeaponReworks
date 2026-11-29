@@ -8,6 +8,7 @@ using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
+using IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.FruitcakeChakram;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.CandyCaneSword
 {
@@ -44,6 +45,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
 
         /// <summary>Owner's machine only: the enemy this candy popped out of (-1 = none). A blue candy ignores it for BlueSourceIgnoreTicks so it does not stick right back.</summary>
         public int SourceNpc = -1;
+
+        /// <summary>Owner's machine only: a blue candy ignores SourceNpc for its whole life, not only for BlueSourceIgnoreTicks (the Fruitcake Chakram's explosion candies must never hurt the enemy it shredded).</summary>
+        public bool IgnoreSourceForever;
+
+        // ai[1] of StyleBase or more: the Fruitcake Chakram's candy, drawn as a vanilla fruit (FruitSprites) instead of from Candy.png. The kind and its behavior are the same.
+        bool IsFruit => Projectile.ai[1] >= FruitSprites.StyleBase;
 
         public CandyKind Kind => (CandyKind)Math.Clamp((int)Projectile.ai[0], 0, 3);
 
@@ -103,6 +110,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             int index = Projectile.NewProjectile(source, position, velocity, ModContent.ProjectileType<CandyProjectile>(), damage, 0f, owner.whoAmI, (float)kind, style, 0f);
             if (index >= 0 && index < Main.maxProjectiles && Main.projectile[index].ModProjectile is CandyProjectile candy)
                 candy.SourceNpc = sourceNpc;
+        }
+
+        // Owner's client: a candy of color 'kind' drawn as the vanilla fruit number 'fruit' (FruitSprites.RandomIndex), launched with 'velocity' (the Fruitcake Chakram's
+        // rings). The caller makes room first (EnforceCap). sourceNpc is the enemy the red and blue candy must not touch (-1 = none), for as long as ignoreSourceForever says.
+        public static void SpawnFruit(IEntitySource source, Player owner, Vector2 position, Vector2 velocity, int damage, CandyKind kind, int fruit, int sourceNpc, bool ignoreSourceForever)
+        {
+            int index = Projectile.NewProjectile(source, position, velocity, ModContent.ProjectileType<CandyProjectile>(), damage, 0f, owner.whoAmI, (float)kind, FruitSprites.StyleBase + fruit, 0f);
+            if (index >= 0 && index < Main.maxProjectiles && Main.projectile[index].ModProjectile is CandyProjectile candy)
+            {
+                candy.SourceNpc = sourceNpc;
+                candy.IgnoreSourceForever = ignoreSourceForever;
+            }
         }
 
         // Owner's client: one candy of color 'kind' pops up out of the enemy.
@@ -289,7 +308,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC npc = Main.npc[i];
-                if (i == SourceNpc && Age < CandyCaneSwordTuning.BlueSourceIgnoreTicks)
+                if (i == SourceNpc && (IgnoreSourceForever || Age < CandyCaneSwordTuning.BlueSourceIgnoreTicks))
                     continue; // still ignoring the enemy it popped out of
                 if (!npc.active || npc.life <= 0 || npc.friendly || (!npc.CanBeChasedBy() && npc.type != NPCID.TargetDummy) || !box.Intersects(npc.Hitbox))
                     continue;
@@ -368,7 +387,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             Projectile.rotation = seed * MathHelper.TwoPi;
             float fraction = (seed * 7.3f) % 1f;
             spin = MathHelper.Lerp(CandyCaneSwordTuning.SpinMin, CandyCaneSwordTuning.SpinMax, fraction) * (seed < 0.5f ? -1f : 1f);
-            CandyCaneSwordFx.Spawn(Projectile.Center, Kind);
+            if (!IsFruit) // a ring of fruit candies plays one chime for the whole ring (FruitcakeChakramFx.PlayBurst)
+                CandyCaneSwordFx.Spawn(Projectile.Center, Kind);
         }
 
         public override void AI()
@@ -519,6 +539,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             {
                 sheetTried = true;
                 ModContent.RequestIfExists<Texture2D>(CandyCaneSwordFx.SheetPath, out sheet, AssetRequestMode.ImmediateLoad);
+            }
+
+            if (IsFruit)
+            {
+                FruitSprites.Draw((int)Projectile.ai[1] - FruitSprites.StyleBase, position, Projectile.rotation, Color.Lerp(lightColor, Color.White, 0.6f) * alpha, scale);
+                if (CandyCaneSwordTuning.ShowHitboxDebug)
+                    DrawHitboxDebug(position);
+                return false;
             }
 
             Texture2D purple = CandyCaneSwordPurple.CandySheet();   // the purple seed: same kind and behavior, other art

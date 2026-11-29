@@ -415,6 +415,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             owner.fallStart2 = owner.fallStart;
         }
 
+        // Owner only: the player cannot be hurt for at least this many more ticks (the owner's client is the one that takes the damage).
+        // Called every tick while the player is dragged in and while the swing runs, and once more when the swing ends (the recoil).
+        internal static void GrantImmunity(Player owner, int ticks)
+        {
+            if (owner.immuneTime < ticks)
+                owner.SetImmuneTimeForAllTypes(ticks);
+        }
+
         // Owner only, every tick of a pulling reel: the player moves toward the enemy at the reel speed and stops at the stop point.
         void PullOwner(Player owner, NPC npc)
         {
@@ -611,7 +619,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                     // W8: the enemy stays; the player is pulled to it (the owner's client moves the player, everyone sees it through the normal player sync).
                     AimAtEnemy(owner, npc);
                     if (isOwner)
-                        PullOwner(owner, npc);
+                    {
+                        GrantImmunity(owner, 3);   // from the latch until the swing ends (the swing keeps it going)
+                        if (latchTicks > snapEnd)
+                            PullOwner(owner, npc);   // the pull starts with the reel, not with the Snap
+                    }
                     if (reelSound != null)
                         reelSound.Position = owner.Center;
                 }

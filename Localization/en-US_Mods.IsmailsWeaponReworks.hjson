@@ -23,6 +23,7 @@ Projectiles: {
 	IceCrystalBlastProjectile.DisplayName: Ice Crystal Blast Projectile
 	ThornChakramProjectile.DisplayName: Thorn Chakram Projectile
 	ThornChakramStingerProjectile.DisplayName: Thorn Chakram Stinger Projectile
+	FruitcakeChakramProjectile.DisplayName: Fruitcake Chakram Projectile
 	WoodenBoomerangProjectile.DisplayName: Wooden Boomerang Projectile
 	WoodenBoomerangShardProjectile.DisplayName: Wooden Boomerang Shard Projectile
 	ShroomerangProjectile.DisplayName: Shroomerang Projectile

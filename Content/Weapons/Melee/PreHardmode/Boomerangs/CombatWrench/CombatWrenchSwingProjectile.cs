@@ -274,6 +274,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
 
             if (timer >= RecoverEnd)
             {
+                if (PullsOwner && IsOwner)
+                    CombatWrenchProjectile.GrantImmunity(owner, CombatWrenchTuning.RecoilImmunityTicks);   // W8b: the recoil
                 Projectile.Kill();
                 return;
             }
@@ -282,6 +284,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             Projectile.velocity = Vector2.Zero;
             if (armed > 0)
                 armed--;
+            if (PullsOwner && IsOwner)
+                CombatWrenchProjectile.GrantImmunity(owner, 3);   // W8b: the player is dragged in and swinging
 
             if (ticks == 0)
             {
