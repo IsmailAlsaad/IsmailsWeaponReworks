@@ -1,17 +1,17 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-11-29 | 429 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-11-29 | 434 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(48) DetachedTrails(42) CameraShake(40) YoyoTuning(39) RemoteHitTracker(33) HeldSwordPose(28) ThrustPalette(25) YoyoProjectile(23) AfterimageTrail(21) HeldAim(20) YoyoFx(18) PixelTrail(17) SweepTrail(16) SweepFade(16) PixelTrailStyle(16) YoyoTrick(14) FlailTuning(14) SweepTrailStyle(13) Phase(13) NightsEdgeTuning(13)
+ReworkToggle(50) DetachedTrails(42) CameraShake(40) YoyoTuning(39) RemoteHitTracker(33) HeldSwordPose(28) ThrustPalette(25) YoyoProjectile(23) AfterimageTrail(21) HeldAim(20) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) ChargedBladeTrailStyle(15) YoyoTrick(14) IChargedBladeTuning(14) FlailTuning(14) SweepTrailStyle(13)
 
 ## Inheritance
 Project bases -> derived:
 - AroundTheWorldTrick: HiveFiveTrick, ValorAroundTheWorldTrick
 - BeeKeeperBeeProjectile: BeeKeeperBigBeeProjectile, BeeKeeperSmallBeeProjectile
-- ChargedBladeProjectile: BladeOfGrassBladeProjectile, CandyCaneSwordBladeProjectile, LightsBaneBladeProjectile, NightsEdgeBladeProjectile, OreSwordBladeProjectile, WoodenSwordBladeProjectile
-- ChargedBladeTrailStyle: BladeOfGrassSweepTrailStyle, CandyCaneSwordSweepTrailStyle, LightsBaneSweepTrailStyle, NightsEdgeSweepTrailStyle, OreSwordSweepTrailStyle, WoodenSwordSweepTrailStyle
+- ChargedBladeProjectile: BladeOfGrassBladeProjectile, CandyCaneSwordBladeProjectile, LightsBaneBladeProjectile, NightsEdgeBladeProjectile, OreSwordBladeProjectile, WoodenSwordBladeProjectile, ZombieArmBladeProjectile
+- ChargedBladeTrailStyle: BladeOfGrassSweepTrailStyle, CandyCaneSwordSweepTrailStyle, LightsBaneSweepTrailStyle, NightsEdgeSweepTrailStyle, OreSwordSweepTrailStyle, WoodenSwordSweepTrailStyle, ZombieArmSweepTrailStyle
 - DarkLanceOrbTrailStyle: DarkLanceEmberTrailStyle
 - EnchantedBoomerangBase: EnchantedBoomerangProjectile, EtherealBoomerangProjectile
 - FlailFx: BallOHurtFx, BlueMoonFx, FlamingMaceFx, MaceFx, MeatballFx, SunfuryFlailFx
@@ -54,8 +54,8 @@ Project bases -> derived:
 - YoyoTuning: AmazonTuning, ArteryTuning, CascadeTuning, Code1Tuning, HiveFiveTuning, MalaiseTuning, RallyTuning, ValorTuning, WoodenYoyoTuning
 tModLoader/other bases -> project types:
 - ModProjectile (77): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BlueMoonBlastProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TrimarangEtherealProjectile, TrimarangProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile
-- GlobalItem (32): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem
-- ModPlayer (23): BeeKeeperPlayer, BladeOfGrassPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, RottedForkPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer
+- GlobalItem (33): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
+- ModPlayer (24): BeeKeeperPlayer, BladeOfGrassPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, RottedForkPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
 - GlobalNPC (6): AmazonSnareNPC, ArteryBleedNPC, BloodButchererGripNPC, CarriedNPC, KatanaHitStopNPC, NpcHold
 - ModSystem (6): DetachedFlares, DetachedTrails, HeldIdleSwordSystem, MetaballLayers, ReworkRegistry, YoyoRegistry
 - ModBuff (4): GrapeBuff, LightsBaneImbueBuff, NightsEdgeShadowArmorBuff, SugarRushBuff
@@ -390,7 +390,7 @@ tModLoader/other bases -> project types:
 **CombatWrenchGlobalItem.cs** uses: CombatWrenchProjectile, CombatWrenchSwingProjectile, ReworkToggle
   class CombatWrenchGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov] +ModifyTooltips(Item,List<TooltipLine>)[ov]
-**CombatWrenchProjectile.cs** uses: CarriedNPC, CombatWrenchDrawPlayer, CombatWrenchFx, CombatWrenchRopeLook, CombatWrenchSwingProjectile, CombatWrenchTrailStyle, CombatWrenchTuning, DetachedTrails, EllipsePath, HeldAim, HeldSwordPose, IBehindHandDrawer, Immunity, IsmailsWeaponReworks, PixelTrail, ReelSound, SegmentHit, Snarable, VerletRope
+**CombatWrenchProjectile.cs** uses: CarriedNPC, CombatWrenchDrawPlayer, CombatWrenchFx, CombatWrenchRopeLook, CombatWrenchSwingProjectile, CombatWrenchTrailStyle, CombatWrenchTuning, DetachedTrails, EllipsePath, HeldAim, HeldSwordPose, IBehindHandDrawer, Immunity, PixelTrail, ReelSound, SegmentHit, Snarable, VerletRope
   class CombatWrenchProjectile : ModProjectile, IBehindHandDrawer
     +Texture:string[ov] +CurrentPhase:Phase +Load()[ov] +Unload()[ov] +WrenchTexture()[s] +CanDamage()[ov] +CanHitNPC(NPC)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +AI()[ov] ~StopDistance(NPC,Vector2)[s] ~Protect(Player,int)[s] ~DragPlayer(Player,Vector2)[s] ~GrantImmunity(Player,int)[s] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
     enum Phase
@@ -1103,6 +1103,23 @@ tModLoader/other bases -> project types:
     +Column:int +MaxSplinters:int +LifeTicks:int +Core:Color +Mid:Color +Deep:Color
   static class WoodenSwordWoods
     +WoodCount:int[c] +ColumnOf(int)[s] +DustOf(int)[s] +Spec(int)[s]
+
+### Content/Weapons/Melee/PreHardmode/Broadsword/ZombieArm/
+**ZombieArmBladeProjectile.cs** uses: ChargedBladePose, ChargedBladeProjectile, ChargedBladeTrailStyle, Contact, DetachedFlares, FlareParticleSet, IChargedBladeTuning, OreSwordBladeTune, OreSwordFlareStyle, WoodenSwordFx, ZombieArmSweepTrailStyle, ZombieArmTuning
+  class ZombieArmBladeProjectile : ChargedBladeProjectile
+    +Texture:string[ov] #Tune:IChargedBladeTuning[ov] #ItemType:int[ov] #SpriteAsset:Asset<Texture2D>[ov] +OnSpawn(IEntitySource)[ov] #OwnerCharge(Player)[ov] #AddOwnerCharge(Player,float)[ov] #DrawsTrail:bool[ov] #CreateTrailStyle()[ov] #StabAvailable(Player)[ov] #OnStabImpacted(Player)[ov] #FxPlaySwing(Vector2,float)[ov] #FxSwingDust(Vector2,Vector2,float)[ov] #FxChargeHit(Vector2)[ov] #FxCharged(Vector2,Vector2)[ov] #FxPlayStabWindup(Vector2)[ov] #FxStabImpact(Vector2)[ov] #FxSparkle(Vector2,Vector2)[ov] #FxHitSpark(Vector2,float)[ov] #TickVisuals(ChargedBladePose)[ov] #DrawAfterBlade(ChargedBladePose)[ov] +OnKill(int)[ov]
+**ZombieArmGlobalItem.cs** uses: ReworkToggle
+  class ZombieArmGlobalItem : GlobalItem
+    +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
+**ZombieArmPlayer.cs** uses: ReworkToggle, ZombieArmBladeProjectile
+  class ZombieArmPlayer : ModPlayer
+    +PostUpdate()[ov]
+**ZombieArmSweepTrailStyle.cs** uses: ChargedBladeTrailStyle, OreSwordTuning, SweepFade, ZombieArmTuning
+  class ZombieArmSweepTrailStyle : ChargedBladeTrailStyle
+    +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +Fade:SweepFade[ov] +TailLifeScale:float[ov] +GetColor(float,float)[ov]
+**ZombieArmTuning.cs**
+  static class ZombieArmTuning
+    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +FlareColor:Color[s] +FlareTint:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/BallOHurt/
 **BallOHurtBallProjectile.cs** uses: AfterimageTrail, BallOHurtFx, BallOHurtTuning, DetachedTrails, FlailTrailStyle, PixelTrail, RemoteHitTracker, Snarable

@@ -96,6 +96,7 @@ Projectiles: {
 	SplinterProjectile.DisplayName: Splinter Projectile
 	WoodenSwordBladeProjectile.DisplayName: Wooden Sword Blade Projectile
 	OreSwordBladeProjectile.DisplayName: Ore Sword Blade Projectile
+	ZombieArmBladeProjectile.DisplayName: Zombie Arm Blade Projectile
 	CandyCaneSwordBladeProjectile.DisplayName: Candy Cane Sword Blade Projectile
 	CandyProjectile.DisplayName: Candy Projectile
 	CandyBlastProjectile.DisplayName: Candy Blast Projectile
