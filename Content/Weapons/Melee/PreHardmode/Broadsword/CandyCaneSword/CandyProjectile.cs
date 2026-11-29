@@ -15,7 +15,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
     /// <summary>
     /// One candy (all kinds are this one projectile). ai[0] = the kind (CandyKind), ai[1] = the style (0..9: row * 5 + column inside the kind's two rows
     /// of Candy.png), ai[2] = 0 normal, 1 = "break now" (the owner pushed it out because of the cap or the enemy it hung on was pushed out; every machine sees it and breaks it), 2 = blue stuck to a block, 3 + n = blue stuck to enemy n (the velocity then holds the offset from the enemy's center).
-    /// Red: falls and goes off in a small AoE (CandyBlastProjectile) when it touches a block OR an enemy other than the one it popped out of (SourceNpc, ignored for its whole life; the owner's client sees the touch, sets ai[2] = 2 and every machine then goes off). Green: waits on the ground, drifts to a player and heals
+    /// Red: falls and goes off in a small AoE (CandyBlastProjectile) when it touches a block OR an enemy other than the one it popped out of (SourceNpc, ignored for the first SourceIgnoreTicks only; the owner's client sees the touch, sets ai[2] = 2 and every machine then goes off). Green: waits on the ground, drifts to a player and heals
     /// him 5. Yellow: the same, but gives Sugar Rush (+2 s each, max 10 s). Blue: sticks to the first enemy it touches (after a short delay) or to a block, and an enemy that touches a block-stuck one takes it; stuck to an enemy it hurts it every BlueHitIntervalTicks for BlueDamageMultiplier of the sword's damage (up to BlueMaxPerEnemy per player on one enemy, the oldest comes off). Every candy breaks when its lifetime runs out.
     /// MULTIPLAYER: the owner's client decides what spawns (kind, style, velocity, the cap). Every machine runs the same physics and the same timers
     /// (a bounce or settle is corrected by the owner's netUpdate) and draws the same look from ai. ANY player can pick up a green or yellow candy:
@@ -43,11 +43,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         /// <summary>The server (or singleplayer) has given this candy to a player; nobody else can take it.</summary>
         public bool Claimed;
 
-        /// <summary>Owner's machine only: the enemy this candy popped out of (-1 = none). A blue candy ignores it for BlueSourceIgnoreTicks so it does not stick right back.</summary>
+        /// <summary>Owner's machine only: the enemy this candy popped out of (-1 = none). A red and a blue candy ignore it for SourceIgnoreTicks (0.5 s) so they do not go off or stick right back.</summary>
         public int SourceNpc = -1;
 
-        /// <summary>Owner's machine only: a blue candy ignores SourceNpc for its whole life, not only for BlueSourceIgnoreTicks (the Fruitcake Chakram's explosion candies must never hurt the enemy it shredded).</summary>
-        public bool IgnoreSourceForever;
+        /// <summary>Owner's machine only: how many ticks after it spawns a red AND a blue candy ignore SourceNpc, then that enemy counts like any other. -1 (the default) = CandyCaneSwordTuning.SourceIgnoreTicks; the Fruitcake Chakram's explosion candies set their own.</summary>
+        public int SourceIgnoreTicks = -1;
+
+        int IgnoreTicks => SourceIgnoreTicks >= 0 ? SourceIgnoreTicks : CandyCaneSwordTuning.SourceIgnoreTicks;
 
         // ai[1] of StyleBase or more: the Fruitcake Chakram's candy, drawn as a vanilla fruit (FruitSprites) instead of from Candy.png. The kind and its behavior are the same.
         bool IsFruit => Projectile.ai[1] >= FruitSprites.StyleBase;
@@ -125,14 +127,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         }
 
         // Owner's client: a candy of color 'kind' drawn as the vanilla fruit number 'fruit' (FruitSprites.RandomIndex), launched with 'velocity' (the Fruitcake Chakram's
-        // rings). The caller makes room first (EnforceCap). sourceNpc is the enemy the red and blue candy must not touch (-1 = none), for as long as ignoreSourceForever says.
-        public static void SpawnFruit(IEntitySource source, Player owner, Vector2 position, Vector2 velocity, int damage, CandyKind kind, int fruit, int sourceNpc, bool ignoreSourceForever)
+        // rings). The caller makes room first (EnforceCap). sourceNpc is the enemy the red and blue candy must not touch (-1 = none), for the first sourceIgnoreTicks ticks of the candy's life.
+        public static void SpawnFruit(IEntitySource source, Player owner, Vector2 position, Vector2 velocity, int damage, CandyKind kind, int fruit, int sourceNpc, int sourceIgnoreTicks)
         {
             int index = Projectile.NewProjectile(source, position, velocity, ModContent.ProjectileType<CandyProjectile>(), damage, 0f, owner.whoAmI, (float)kind, FruitSprites.StyleBase + fruit, 0f);
             if (index >= 0 && index < Main.maxProjectiles && Main.projectile[index].ModProjectile is CandyProjectile candy)
             {
                 candy.SourceNpc = sourceNpc;
-                candy.IgnoreSourceForever = ignoreSourceForever;
+                candy.SourceIgnoreTicks = sourceIgnoreTicks;
             }
         }
 
@@ -320,7 +322,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC npc = Main.npc[i];
-                if (i == SourceNpc && (IgnoreSourceForever || Age < CandyCaneSwordTuning.BlueSourceIgnoreTicks))
+                if (i == SourceNpc && Age < IgnoreTicks)
                     continue; // still ignoring the enemy it popped out of
                 if (!npc.active || npc.life <= 0 || npc.friendly || (!npc.CanBeChasedBy() && npc.type != NPCID.TargetDummy) || !box.Intersects(npc.Hitbox))
                     continue;
@@ -380,8 +382,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC npc = Main.npc[i];
-                if (i == SourceNpc)
-                    continue; // the first enemy is ignored
+                if (i == SourceNpc && Age < IgnoreTicks)
+                    continue; // the first enemy is ignored, for IgnoreTicks
                 if (!npc.active || npc.life <= 0 || npc.friendly || (!npc.CanBeChasedBy() && npc.type != NPCID.TargetDummy) || !box.Intersects(npc.Hitbox))
                     continue;
                 return true;

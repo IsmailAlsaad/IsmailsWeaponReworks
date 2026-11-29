@@ -153,9 +153,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         public static float PullEdgeGapPx => 30f;               // W8: the player stops this far from the enemy's EDGE (a big boss is not walked into), but never closer than SwingDistancePx to its center
         public static float PullBodyRayPx => 14f;               // W8: the line of sight is checked from the player's middle and from this far above and below it, so the whole body has a way through
         public static float RecoilSpeedPx => 11f;               // W8: the heavy hit throws the player back, away from the enemy, at this speed (pixels per tick)
-        public static int PullImmuneAfterHitTicks => 30;       // W8b: the pulled player is immune (no blinking) from the first pull tick until this long after the heavy hit (30 = 0.5 s)
+        public static int PullImmuneAfterHitTicks => 18;       // W8b: the pulled player is immune (no blinking) from the first pull tick until this long after the heavy hit (18 = 0.3 s); the wrench cannot be thrown again until it has run out
         public static float RecoilLift => 0.3f;                 // W8: the recoil direction gets this much "up" added (0 = flat)
-        public static int RecoilImmunityTicks => 60;            // W8b: the player cannot be hurt while dragged in and swinging, and for this many ticks after the swing ends (the recoil)
         public static bool ShowHitboxDebug => false;          // true: a magenta line from the hand to the head's tip during the swing and a cyan dot at the stop point
     }
 

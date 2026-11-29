@@ -64,7 +64,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
                 Vector2 direction = RingDirection(i, count, angleOffset);
                 CandyKind kind = RollKind(owner, ref pickups);
                 CandyProjectile.SpawnFruit(Projectile.GetSource_FromThis(), owner, Projectile.Center + direction * radius, direction * speed, damage, kind,
-                    FruitSprites.RandomIndex(), ignoreNpc, ignoreNpc >= 0);
+                    FruitSprites.RandomIndex(), ignoreNpc, FruitcakeChakramTuning.SourceIgnoreTicks);
             }
         }
 

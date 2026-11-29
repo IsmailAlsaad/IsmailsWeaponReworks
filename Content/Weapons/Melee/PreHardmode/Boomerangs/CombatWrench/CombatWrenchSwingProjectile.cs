@@ -274,8 +274,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
 
             if (timer >= RecoverEnd)
             {
-                if (PullsOwner && IsOwner)
-                    CombatWrenchProjectile.GrantImmunity(owner, CombatWrenchTuning.RecoilImmunityTicks);   // W8b: the recoil
                 Projectile.Kill();
                 return;
             }

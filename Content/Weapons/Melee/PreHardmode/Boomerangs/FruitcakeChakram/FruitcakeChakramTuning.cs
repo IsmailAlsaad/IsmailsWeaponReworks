@@ -33,6 +33,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
         public static float BurstRadius => 14f;           // pixels: where on the chakram's outer circle the candies start
         public static float BurstSpeed => 8f;             // they leave outward at this speed, then fall like any candy
         public static float BurstDamageMultiplier => 0.5f; // of the chakram's damage: the damage a candy carries (a red blast and a blue candy's hit are CandyCaneSwordTuning's multiple of it)
+        public static int SourceIgnoreTicks => 30;       // the red and blue candies of the explosion ignore the enemy they spawned in (the shredded one) for this long (30 = 0.5 s), then it is an enemy like any other; the same as the sword's default, tune it here for the chakram alone
         public static int MaxFruits => 30;                // alive per player: one more fruit candy makes the oldest fruit candy break (the Candy Cane Sword's 50-candy cap still applies to all candies together)
         public static int MaxPickupsPerRing => 2;         // at most this many green / yellow candies in one ring; the others are rolled red or blue instead
 
@@ -45,7 +46,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
         // ---- final explosion (when the latch ends): two rings of candies, the second turned half a step ----
         public static int ExplosionCount => 8;
         public static float ExplosionSpeed => 10f;
-        public static float ExplosionDamageMultiplier => 0.9f; // of the chakram's damage, the damage a candy carries; these candies never hurt the enemy that was shredded
+        public static float ExplosionDamageMultiplier => 0.9f; // of the chakram's damage, the damage a candy carries; the explosion's red and blue candies ignore the shredded enemy for SourceIgnoreTicks
         public static int ExplosionSecondDelayTicks => 10; // the second ring leaves this many ticks after the first
         public static int AfterimageTicks => 10;           // how long an afterimage lasts (it keeps fading after the chakram is gone)
 

@@ -34,7 +34,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         {
             // (the heavy swing counts too: no new throw until it is over)
             return player.ownedProjectileCounts[ModContent.ProjectileType<CombatWrenchProjectile>()] <= 0
-                && player.ownedProjectileCounts[ModContent.ProjectileType<CombatWrenchSwingProjectile>()] <= 0;
+                && player.ownedProjectileCounts[ModContent.ProjectileType<CombatWrenchSwingProjectile>()] <= 0
+                && player.GetModPlayer<CombatWrenchDrawPlayer>().ProtectTicks <= 0;   // and not while the pull's i-frames last
         }
 
         public override bool Shoot(Item item, Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)

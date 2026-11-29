@@ -76,7 +76,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
 
         // ---- blue candy (sticks to an enemy or a block; stuck to an enemy it hurts it every interval until it breaks) ----
         public static int BlueStickDelayTicks => 10;       // a fresh candy cannot stick to an enemy yet (it pops up first); a block it touches sticks it at once
-        public static int BlueSourceIgnoreTicks => 60;     // and it ignores the enemy it popped out of for this long (60 = 1 second)
+        public static int SourceIgnoreTicks => 30;         // a red AND a blue candy ignore the enemy they popped out of for this long (30 = 0.5 s), then it is an enemy like any other (was: red always, blue 60 ticks)
         public static float BlueStickReach => 4f;          // how far outside an enemy's box a blue candy still counts as touching it
         public static int BlueMaxPerEnemy => 3;            // per player on one enemy; one more pushes the oldest off
         public static float BlueDamageMultiplier => 1f; // of the sword's damage, per hit

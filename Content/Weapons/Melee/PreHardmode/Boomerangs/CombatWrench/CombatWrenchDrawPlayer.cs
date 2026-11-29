@@ -13,15 +13,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
     {
         readonly Item nothing = new Item();
 
-        /// <summary>Owner's client: ticks left in which the player does not blink (see CombatWrenchProjectile.Protect).</summary>
-        public int NoBlinkTicks;
+        /// <summary>Owner's client: ticks left of the wrench's i-frames (see CombatWrenchProjectile.Protect): the player is immune, does not blink, and cannot throw the wrench again until it is 0.</summary>
+        public int ProtectTicks;
 
         // Player.Update has already worked out the vanilla blink by now; zeroing it hides a blink that was already running when the pull began.
         public override void PostUpdate()
         {
-            if (NoBlinkTicks <= 0)
+            if (ProtectTicks <= 0)
                 return;
-            NoBlinkTicks--;
+            ProtectTicks--;
             Player.immuneAlpha = 0;
         }
 

@@ -407,13 +407,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         }
 
         // Owner only: the player cannot be hurt for 'ticks' more ticks and does not blink while it lasts. The i-frames are the shared Immunity (ModPlayer.ImmuneTo,
-        // answered before vanilla starts its own i-frames, so there is no blink and no knockback); NoBlinkTicks also hides a vanilla blink that was already running.
+        // answered before vanilla starts its own i-frames, so there is no blink and no knockback); ProtectTicks also hides a vanilla blink that was already running and keeps the wrench from being thrown.
         // A shorter grant never shortens a longer one.
         internal static void Protect(Player owner, int ticks)
         {
             Immunity.Grant(owner, ticks);
             CombatWrenchDrawPlayer state = owner.GetModPlayer<CombatWrenchDrawPlayer>();
-            state.NoBlinkTicks = System.Math.Max(state.NoBlinkTicks, ticks);
+            state.ProtectTicks = System.Math.Max(state.ProtectTicks, ticks);
         }
 
         // Owner only: the player moves by this velocity this tick, the way a grappling hook drags (vanilla collision still stops them at blocks).
@@ -426,12 +426,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             owner.fallStart2 = owner.fallStart;
         }
 
-        // Owner only: the player cannot be hurt for at least this many more ticks (the owner's client is the one that takes the damage).
-        // Called every tick while the player is dragged in and while the swing runs, and once more when the swing ends (the recoil).
+        // Owner only: the player cannot be hurt for at least this many more ticks (the owner's client is the one that takes the damage), without blinking.
+        // Called every tick while the player is dragged in and while the swing runs. It used to set vanilla's own i-frames (SetImmuneTimeForAllTypes), which
+        // blink the player (one flicker when the pull began); it is now the shared Immunity through Protect.
         internal static void GrantImmunity(Player owner, int ticks)
         {
-            if (owner.immuneTime < ticks)
-                owner.SetImmuneTimeForAllTypes(ticks);
+            Protect(owner, ticks);
+        }
         }
 
         // Owner only, every tick of a pulling reel: the player moves toward the enemy at the reel speed and stops at the stop point.
