@@ -56,6 +56,43 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             }
         }
 
+        // The hand flings the enemy away along 'direction': a spray of blood and green sparks along the flight and a whoosh.
+        public static void Throw(Vector2 where, Vector2 direction)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item1 with { Volume = 1f, Pitch = 0.6f }, where);
+            SoundEngine.PlaySound(SoundID.NPCHit4 with { Volume = 0.7f, Pitch = -0.1f }, where);
+            for (int i = 0; i < 18; i++)
+            {
+                Vector2 velocity = direction.RotatedByRandom(0.5f) * Main.rand.NextFloat(3f, 10f);
+                Dust dust = Dust.NewDustPerfect(where + Main.rand.NextVector2Circular(8f, 8f), i % 3 == 0 ? DustID.GreenTorch : DustID.Blood, velocity, 0, default, Main.rand.NextFloat(1.1f, 1.7f));
+                dust.noGravity = Main.rand.NextBool(2);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                Dust smoke = Dust.NewDustPerfect(where, DustID.Smoke, Main.rand.NextVector2Circular(2.5f, 2.5f), 150, default, 1.3f);
+                smoke.noGravity = true;
+            }
+        }
+
+        // A thrown enemy hits a tile or another enemy (every machine, from Common/ThrownNPC): a burst away from what it hit and a thud, stronger with speed.
+        public static void ThrowImpact(Vector2 point, Vector2 normal, float speed, float referenceSpeed)
+        {
+            if (Main.dedServ)
+                return;
+            float strength = MathHelper.Clamp(speed / System.Math.Max(1f, referenceSpeed), 0.3f, 1f);
+            SoundEngine.PlaySound(SoundID.NPCHit1 with { Volume = strength, Pitch = -0.4f }, point);
+            SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.5f * strength, Pitch = -0.1f }, point);
+            int count = 6 + (int)(10f * strength);
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 velocity = normal * Main.rand.NextFloat(1f, 6f * strength + 1f) + Main.rand.NextVector2Circular(2f, 2f);
+                Dust dust = Dust.NewDustPerfect(point, i % 3 == 0 ? DustID.GreenTorch : DustID.Blood, velocity, 0, default, Main.rand.NextFloat(1f, 1.6f));
+                dust.noGravity = Main.rand.NextBool(3);
+            }
+        }
+
         // A right click while the arm is tired (only the owner sees and hears it).
         public static void Tired(Vector2 position)
         {

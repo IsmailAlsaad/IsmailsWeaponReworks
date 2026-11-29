@@ -29,6 +29,30 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public static int RefractoryMinTicks => 30;         // after a hold the arm cannot start again for this long (0.5 s) ...
         public static int RefractoryTicksPerFatigue => 180; // ... plus this much times the fatigue reached (a full tire-out = 3.5 s in all); the arm is red and fades back over it
 
+        // ---- right click, thrown: the throw (Z4); the flight, impacts and fly-through hits are Common/ThrownNPC's ----
+        public static float ThrowMinAimSpeed => 0.12f;      // releasing right click while the arm turns at least this fast (radians per tick, a decaying peak) throws the enemy; slower just drops it
+        public static float ThrowFullAimSpeed => 0.5f;      // at this arm speed the throw is at ThrowSpeedMax
+        public static float ThrowSpeedMemory => 0.6f;       // how fast the arm's peak speed fades per tick (lower = only a release right at the flick throws)
+        public static float ThrowSpeedMin => 10f;           // launch speed (pixels per tick) at ThrowMinAimSpeed ...
+        public static float ThrowSpeedMax => 20f;           // ... and at ThrowFullAimSpeed
+        public static int ThrowAiOffTicks => 25;            // the thrown enemy cannot steer or attack for this long (normal gravity and tile collision)
+        public static float ThrowGravity => 0.3f;
+        public static float ThrowMaxFall => 12f;
+        public static float ThrowShake => 4f;               // camera punch at the throw
+
+        // ---- the throw's damage (all of it, in one place): the thrown enemy and what it hits take the impact damage; the grab itself never does ----
+        public static float ImpactReferenceSpeed => 15f;    // pixels per tick: an impact at this speed does ImpactDamageMultiplier x the weapon's damage
+        public static float ImpactMinSpeed => 5f;           // pixels per tick lost to a tile; less than this does nothing
+        public static float ImpactDamageMultiplier => 2f;   // scales with the speed lost
+        public static float ImpactMaxMultiplier => 4f;
+        public static int ImpactCooldownTicks => 6;
+        public static float ImpactShake => 4f;              // camera punch at an impact (scales with the speed)
+        public static float CollisionMinSpeed => 3f;        // a thrown enemy slower than this hurts nothing it touches
+        public static float CollisionPadding => 4f;         // the flying enemy's box counts this much bigger (forgiving)
+        public static float CollisionVictimDamageMultiplier => 1f;   // the enemy it flew into
+        public static float CollisionThrownDamageMultiplier => 1f;   // the thrown enemy's own damage from that
+        public static float CollisionKnockback => 5f;       // the enemy it flew into is pushed along the flight
+
         // ---- right click, held: where the enemy hangs (Z3b) ----
         public static float HoldGripAlongPx => -10f;          // how far beyond the hold distance (player's center to the arm's tip) along the arm the enemy's CENTER sits; negative = toward the player
         public static float GripPullEase => 0.3f;           // how fast the spot the enemy was caught at melts into the arm's line (share per tick; 1 = at once)

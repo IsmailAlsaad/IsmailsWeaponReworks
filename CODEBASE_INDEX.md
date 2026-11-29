@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-11-29 | 436 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-11-29 | 438 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(51) DetachedTrails(42) CameraShake(41) YoyoTuning(39) RemoteHitTracker(33) HeldSwordPose(29) ThrustPalette(25) YoyoProjectile(23) HeldAim(21) AfterimageTrail(21) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14) FlailTuning(14) SweepTrailStyle(13)
+ReworkToggle(51) DetachedTrails(42) CameraShake(42) YoyoTuning(39) RemoteHitTracker(33) HeldSwordPose(29) ThrustPalette(25) YoyoProjectile(23) HeldAim(21) AfterimageTrail(21) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14) FlailTuning(14) SweepTrailStyle(13)
 
 ## Inheritance
 Project bases -> derived:
@@ -34,6 +34,7 @@ Project bases -> derived:
 - IPopTheClutchTuning: CascadeTuning, PopTheClutchDefaults, ValorTuning
 - IRopeLook: CombatWrenchRopeLook, YoyoTuning
 - ISleeperTuning: CascadeTuning, HiveFiveTuning, SleeperDefaults
+- IThrownNpcTuning: ZombieArmThrowTune
 - IWalkTheDogTuning: AmazonTuning, WalkTheDogDefaults, WoodenYoyoTuning
 - LatchingChakramProjectile: FruitcakeChakramProjectile, ThornChakramProjectile
 - LoopYoyoFx: ArteryFx, MalaiseFx
@@ -56,7 +57,7 @@ tModLoader/other bases -> project types:
 - ModProjectile (78): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BlueMoonBlastProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TrimarangEtherealProjectile, TrimarangProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile, ZombieArmGrabProjectile
 - GlobalItem (33): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
 - ModPlayer (24): BeeKeeperPlayer, BladeOfGrassPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, RottedForkPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
-- GlobalNPC (6): AmazonSnareNPC, ArteryBleedNPC, BloodButchererGripNPC, CarriedNPC, KatanaHitStopNPC, NpcHold
+- GlobalNPC (7): AmazonSnareNPC, ArteryBleedNPC, BloodButchererGripNPC, CarriedNPC, KatanaHitStopNPC, NpcHold, ThrownNPC
 - ModSystem (6): DetachedFlares, DetachedTrails, HeldIdleSwordSystem, MetaballLayers, ReworkRegistry, YoyoRegistry
 - ModBuff (4): GrapeBuff, LightsBaneImbueBuff, NightsEdgeShadowArmorBuff, SugarRushBuff
 - PlayerDrawLayer (2): BehindHandLayer, BladeOfGrassVineLayer
@@ -252,6 +253,11 @@ tModLoader/other bases -> project types:
     {Uniform, TailFirst}
   class SweepTrail
     +Style:SweepTrailStyle +IsOwner:bool +Count:int +IsEmpty:bool +Add(Vector2,Vector2,float) +AddBlade(Vector2,Vector2,float,float,float,float) +AddSegment(Vector2,Vector2,float,float,float) +Tick() +Draw()
+**ThrownNPC.cs** uses: CameraShake, CarriedNPC, Snarable
+  interface IThrownNpcTuning
+    +AiOffTicks:int +Gravity:float +MaxFall:float +ImpactReferenceSpeed:float +ImpactMinSpeed:float +ImpactCooldownTicks:int +ImpactDamageMultiplier:float +ImpactMaxMultiplier:float +ImpactShake:float +CollisionMinSpeed:float +CollisionPadding:float +CollisionVictimDamageMultiplier:float +CollisionThrownDamageMultiplier:float +CollisionKnockback:float +ImpactFx(Vector2,Vector2,float)
+  class ThrownNPC : GlobalNPC
+    +InstancePerEntity:bool[ov] +LaunchTick:long +ImpactOwner:int +ImpactBaseDamage:int +Launched:bool +Launch(NPC,Vector2,int,int,IThrownNpcTuning)[s] +PreAI(NPC)[ov] +CanHitPlayer(NPC,Player,ref int)[ov]
 **ThrustChain.cs** uses: ThrustTimeline
   struct ThrustChain
     +Timeline:ThrustTimeline +Count:int +GapTicks:int +SpreadDeg:float +CooldownTicks:int +Endless:bool +PeriodTicks:int +FiniteTotalTicks:int +IsFinished(int) +Locate(int,out int,out int) +EndOfThrust(int)
@@ -1110,11 +1116,11 @@ tModLoader/other bases -> project types:
     +Texture:string[ov] #Tune:IChargedBladeTuning[ov] #ItemType:int[ov] #SpriteAsset:Asset<Texture2D>[ov] +OnSpawn(IEntitySource)[ov] +ReadyBurst() #TintSword(Color)[ov] #OwnerCharge(Player)[ov] #AddOwnerCharge(Player,float)[ov] #DrawsTrail:bool[ov] #CreateTrailStyle()[ov] #StabAvailable(Player)[ov] #OnStabImpacted(Player)[ov] #FxPlaySwing(Vector2,float)[ov] #FxSwingDust(Vector2,Vector2,float)[ov] #FxChargeHit(Vector2)[ov] #FxCharged(Vector2,Vector2)[ov] #FxPlayStabWindup(Vector2)[ov] #FxStabImpact(Vector2)[ov] #FxSparkle(Vector2,Vector2)[ov] #FxHitSpark(Vector2,float)[ov]
 **ZombieArmFx.cs**
   static class ZombieArmFx
-    +Windup(Vector2)[s] +Lunge(Vector2,Vector2)[s] +Hold(Vector2,float,int)[s] +Release(Vector2,bool)[s] +Tired(Vector2)[s] +Clamp(Vector2,bool,bool)[s]
+    +Windup(Vector2)[s] +Lunge(Vector2,Vector2)[s] +Hold(Vector2,float,int)[s] +Release(Vector2,bool)[s] +Throw(Vector2,Vector2)[s] +ThrowImpact(Vector2,Vector2,float,float)[s] +Tired(Vector2)[s] +Clamp(Vector2,bool,bool)[s]
 **ZombieArmGlobalItem.cs** uses: ReworkToggle
   class ZombieArmGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
-**ZombieArmGrabProjectile.cs** uses: CameraShake, CarriedNPC, Contact, HeldAim, HeldSwordPose, IChargedBladeTuning, OreSwordBladeTune, ReworkToggle, SegmentHit, Snarable, ZombieArmBladeProjectile, ZombieArmFx, ZombieArmPlayer, ZombieArmTuning
+**ZombieArmGrabProjectile.cs** uses: CameraShake, CarriedNPC, Contact, HeldAim, HeldSwordPose, IChargedBladeTuning, IThrownNpcTuning, OreSwordBladeTune, ReworkToggle, SegmentHit, Snarable, ThrownNPC, ZombieArmBladeProjectile, ZombieArmFx, ZombieArmPlayer, ZombieArmThrowTune, ZombieArmTuning
   class ZombieArmGrabProjectile : ModProjectile
     +Texture:string[ov] +CanDamage()[ov] +Active(int)[s] +TryStart(Player,IEntitySource,int,float)[s] +AI()[ov] +OnKill(int)[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +PreDraw(ref Color)[ov]
     enum ArmPhase
@@ -1127,9 +1133,12 @@ tModLoader/other bases -> project types:
 **ZombieArmSweepTrailStyle.cs** uses: ChargedBladeTrailStyle, OreSwordTuning, SweepFade, ZombieArmTuning
   class ZombieArmSweepTrailStyle : ChargedBladeTrailStyle
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +Fade:SweepFade[ov] +TailLifeScale:float[ov] +GetColor(float,float)[ov]
+**ZombieArmThrowTune.cs** uses: IThrownNpcTuning, ZombieArmFx, ZombieArmTuning
+  class ZombieArmThrowTune : IThrownNpcTuning
+    +AiOffTicks:int +Gravity:float +MaxFall:float +ImpactReferenceSpeed:float +ImpactMinSpeed:float +ImpactCooldownTicks:int +ImpactDamageMultiplier:float +ImpactMaxMultiplier:float +ImpactShake:float +CollisionMinSpeed:float +CollisionPadding:float +CollisionVictimDamageMultiplier:float +CollisionThrownDamageMultiplier:float +CollisionKnockback:float +ImpactFx(Vector2,Vector2,float)
 **ZombieArmTuning.cs**
   static class ZombieArmTuning
-    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
+    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +ThrowMinAimSpeed:float[s] +ThrowFullAimSpeed:float[s] +ThrowSpeedMemory:float[s] +ThrowSpeedMin:float[s] +ThrowSpeedMax:float[s] +ThrowAiOffTicks:int[s] +ThrowGravity:float[s] +ThrowMaxFall:float[s] +ThrowShake:float[s] +ImpactReferenceSpeed:float[s] +ImpactMinSpeed:float[s] +ImpactDamageMultiplier:float[s] +ImpactMaxMultiplier:float[s] +ImpactCooldownTicks:int[s] +ImpactShake:float[s] +CollisionMinSpeed:float[s] +CollisionPadding:float[s] +CollisionVictimDamageMultiplier:float[s] +CollisionThrownDamageMultiplier:float[s] +CollisionKnockback:float[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/BallOHurt/
 **BallOHurtBallProjectile.cs** uses: AfterimageTrail, BallOHurtFx, BallOHurtTuning, DetachedTrails, FlailTrailStyle, PixelTrail, RemoteHitTracker, Snarable
