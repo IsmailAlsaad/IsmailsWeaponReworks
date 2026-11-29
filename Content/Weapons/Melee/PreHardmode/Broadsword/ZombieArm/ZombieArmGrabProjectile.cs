@@ -34,8 +34,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
     /// The refractory (the red arm and no right click) only follows a FULL tire-out; any other end goes back to normal at once.
     /// Z5, THE LIFT: an IMMOVABLE enemy (a boss, a worm, the target dummy) is not held, the PLAYER is lifted: the Lift phase (instead of the old empty clamp). The pivot
     /// is the grip point on the enemy (where the arm's line entered its hitbox; liftOffset = contact - the enemy's center, so every machine rebuilds it from the NPC id
-    /// plus that synced offset and it moves with the enemy; the boss itself is never held). The owner's client lets the player hang from it on a rope (PlayerPull.SetRope):
-    /// reeled to LiftHangPx, a pendulum with A/D adding swing; releasing right click lets go and the player keeps the speed. The hand lets go at once when the grip point
+    /// plus that synced offset and it moves with the enemy; the boss itself is never held). Z5b: the owner's client keeps the player a FIXED distance from the pivot
+    /// (LiftHangPx, reeled in or out from the distance at the grab) and the MOUSE swings him around it: liftAngle eases toward the direction from the pivot to the cursor
+    /// (LiftAngleEase) and the player is moved to pivot - direction x distance (PlayerPull.SetTarget), so the arm always points from him to the pivot, toward the cursor.
+    /// Releasing right click lets go and the player keeps the speed of his last step. The hand lets go at once when the grip point
     /// is inside a tile, after LiftBlockGraceTicks when tiles block the line to it, when the grip point is farther than LiftSnapPx, or when the enemy is gone. The same
     /// fatigue (MaxHoldTicks, shake, red) applies and only a full tire-out starts the refractory. The lifted player gets no i-frames. The grab itself never damages.
     /// MULTIPLAYER: the owner's client decides (the press, the aim, the hit test, movable or immovable). The spawn packet carries the aim (ai[0],
@@ -80,7 +82,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         Vector2 gripOffset;       // the enemy's center minus the hand's tip at the clamp: the spot the hand holds it by
         Vector2 liftOffset;       // the lift's grip point minus the enemy's center (from the synced contact point and enemy center): it moves with the enemy
         Vector2 liftAnchor;       // the lift's pivot this tick (the enemy's center + liftOffset), every machine
-        float ropeLength;         // owner: the rope's length, reeled toward LiftHangPx
+        float ropeLength;         // owner: the fixed distance from the pivot to the player, reeled toward LiftHangPx
+        float liftAngle;          // owner: the world angle from the player to the pivot (toward the cursor), eased as the mouse moves
+        Vector2 liftWanted;       // owner: where the swing wants the player's center this tick
+        int stuckTicks;           // owner: ticks the player has been kept far from where the swing wants him (a wall)
         int liftFacing = 1;       // the side the player faces during the lift (with some hysteresis)
         float poseAim;            // the aim the arm is posed with: the click's until the hold, then it follows the cursor (the player's own frame; synced in ai[0] while holding)
         float holdReach;          // the distance from the player's center to the held enemy's grip point along the arm: the cursor's distance, eased (synced in ai[1] while holding)
@@ -386,7 +391,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 liftOffset = point - center;   // the grip point relative to the enemy: every machine has both numbers from the clamp
                 liftAnchor = center + liftOffset;
                 liftFacing = HeldAim.Facing(poseAim);
-                ropeLength = IsOwner ? Vector2.Distance(liftAnchor, Owner.Center) : 0f;   // the rope starts as long as the distance at the grab
+                ropeLength = IsOwner ? Vector2.Distance(liftAnchor, Owner.Center) : 0f;   // the distance starts as it is at the grab
+                stuckTicks = 0;
+                if (IsOwner)
+                {
+                    Vector2 toPivot = liftAnchor - Owner.Center;
+                    liftAngle = toPivot.LengthSquared() > 1f ? toPivot.ToRotation() : (Owner.direction >= 0 ? 0f : MathHelper.Pi);
+                    liftWanted = Owner.Center;
+                }
             }
             if (IsOwner)
                 Projectile.netUpdate = true;
@@ -423,8 +435,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         }
 
         // Every tick of the lift, every machine: the pivot is the grip point on the enemy (moving with it), the arm points at it and the fatigue grows. The owner's
-        // client decides when the hand lets go (button released, a tile at the grip point or in the line to it, too far) and hangs the player from the pivot
-        // on a rope (PlayerPull.SetRope: reeled to LiftHangPx, A / D swing); the others see the player move through vanilla's own sync. The release reaches
+        // client decides when the hand lets go (button released, a tile at the grip point or in the line to it, too far, a wall in the way of the swing) and swings the
+        // player around the pivot at a fixed distance toward the mouse (PlayerPull.SetTarget); the others see the player move through vanilla's own sync. The release reaches
         // them as the Retract phase in SendExtraAI; every machine also lets go by itself when the enemy is gone, and the others wait 30 ticks past full fatigue.
         void TickLift(Player owner)
         {
@@ -458,7 +470,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 bool blocked = !Collision.CanHitLine(owner.Center, 1, 1, liftAnchor, 1, 1);    // tiles in the line to it: after the grace
                 blockedTicks = blocked ? blockedTicks + 1 : 0;
                 bool tooFar = Vector2.DistanceSquared(owner.Center, liftAnchor) > ZombieArmTuning.LiftSnapPx * ZombieArmTuning.LiftSnapPx;
-                broken = inTile || blockedTicks > ZombieArmTuning.LiftBlockGraceTicks || tooFar;
+                stuckTicks = Vector2.DistanceSquared(owner.Center, liftWanted) > ZombieArmTuning.LiftStuckPx * ZombieArmTuning.LiftStuckPx ? stuckTicks + 1 : 0;   // a wall holds him back from where the swing wants him
+                broken = inTile || blockedTicks > ZombieArmTuning.LiftBlockGraceTicks || tooFar || stuckTicks > ZombieArmTuning.LiftStuckTicks;
             }
             if (tired || gone || letGo || broken)
             {
@@ -468,22 +481,28 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
 
             if (IsOwner)
             {
-                // The rope is reeled toward the hang length (in or out), and holds the player for the next tick's movement. No i-frames (Z5 decision).
+                // The distance to the pivot is reeled toward the hang length (in or out). The mouse swings the player around the pivot: the angle eases toward the
+                // direction from the pivot to the cursor, and he is moved to pivot - direction x distance, so the arm (player to pivot) always points toward the cursor.
+                // No i-frames (Z5 decision).
                 float hang = ZombieArmTuning.LiftHangPx;
                 float reel = ZombieArmTuning.LiftReelSpeedPx;
                 ropeLength = ropeLength < hang ? Math.Min(hang, ropeLength + reel) : Math.Max(hang, ropeLength - reel);
-                PlayerPull.SetRope(owner, liftAnchor, ropeLength, ZombieArmTuning.LiftMaxPullPx, ZombieArmTuning.LiftSwingAccel, ZombieArmTuning.LiftMaxSpeedPx);
+                Vector2 cursor = Main.MouseWorld - liftAnchor;
+                if (cursor.LengthSquared() > 16f)
+                    liftAngle = LerpAngle(liftAngle, cursor.ToRotation(), ZombieArmTuning.LiftAngleEase);
+                liftWanted = liftAnchor - liftAngle.ToRotationVector2() * ropeLength;
+                PlayerPull.SetTarget(owner, liftWanted, ZombieArmTuning.LiftMaxSpeedPx);
             }
         }
 
-        // The hand lets go of the pivot: the rope ends (the player keeps his speed), the arm comes back, and OnKill starts the refractory only after a full tire-out.
+        // The hand lets go of the pivot: the swing ends (the player keeps his speed), the arm comes back, and OnKill starts the refractory only after a full tire-out.
         void EndLift(bool tiredOut)
         {
             fatigueShown = tiredOut ? 1f : 0f;   // only a full tire-out leaves the arm red
             thrown = false;
             throwVelocity = Vector2.Zero;
             ZombieArmFx.Release(tip, tiredOut);
-            PlayerPull.ClearRope(Owner);
+            PlayerPull.ClearTarget(Owner);
             phase = ArmPhase.Retract;
             phaseTimer = 0f;
             clampExtension = extension;
@@ -596,7 +615,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public override void OnKill(int timeLeft)
         {
             // Every machine: killed mid-hold (a swapped item, death) lets the enemy go; a hold that happened starts the refractory (the red of the arm).
-            PlayerPull.ClearRope(Owner);   // the lift's rope ends with the arm (the player keeps his speed)
+            PlayerPull.ClearTarget(Owner);   // the lift ends with the arm (the player keeps his speed)
             int refractory = 0;
             if ((kind == GripKind.Movable || kind == GripKind.Immovable) && holdTicks > 0)
             {

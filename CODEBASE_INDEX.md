@@ -236,9 +236,9 @@ tModLoader/other bases -> project types:
     +Begin(Player,Vector2,DashSettings,Action<Vector2, Vector2, bool>,Vector2?)[s] +Bounce(Player,Vector2)[s] +End(Player)[s] +IsDashing(Player)[s] +Afterimage(Player)[s]
 **PlayerPull.cs** uses: Immunity
   static class PlayerPull
-    +Protect(Player,int)[s] +DragPlayer(Player,Vector2,int)[s] +HoldFall(Player)[s] +SetRope(Player,Vector2,float,float,float,float)[s] +ClearRope(Player)[s] +RopeActive(Player)[s]
+    +Protect(Player,int)[s] +DragPlayer(Player,Vector2,int)[s] +HoldFall(Player)[s] +SetTarget(Player,Vector2,float)[s] +ClearTarget(Player)[s] +TargetActive(Player)[s]
   class PlayerPullPlayer : ModPlayer
-    +ProtectTicks:int +RopePivot:Vector2 +RopeLength:float +RopeMaxPull:float +RopeSwing:float +RopeMaxSpeed:float +RopeStamp:long +RopeFresh:bool +PreUpdateMovement()[ov] +PostUpdate()[ov]
+    +ProtectTicks:int +TargetPoint:Vector2 +TargetMaxStep:float +TargetStamp:long +TargetFresh:bool +PreUpdateMovement()[ov] +PostUpdate()[ov]
 **RemoteHitTracker.cs**
   class RemoteHitTracker
     +Update(Projectile,int,Action<NPC>) +TouchOnce(Projectile,Action<NPC>)[s]
@@ -1143,7 +1143,7 @@ tModLoader/other bases -> project types:
     +AiOffTicks:int +Gravity:float +MaxFall:float +ImpactReferenceSpeed:float +ImpactMinSpeed:float +ImpactCooldownTicks:int +ImpactDamageMultiplier:float +ImpactMaxMultiplier:float +ImpactShake:float +CollisionMinSpeed:float +CollisionPadding:float +CollisionVictimDamageMultiplier:float +CollisionThrownDamageMultiplier:float +CollisionKnockback:float +ImpactFx(Vector2,Vector2,float)
 **ZombieArmTuning.cs**
   static class ZombieArmTuning
-    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +ThrowMinAimSpeed:float[s] +ThrowFullAimSpeed:float[s] +ThrowSpeedMemory:float[s] +ThrowSpeedMin:float[s] +ThrowSpeedMax:float[s] +ThrowAiOffTicks:int[s] +ThrowGravity:float[s] +ThrowMaxFall:float[s] +ThrowShake:float[s] +ImpactReferenceSpeed:float[s] +ImpactMinSpeed:float[s] +ImpactDamageMultiplier:float[s] +ImpactMaxMultiplier:float[s] +ImpactCooldownTicks:int[s] +ImpactShake:float[s] +CollisionMinSpeed:float[s] +CollisionPadding:float[s] +CollisionVictimDamageMultiplier:float[s] +CollisionThrownDamageMultiplier:float[s] +CollisionKnockback:float[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +LiftHangPx:float[s] +LiftReelSpeedPx:float[s] +LiftMaxPullPx:float[s] +LiftSwingAccel:float[s] +LiftMaxSpeedPx:float[s] +LiftBlockGraceTicks:int[s] +LiftSnapPx:float[s] +LiftAimEase:float[s] +LiftFlipCos:float[s] +LiftMinReachPx:float[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
+    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +ThrowMinAimSpeed:float[s] +ThrowFullAimSpeed:float[s] +ThrowSpeedMemory:float[s] +ThrowSpeedMin:float[s] +ThrowSpeedMax:float[s] +ThrowAiOffTicks:int[s] +ThrowGravity:float[s] +ThrowMaxFall:float[s] +ThrowShake:float[s] +ImpactReferenceSpeed:float[s] +ImpactMinSpeed:float[s] +ImpactDamageMultiplier:float[s] +ImpactMaxMultiplier:float[s] +ImpactCooldownTicks:int[s] +ImpactShake:float[s] +CollisionMinSpeed:float[s] +CollisionPadding:float[s] +CollisionVictimDamageMultiplier:float[s] +CollisionThrownDamageMultiplier:float[s] +CollisionKnockback:float[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +LiftHangPx:float[s] +LiftReelSpeedPx:float[s] +LiftAngleEase:float[s] +LiftMaxSpeedPx:float[s] +LiftStuckPx:float[s] +LiftStuckTicks:int[s] +LiftBlockGraceTicks:int[s] +LiftSnapPx:float[s] +LiftAimEase:float[s] +LiftFlipCos:float[s] +LiftMinReachPx:float[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/BallOHurt/
 **BallOHurtBallProjectile.cs** uses: AfterimageTrail, BallOHurtFx, BallOHurtTuning, DetachedTrails, FlailTrailStyle, PixelTrail, RemoteHitTracker, Snarable
@@ -1671,6 +1671,7 @@ tModLoader/other bases -> project types:
 - Assets/Sounds/MetalBonk/: MetalBonk1.wav, MetalBonk2.wav
 - Assets/Sounds/MetalHit/: MetalHit1.wav, MetalHit2.wav, MetalHit3.wav
 - Assets/Sounds/MetalSword/: MetalSword1.wav, MetalSword2.wav, MetalSword3.wav
+- Assets/Sounds/Slap/: Slap1.wav, Slap2.wav, Slap3.wav
 - Assets/Sounds/WoodSplit/: WoodSplit1.wav, WoodSplit2.wav, WoodSplit3.wav, WoodSplit4.wav
 - Effects/: DarkFlameOrb.fx, PixelGlow.fx; PixelShared.fxh; DarkFlameOrb.xnb, PixelGlow.xnb
 - Localization/: en-US_Mods.IsmailsWeaponReworks.hjson
