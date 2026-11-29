@@ -543,7 +543,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
 
             if (IsFruit)
             {
-                FruitSprites.Draw((int)Projectile.ai[1] - FruitSprites.StyleBase, position, Projectile.rotation, Color.Lerp(lightColor, Color.White, 0.6f) * alpha, scale);
+                FruitSprites.Draw((int)Projectile.ai[1] - FruitSprites.StyleBase, kind, position, Projectile.rotation, Color.Lerp(lightColor, Color.White, 0.6f) * alpha, scale);
                 if (CandyCaneSwordTuning.ShowHitboxDebug)
                     DrawHitboxDebug(position);
                 return false;

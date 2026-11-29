@@ -466,9 +466,9 @@ tModLoader/other bases -> project types:
     +Texture:string[ov] +Load()[ov] +Unload()[ov] +Break() +MakeRoom(int,int)[s] +CanHitNPC(NPC)[ov] +OnKill(int)[ov] +AI()[ov] +OnTileCollide(Vector2)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +PreDraw(ref Color)[ov]
 
 ### Content/Weapons/Melee/PreHardmode/Boomerangs/FruitcakeChakram/
-**FruitSprites.cs** uses: FruitcakeChakramTuning
+**FruitSprites.cs** uses: CandyKind, CandyKinds, FruitcakeChakramTuning
   static class FruitSprites
-    +StyleBase:int[s] +RandomIndex()[s] +Draw(int,Vector2,float,Color,float)[s]
+    +StyleBase:int[s] +RandomIndex()[s] +Draw(int,CandyKind,Vector2,float,Color,float)[s]
 **FruitcakeChakramFx.cs** uses: CandyKind, CandyKinds, FruitcakeChakramTuning
   static class FruitcakeChakramFx
     +Puff(Vector2,int,float,float)[s] +Ring(Vector2,int,float,float)[s] +Trail(Vector2,Vector2,float)[s] +Shred(Vector2,int)[s] +Catch(Vector2)[s] +PlayBurst(Vector2)[s] +PlayLatch(Vector2)[s] +PlayShred(Vector2,float)[s] +PlayExplosion(Vector2)[s]
@@ -483,7 +483,7 @@ tModLoader/other bases -> project types:
     +HitCooldownTicks:int +ThrowSpeed:float +BrakeDistance:float +BrakeMinSpeed:float +ReturnAcceleration:float +ReturnDrag:float +ReturnMaxSpeed:float +CatchDistance:float +FlightMaxTicks:int +SpinSpeed:float +BurstFirstDelayTicks:int +BurstIntervalTicks:int +LatchTicks:int +ShredIntervalTicks:int +ShredDamageMultiplier:float +LatchSpinMaxMultiplier:float +ExplosionCount:int +ExplosionSecondDelayTicks:int +AfterimageTicks:int +GlowColor:Color
 **FruitcakeChakramTuning.cs**
   static class FruitcakeChakramTuning
-    +ThrowSpeed:float[s] +ThrowRange:float[s] +BrakeDistance:float[s] +BrakeMinSpeed:float[s] +ReturnAcceleration:float[s] +ReturnDrag:float[s] +ReturnMaxSpeed:float[s] +CatchDistance:float[s] +FlightMaxTicks:int[s] +HitCooldownTicks:int[s] +SpinSpeed:float[s] +BurstFirstDelayTicks:int[s] +BurstIntervalTicks:int[s] +BurstCount:int[s] +BurstRadius:float[s] +BurstSpeed:float[s] +BurstDamageMultiplier:float[s] +MaxPickupsPerRing:int[s] +LatchTicks:int[s] +ShredIntervalTicks:int[s] +ShredDamageMultiplier:float[s] +LatchSpinMaxMultiplier:float[s] +ExplosionCount:int[s] +ExplosionSpeed:float[s] +ExplosionDamageMultiplier:float[s] +ExplosionSecondDelayTicks:int[s] +AfterimageTicks:int[s] +GlowColor:Color[s] +FruitDrawScale:float[s] +RingDustCount:int[s] +RingSoundVolume:float[s]
+    +ThrowSpeed:float[s] +ThrowRange:float[s] +BrakeDistance:float[s] +BrakeMinSpeed:float[s] +ReturnAcceleration:float[s] +ReturnDrag:float[s] +ReturnMaxSpeed:float[s] +CatchDistance:float[s] +FlightMaxTicks:int[s] +HitCooldownTicks:int[s] +SpinSpeed:float[s] +BurstFirstDelayTicks:int[s] +BurstIntervalTicks:int[s] +BurstCount:int[s] +BurstRadius:float[s] +BurstSpeed:float[s] +BurstDamageMultiplier:float[s] +MaxPickupsPerRing:int[s] +LatchTicks:int[s] +ShredIntervalTicks:int[s] +ShredDamageMultiplier:float[s] +LatchSpinMaxMultiplier:float[s] +ExplosionCount:int[s] +ExplosionSpeed:float[s] +ExplosionDamageMultiplier:float[s] +ExplosionSecondDelayTicks:int[s] +AfterimageTicks:int[s] +GlowColor:Color[s] +HaloEnabled:bool[s] +HaloScale:float[s] +HaloOpacity:float[s] +FruitFrameCount:int[s] +FruitDrawScale:float[s] +RingDustCount:int[s] +RingSoundVolume:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Boomerangs/IceBoomerang/
 **IceBoomerangFx.cs** uses: IceFx

@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
+using IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.CandyCaneSword;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.FruitcakeChakram
 {
@@ -52,7 +53,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
         }
 
         // Every machine, from the candy's PreDraw. 'scale' is the candy's pop-in scale.
-        public static void Draw(int index, Vector2 position, float rotation, Color color, float scale)
+        public static void Draw(int index, CandyKind kind, Vector2 position, float rotation, Color color, float scale)
         {
             int[] list = Ids;
             if (list.Length == 0)
@@ -65,7 +66,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
             int id = list[Math.Abs(index) % list.Length];
             Main.instance.LoadItem(id);
             Texture2D texture = TextureAssets.Item[id].Value;
-            Main.spriteBatch.Draw(texture, position, null, color, rotation, texture.Size() / 2f, FruitcakeChakramTuning.FruitDrawScale * scale, SpriteEffects.None, 0f);
+            Rectangle source = new Rectangle(0, 0, texture.Width, texture.Height / Math.Max(1, FruitcakeChakramTuning.FruitFrameCount)); // the topmost cell
+            Vector2 origin = source.Size() / 2f;
+            float size = FruitcakeChakramTuning.FruitDrawScale * scale;
+
+            // The halo: the same fruit cell twice, bigger, in the candy kind's color, with alpha 0 so it is added to what is behind it (a soft glow). The fruit itself is drawn on top, untouched.
+            if (FruitcakeChakramTuning.HaloEnabled)
+            {
+                Color glow = CandyKinds.Tint(kind) with { A = 0 };
+                float outer = FruitcakeChakramTuning.HaloScale;
+                float inner = (1f + outer) * 0.5f;
+                Main.spriteBatch.Draw(texture, position, source, glow * (FruitcakeChakramTuning.HaloOpacity * 0.6f), rotation, origin, size * outer, SpriteEffects.None, 0f);
+                Main.spriteBatch.Draw(texture, position, source, glow * FruitcakeChakramTuning.HaloOpacity, rotation, origin, size * inner, SpriteEffects.None, 0f);
+            }
+
+            Main.spriteBatch.Draw(texture, position, source, color, rotation, origin, size, SpriteEffects.None, 0f);
         }
     }
 }

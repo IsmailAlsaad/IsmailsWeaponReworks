@@ -29,7 +29,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
         // ---- candy rings while it flies ----
         public static int BurstFirstDelayTicks => 6;
         public static int BurstIntervalTicks => 30;
-        public static int BurstCount => 8;                // equally spaced around the circle
+        public static int BurstCount => 4;                // equally spaced around the circle
         public static float BurstRadius => 14f;           // pixels: where on the chakram's outer circle the candies start
         public static float BurstSpeed => 8f;             // they leave outward at this speed, then fall like any candy
         public static float BurstDamageMultiplier => 0.5f; // of the chakram's damage: the damage a candy carries (a red blast and a blue candy's hit are CandyCaneSwordTuning's multiple of it)
@@ -42,7 +42,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
         public static float LatchSpinMaxMultiplier => 1.2f; // spin speed at the start of the latch, relative to SpinSpeed (it winds down to a stop)
 
         // ---- final explosion (when the latch ends): two rings of candies, the second turned half a step ----
-        public static int ExplosionCount => 8;
+        public static int ExplosionCount => 4;
         public static float ExplosionSpeed => 10f;
         public static float ExplosionDamageMultiplier => 0.9f; // of the chakram's damage, the damage a candy carries; these candies never hurt the enemy that was shredded
         public static int ExplosionSecondDelayTicks => 10; // the second ring leaves this many ticks after the first
@@ -50,6 +50,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
 
         // ---- look ----
         public static Color GlowColor => new Color(255, 120, 90, 0);
+        public static bool HaloEnabled => true;           // a glow in the candy kind's color behind each fruit (red, green, blue, yellow), so the kinds can be told apart
+        public static float HaloScale => 1.3f;            // size of the outer glow layer relative to the fruit (the inner layer is halfway between this and 1)
+        public static float HaloOpacity => 0.5f;          // brightness of the glow (it is added to the screen, so it only brightens)
+        public static int FruitFrameCount => 3;           // a fruit item texture is this many cells stacked on top of each other; only the topmost is drawn
         public static float FruitDrawScale => 1f;         // size of a fruit candy's sprite (the vanilla item texture, drawn as it is)
         public static int RingDustCount => 8;             // dust ring at every candy ring
         public static float RingSoundVolume => 0.35f;
