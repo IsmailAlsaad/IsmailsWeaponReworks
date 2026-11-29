@@ -24,6 +24,12 @@ namespace IsmailsWeaponReworks.Common
             return player.gravDir == -1f ? -aim : aim;
         }
 
+        // The aim (the player's own frame) for a world angle: the inverse of ToWorld (the same mirroring).
+        public static float FromWorld(Player player, float worldAngle)
+        {
+            return player.gravDir == -1f ? -worldAngle : worldAngle;
+        }
+
         public static Vector2 ToWorldDirection(Player player, float aim)
         {
             return ToWorld(player, aim).ToRotationVector2();

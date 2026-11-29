@@ -13,17 +13,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
     {
         readonly Item nothing = new Item();
 
-        /// <summary>Owner's client: ticks left of the wrench's i-frames (see CombatWrenchProjectile.Protect): the player is immune, does not blink, and cannot throw the wrench again until it is 0.</summary>
-        public int ProtectTicks;
-
-        // Player.Update has already worked out the vanilla blink by now; zeroing it hides a blink that was already running when the pull began.
-        public override void PostUpdate()
-        {
-            if (ProtectTicks <= 0)
-                return;
-            ProtectTicks--;
-            Player.immuneAlpha = 0;
-        }
+        // The wrench's i-frame timer (ProtectTicks) lives in Common/PlayerPull (PlayerPullPlayer) since Z5.
 
         public override void ModifyDrawInfo(ref PlayerDrawSet drawInfo)
         {

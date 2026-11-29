@@ -406,32 +406,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
             return Math.Max(swing, Math.Min(alongX, alongY) + CombatWrenchTuning.PullEdgeGapPx);
         }
 
-        // Owner only: the player cannot be hurt for 'ticks' more ticks and does not blink while it lasts. The i-frames are the shared Immunity (ModPlayer.ImmuneTo,
-        // answered before vanilla starts its own i-frames, so there is no blink and no knockback); ProtectTicks also hides a vanilla blink that was already running and keeps the wrench from being thrown.
-        // A shorter grant never shortens a longer one.
-        internal static void Protect(Player owner, int ticks)
-        {
-            Immunity.Grant(owner, ticks);
-            CombatWrenchDrawPlayer state = owner.GetModPlayer<CombatWrenchDrawPlayer>();
-            state.ProtectTicks = System.Math.Max(state.ProtectTicks, ticks);
-        }
-
-        // Owner only: the player moves by this velocity this tick, the way a grappling hook drags (vanilla collision still stops them at blocks).
-        // The fall counter is reset every tick, so the pull and the recoil never cause fall damage.
-        internal static void DragPlayer(Player owner, Vector2 velocity)
-        {
-            owner.velocity = velocity;
-            Protect(owner, 2);   // every tick of a pull and of the recoil: immune, no blink (the grant on the hit tick is longer, see CombatWrenchSwingProjectile.Strike)
-            owner.fallStart = (int)(owner.position.Y / 16f);
-            owner.fallStart2 = owner.fallStart;
-        }
+        // Protect and DragPlayer live in Common/PlayerPull since Z5 (shared with the Zombie Arm's lift).
 
         // Owner only: the player cannot be hurt for at least this many more ticks (the owner's client is the one that takes the damage), without blinking.
         // Called every tick while the player is dragged in and while the swing runs. It used to set vanilla's own i-frames (SetImmuneTimeForAllTypes), which
         // blink the player (one flicker when the pull began); it is now the shared Immunity through Protect.
         internal static void GrantImmunity(Player owner, int ticks)
         {
-            Protect(owner, ticks);
+            PlayerPull.Protect(owner, ticks);
         }
 
         // Owner only, every tick of a pulling reel: the player moves toward the enemy at the reel speed and stops at the stop point.
@@ -443,7 +425,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
                 return;
             float remaining = distance - StopDistance(npc, toEnemy);
             float step = remaining > 0.01f ? Math.Min(remaining, Math.Min(CombatWrenchTuning.ReelSpeedPx, CombatWrenchTuning.PullMaxSpeedPx)) : 0f;
-            DragPlayer(owner, toEnemy / distance * step);
+            PlayerPull.DragPlayer(owner, toEnemy / distance * step);
             pullActive = true;
         }
 

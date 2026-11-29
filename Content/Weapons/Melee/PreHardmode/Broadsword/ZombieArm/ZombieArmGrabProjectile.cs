@@ -32,7 +32,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
     /// cursor) throws the enemy along the arm's pointing direction (speed from ThrowSpeedMin to ThrowSpeedMax with the arm speed) through Common/ThrownNPC; a slow release
     /// just drops it. The owner decides the throw and sends the launch velocity; every machine launches the enemy itself. The hand opens when it lets go.
     /// The refractory (the red arm and no right click) only follows a FULL tire-out; any other end goes back to normal at once.
-    /// Z5 will give an IMMOVABLE enemy the lift; until then the hand just clamps on it (orange burst) and retracts. The grab never damages.
+    /// Z5, THE LIFT: an IMMOVABLE enemy (a boss, a worm, the target dummy) is not held, the PLAYER is lifted: the Lift phase (instead of the old empty clamp). The pivot
+    /// is the grip point on the enemy (where the arm's line entered its hitbox; liftOffset = contact - the enemy's center, so every machine rebuilds it from the NPC id
+    /// plus that synced offset and it moves with the enemy; the boss itself is never held). The owner's client lets the player hang from it on a rope (PlayerPull.SetRope):
+    /// reeled to LiftHangPx, a pendulum with A/D adding swing; releasing right click lets go and the player keeps the speed. The hand lets go at once when the grip point
+    /// is inside a tile, after LiftBlockGraceTicks when tiles block the line to it, when the grip point is farther than LiftSnapPx, or when the enemy is gone. The same
+    /// fatigue (MaxHoldTicks, shake, red) applies and only a full tire-out starts the refractory. The lifted player gets no i-frames. The grab itself never damages.
     /// MULTIPLAYER: the owner's client decides (the press, the aim, the hit test, movable or immovable). The spawn packet carries the aim (ai[0],
     /// the player's own frame); every machine then runs the same windup and lunge timers on its own copy. The clamp is the owner's decision and is
     /// sent in SendExtraAI (the phase, the extension it clamped at, the enemy's id, the kind, the contact point, the enemy's center, the grip offset and
@@ -49,19 +54,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
 
         const string ClosedPath = "IsmailsWeaponReworks/Content/Weapons/Melee/PreHardmode/Broadsword/ZombieArm/ZombieArmClosed";
 
-        enum ArmPhase { Windup, Lunge, Clamp, Hold, Retract }
+        enum ArmPhase { Windup, Lunge, Clamp, Hold, Lift, Retract }
         enum GripKind { None, Movable, Immovable }
 
         Player Owner => Main.player[Projectile.owner];
         bool IsOwner => Projectile.owner == Main.myPlayer;
         float Aim => ticks == 0 ? Projectile.ai[0] : poseAim;   // the direction the arm points, in the player's own frame (HeldAim): the click's at first, then the cursor's while holding
-        int Facing => HeldAim.Facing(Aim);
+        int Facing => phase == ArmPhase.Lift ? liftFacing : HeldAim.Facing(Aim);   // during the lift the player only turns when the grip point is clearly to one side (no flicker when swinging under it)
 
         IChargedBladeTuning tune;
         IChargedBladeTuning Tune => tune ?? (tune = new OreSwordBladeTune(ItemID.ZombieArm));
 
         // 0..1: how tired the arm is (grows during the hold, stays at what it reached while the hand lets go).
-        float Fatigue => phase == ArmPhase.Hold ? MathHelper.Clamp(holdTicks / (float)Math.Max(1, ZombieArmTuning.MaxHoldTicks), 0f, 1f) : fatigueShown;
+        float Fatigue => phase == ArmPhase.Hold || phase == ArmPhase.Lift ? MathHelper.Clamp(holdTicks / (float)Math.Max(1, ZombieArmTuning.MaxHoldTicks), 0f, 1f) : fatigueShown;
 
         ArmPhase phase;
         float phaseTimer;
@@ -73,6 +78,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         Vector2 contact;          // where the hand touched the enemy (or the tip at an empty clamp)
         Vector2 targetCenter;     // the enemy's center at the clamp
         Vector2 gripOffset;       // the enemy's center minus the hand's tip at the clamp: the spot the hand holds it by
+        Vector2 liftOffset;       // the lift's grip point minus the enemy's center (from the synced contact point and enemy center): it moves with the enemy
+        Vector2 liftAnchor;       // the lift's pivot this tick (the enemy's center + liftOffset), every machine
+        float ropeLength;         // owner: the rope's length, reeled toward LiftHangPx
+        int liftFacing = 1;       // the side the player faces during the lift (with some hysteresis)
         float poseAim;            // the aim the arm is posed with: the click's until the hold, then it follows the cursor (the player's own frame; synced in ai[0] while holding)
         float holdReach;          // the distance from the player's center to the held enemy's grip point along the arm: the cursor's distance, eased (synced in ai[1] while holding)
         Vector2 lastShake;        // this tick's shake (the held enemy shakes with the arm)
@@ -87,7 +96,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         IThrownNpcTuning ThrowTune => throwTune ?? (throwTune = new ZombieArmThrowTune());
 
         // The hand is shut on the enemy (or on nothing); it opens when it lets go of a held enemy.
-        bool HandShut => phase == ArmPhase.Clamp || phase == ArmPhase.Hold || (phase == ArmPhase.Retract && kind != GripKind.Movable);
+        bool HandShut => phase == ArmPhase.Clamp || phase == ArmPhase.Hold || phase == ArmPhase.Lift || (phase == ArmPhase.Retract && kind == GripKind.None);
         bool clampFxPending;      // a clamp arrived from the owner and its effects have not played yet
         Vector2 prevTip;
         Vector2 tip;
@@ -184,6 +193,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
 
             if (phase == ArmPhase.Hold)
                 TickHold(owner);
+            else if (phase == ArmPhase.Lift)
+                TickLift(owner);
 
             // The extension and how much the arm is turned toward the aim (0 = the ready pose, 1 = pointing at the aim).
             float t = MathHelper.Clamp(phaseTimer / Length(phase), 0f, 1f);
@@ -203,6 +214,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                     extension = clampExtension;
                     break;
                 case ArmPhase.Hold:
+                case ArmPhase.Lift:
                     aimBlend = 1f;   // the extension is worked out in ApplyPose (it needs the hand's place)
                     break;
                 default:
@@ -223,6 +235,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
 
             if (phase == ArmPhase.Hold)
                 HoldEnemy();   // the enemy hangs from the hand; no timer here, TickHold decides when the hand lets go
+            else if (phase == ArmPhase.Lift)
+                ZombieArmFx.Hold(tip, Fatigue, holdTicks);   // no timer either: TickLift decides when the hand lets go
             else if (Main.myPlayer == Projectile.owner || phase != ArmPhase.Lunge)
                 Advance(owner);
             else if (phaseTimer < Length(phase) + 10f)
@@ -292,8 +306,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 extension = holdReach - TipLength - Vector2.Dot(hand - owner.MountedCenter, direction);
                 lastShake = HoldShake();
             }
+            else if (phase == ArmPhase.Lift)
+            {
+                // The hand sits on the grip point (the pivot), however far that is (the arm stretches; LiftSnapPx lets go before it is absurd).
+                float reach = Math.Max(Vector2.Distance(owner.MountedCenter, liftAnchor), ZombieArmTuning.LiftMinReachPx);
+                extension = reach - TipLength - Vector2.Dot(hand - owner.MountedCenter, direction);
+                lastShake = HoldShake();
+            }
             Projectile.Center = hand + direction * extension;
-            if (phase == ArmPhase.Hold)
+            if (phase == ArmPhase.Hold || phase == ArmPhase.Lift)
                 Projectile.Center += lastShake;
             tip = Projectile.Center + direction * (Tune.BladeLength * Projectile.scale * ZombieArmTuning.GrabTipFraction);
             owner.heldProj = Projectile.whoAmI; // also ends the projectile when the player swaps items
@@ -342,7 +363,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         // The clamp's state (the owner decides it and sends it; the others apply what arrives, see ReceiveExtraAI).
         void SetClamp(float atExtension, int id, GripKind grip, Vector2 point, Vector2 center, Vector2 offset = default)
         {
-            phase = grip == GripKind.Movable ? ArmPhase.Hold : ArmPhase.Clamp;   // a movable enemy is held at once; anything else only clamps
+            phase = grip == GripKind.Movable ? ArmPhase.Hold : grip == GripKind.Immovable ? ArmPhase.Lift : ArmPhase.Clamp;   // a movable enemy is held at once, an immovable one lifts the player, nothing only clamps
             phaseTimer = 0f;
             clampExtension = atExtension;
             targetId = id;
@@ -357,6 +378,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 holdReach = IsOwner ? Vector2.Distance(tip, Owner.MountedCenter) : Projectile.ai[1];   // the owner's value arrives in ai[1] with the clamp
                 if (IsOwner)
                     Projectile.ai[1] = holdReach;
+            }
+            if (grip == GripKind.Immovable)
+            {
+                holdTicks = 0;
+                blockedTicks = 0;
+                liftOffset = point - center;   // the grip point relative to the enemy: every machine has both numbers from the clamp
+                liftAnchor = center + liftOffset;
+                liftFacing = HeldAim.Facing(poseAim);
+                ropeLength = IsOwner ? Vector2.Distance(liftAnchor, Owner.Center) : 0f;   // the rope starts as long as the distance at the grab
             }
             if (IsOwner)
                 Projectile.netUpdate = true;
@@ -381,6 +411,85 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 return null;
             NPC npc = Main.npc[targetId];
             return npc.active && npc.life > 0 ? npc : null;
+        }
+
+        // The enemy the lift hangs from (any enemy the hand is shut on), or null (gone or dead).
+        NPC GripNpc()
+        {
+            if (kind == GripKind.None || targetId < 0 || targetId >= Main.maxNPCs)
+                return null;
+            NPC npc = Main.npc[targetId];
+            return npc.active && npc.life > 0 ? npc : null;
+        }
+
+        // Every tick of the lift, every machine: the pivot is the grip point on the enemy (moving with it), the arm points at it and the fatigue grows. The owner's
+        // client decides when the hand lets go (button released, a tile at the grip point or in the line to it, too far) and hangs the player from the pivot
+        // on a rope (PlayerPull.SetRope: reeled to LiftHangPx, A / D swing); the others see the player move through vanilla's own sync. The release reaches
+        // them as the Retract phase in SendExtraAI; every machine also lets go by itself when the enemy is gone, and the others wait 30 ticks past full fatigue.
+        void TickLift(Player owner)
+        {
+            holdTicks++;
+            NPC npc = GripNpc();
+            bool gone = npc == null;
+            if (!gone)
+            {
+                liftAnchor = npc.Center + liftOffset;
+                Rectangle box = npc.Hitbox;
+                box.Inflate(8, 8);
+                gone = !box.Contains(liftAnchor.ToPoint());   // the grip point left the enemy (or another enemy took its slot)
+            }
+
+            // The arm points at the pivot (every machine builds the same pose from the NPC and the synced offset).
+            Vector2 toAnchor = liftAnchor - owner.MountedCenter;
+            if (toAnchor.LengthSquared() > 16f)
+            {
+                poseAim = LerpAngle(poseAim, HeldAim.FromWorld(owner, toAnchor.ToRotation()), ZombieArmTuning.LiftAimEase);
+                if (Math.Abs(Math.Cos(poseAim)) > ZombieArmTuning.LiftFlipCos)
+                    liftFacing = HeldAim.Facing(poseAim);
+            }
+
+            bool tired = holdTicks >= ZombieArmTuning.MaxHoldTicks + (IsOwner ? 0 : 30);   // the others wait a little for the owner's word
+            bool letGo = false;
+            bool broken = false;
+            if (IsOwner && !gone)
+            {
+                letGo = holdTicks > ZombieArmTuning.HoldMinTicks && !owner.controlUseTile;
+                bool inTile = Collision.SolidCollision(liftAnchor - new Vector2(2f), 4, 4);   // the grip point is inside a tile: at once
+                bool blocked = !Collision.CanHitLine(owner.Center, 1, 1, liftAnchor, 1, 1);    // tiles in the line to it: after the grace
+                blockedTicks = blocked ? blockedTicks + 1 : 0;
+                bool tooFar = Vector2.DistanceSquared(owner.Center, liftAnchor) > ZombieArmTuning.LiftSnapPx * ZombieArmTuning.LiftSnapPx;
+                broken = inTile || blockedTicks > ZombieArmTuning.LiftBlockGraceTicks || tooFar;
+            }
+            if (tired || gone || letGo || broken)
+            {
+                EndLift(tired);
+                return;
+            }
+
+            if (IsOwner)
+            {
+                // The rope is reeled toward the hang length (in or out), and holds the player for the next tick's movement. No i-frames (Z5 decision).
+                float hang = ZombieArmTuning.LiftHangPx;
+                float reel = ZombieArmTuning.LiftReelSpeedPx;
+                ropeLength = ropeLength < hang ? Math.Min(hang, ropeLength + reel) : Math.Max(hang, ropeLength - reel);
+                PlayerPull.SetRope(owner, liftAnchor, ropeLength, ZombieArmTuning.LiftMaxPullPx, ZombieArmTuning.LiftSwingAccel, ZombieArmTuning.LiftMaxSpeedPx);
+            }
+        }
+
+        // The hand lets go of the pivot: the rope ends (the player keeps his speed), the arm comes back, and OnKill starts the refractory only after a full tire-out.
+        void EndLift(bool tiredOut)
+        {
+            fatigueShown = tiredOut ? 1f : 0f;   // only a full tire-out leaves the arm red
+            thrown = false;
+            throwVelocity = Vector2.Zero;
+            ZombieArmFx.Release(tip, tiredOut);
+            PlayerPull.ClearRope(Owner);
+            phase = ArmPhase.Retract;
+            phaseTimer = 0f;
+            clampExtension = extension;
+            tiredEnd = tiredOut;
+            if (IsOwner)
+                Projectile.netUpdate = true;
         }
 
         // Every tick of the hold, every machine: the arm follows the cursor and the fatigue grows. The owner's aim and reach travel in ai[0] and ai[1]
@@ -487,8 +596,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public override void OnKill(int timeLeft)
         {
             // Every machine: killed mid-hold (a swapped item, death) lets the enemy go; a hold that happened starts the refractory (the red of the arm).
+            PlayerPull.ClearRope(Owner);   // the lift's rope ends with the arm (the player keeps his speed)
             int refractory = 0;
-            if (kind == GripKind.Movable && holdTicks > 0)
+            if ((kind == GripKind.Movable || kind == GripKind.Immovable) && holdTicks > 0)
             {
                 NPC npc = HeldNpc();
                 if (npc != null)
@@ -549,10 +659,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 clampFxPending = true;
             }
             // The owner's hand let go (button, tired out, wedged): this machine lets go too, with the owner's count for the fatigue.
-            if (sentPhase == ArmPhase.Retract && phase == ArmPhase.Hold)
+            if (sentPhase == ArmPhase.Retract && (phase == ArmPhase.Hold || phase == ArmPhase.Lift))
             {
                 holdTicks = sentHoldTicks;
-                EndHold(sentTired, sentThrown ? sentVelocity : Vector2.Zero);
+                if (phase == ArmPhase.Lift)
+                    EndLift(sentTired);
+                else
+                    EndHold(sentTired, sentThrown ? sentVelocity : Vector2.Zero);
             }
         }
 

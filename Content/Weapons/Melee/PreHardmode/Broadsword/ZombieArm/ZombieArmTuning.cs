@@ -58,6 +58,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public static float GripPullEase => 0.3f;           // how fast the spot the enemy was caught at melts into the arm's line (share per tick; 1 = at once)
         public static bool GrabNeedsLineOfSight => true;    // the grab box does not reach an enemy behind a wall
 
+        // ---- right click, the lift (Z5): the arm grips an IMMOVABLE enemy or a boss and the PLAYER hangs from the grip point on a rope ----
+        // (the fatigue is the same as the hold's: MaxHoldTicks, the shake, the red and the refractory after a full tire-out)
+        public static float LiftHangPx => 40f;              // the rope is reeled to this length (player's center to the grip point); a longer rope = a wider swing
+        public static float LiftReelSpeedPx => 3f;          // how fast it is reeled (pixels per tick, in or out)
+        public static float LiftMaxPullPx => 10f;           // the most the rope pulls the player in per tick: a boss that flies off drags him at about this speed
+        public static float LiftSwingAccel => 0.18f;        // A / D add this much push along the swing every tick (pixels per tick, per tick)
+        public static float LiftMaxSpeedPx => 14f;          // the fastest the rope lets the player go
+        public static int LiftBlockGraceTicks => 3;         // the hand lets go when the line to the grip point has been blocked by tiles for more than this many ticks
+        public static float LiftSnapPx => 220f;             // farther than this from the grip point (the boss flew off): the hand lets go
+        public static float LiftAimEase => 0.5f;            // how fast the arm turns to the grip point (share of the remaining angle per tick)
+        public static float LiftFlipCos => 0.3f;            // the player only turns to the other side when the grip point is this far (cosine) off straight up or down
+        public static float LiftMinReachPx => 24f;          // the hand never comes closer than this to the player's center (looks)
+
         // ---- right click: the arm (ticks: 60 = 1 second, lengths in pixels) ----
         public static int WindupTicks => 8;         // the arm is drawn back and turns to the cursor
         public static int LungeTicks => 5;          // the jump forward
@@ -70,6 +83,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public static float GrabTipFraction => 1f;  // where along the sprite the hand is (1 = the tip of the sprite)
         public static float GripMaxSize => 90f;     // the biggest enemy (width or height, px) a hand can hold; bigger ones count as immovable
         public static float GrabShake => 1.5f;      // camera punch when the hand clamps on an enemy; 0 = none
-        public static bool ShowHitboxDebug => true; // true: a magenta line along the tip's path this tick and a cyan dot at the tip
+        public static bool ShowHitboxDebug => false; // true: a magenta line along the tip's path this tick and a cyan dot at the tip
     }
 }

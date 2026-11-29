@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-11-29 | 438 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-11-29 | 439 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -56,7 +56,7 @@ Project bases -> derived:
 tModLoader/other bases -> project types:
 - ModProjectile (78): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BlueMoonBlastProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TrimarangEtherealProjectile, TrimarangProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile, ZombieArmGrabProjectile
 - GlobalItem (33): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
-- ModPlayer (24): BeeKeeperPlayer, BladeOfGrassPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, RottedForkPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
+- ModPlayer (25): BeeKeeperPlayer, BladeOfGrassPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, PlayerPullPlayer, RottedForkPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
 - GlobalNPC (7): AmazonSnareNPC, ArteryBleedNPC, BloodButchererGripNPC, CarriedNPC, KatanaHitStopNPC, NpcHold, ThrownNPC
 - ModSystem (6): DetachedFlares, DetachedTrails, HeldIdleSwordSystem, MetaballLayers, ReworkRegistry, YoyoRegistry
 - ModBuff (4): GrapeBuff, LightsBaneImbueBuff, NightsEdgeShadowArmorBuff, SugarRushBuff
@@ -141,7 +141,7 @@ tModLoader/other bases -> project types:
     +Hand(FlareParticleSet)[s] +PostUpdateEverything()[ov] +PostDrawTiles()[ov] +OnWorldUnload()[ov] +Unload()[ov]
 **HeldAim.cs**
   static class HeldAim
-    +Capture(Player)[s] +ToWorld(Player,float)[s] +ToWorldDirection(Player,float)[s] +Facing(float)[s]
+    +Capture(Player)[s] +ToWorld(Player,float)[s] +FromWorld(Player,float)[s] +ToWorldDirection(Player,float)[s] +Facing(float)[s]
 **HeldIdleSwordPlayer.cs** uses: HeldIdleSwordProjectile, ReworkToggle
   class HeldIdleSwordPlayer : ModPlayer
     +PostUpdate()[ov]
@@ -234,6 +234,11 @@ tModLoader/other bases -> project types:
     +Speed:float +Ticks:int +BounceOnTile:bool +BounceSpeed:float +HitStopTicks:int +BounceTicks:int +ImmuneTicks:int +GrazeCos:float +BounceDrag:float +ImmuneTailTicks:int +ArriveDistance:float +StuckTicks:int +PassPlatforms:bool +ImpulseKeep:float
   static class PlayerDash
     +Begin(Player,Vector2,DashSettings,Action<Vector2, Vector2, bool>,Vector2?)[s] +Bounce(Player,Vector2)[s] +End(Player)[s] +IsDashing(Player)[s] +Afterimage(Player)[s]
+**PlayerPull.cs** uses: Immunity
+  static class PlayerPull
+    +Protect(Player,int)[s] +DragPlayer(Player,Vector2,int)[s] +HoldFall(Player)[s] +SetRope(Player,Vector2,float,float,float,float)[s] +ClearRope(Player)[s] +RopeActive(Player)[s]
+  class PlayerPullPlayer : ModPlayer
+    +ProtectTicks:int +RopePivot:Vector2 +RopeLength:float +RopeMaxPull:float +RopeSwing:float +RopeMaxSpeed:float +RopeStamp:long +RopeFresh:bool +PreUpdateMovement()[ov] +PostUpdate()[ov]
 **RemoteHitTracker.cs**
   class RemoteHitTracker
     +Update(Projectile,int,Action<NPC>) +TouchOnce(Projectile,Action<NPC>)[s]
@@ -387,24 +392,24 @@ tModLoader/other bases -> project types:
 ### Content/Weapons/Melee/PreHardmode/Boomerangs/CombatWrench/
 **CombatWrenchDrawPlayer.cs** uses: CombatWrenchProjectile, CombatWrenchSwingProjectile
   class CombatWrenchDrawPlayer : ModPlayer
-    +ProtectTicks:int +PostUpdate()[ov] +ModifyDrawInfo(ref PlayerDrawSet)[ov]
+    +ModifyDrawInfo(ref PlayerDrawSet)[ov]
 **CombatWrenchFx.cs** uses: CameraShake, CombatWrenchTuning
   static class CombatWrenchFx
     +Rattle(Vector2,float)[s] +Throw(Vector2,Vector2)[s] +Flight(Vector2,Vector2)[s] +Impact(Vector2,Vector2)[s] +Snap(Vector2,Vector2)[s] +Strike(Vector2,Vector2)[s] +Reel(Vector2,bool)[s] +Swing(Vector2,Vector2)[s] +HeavyHit(Vector2,Vector2)[s] +Retract(Vector2)[s] +Catch(Vector2)[s]
     sealed class ReelSound
       +Position:Vector2 +FadeOut() +Update(ActiveSound)
-**CombatWrenchGlobalItem.cs** uses: CombatWrenchDrawPlayer, CombatWrenchProjectile, CombatWrenchSwingProjectile, ReworkToggle
+**CombatWrenchGlobalItem.cs** uses: CombatWrenchProjectile, CombatWrenchSwingProjectile, PlayerPullPlayer, ReworkToggle
   class CombatWrenchGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov] +ModifyTooltips(Item,List<TooltipLine>)[ov]
-**CombatWrenchProjectile.cs** uses: CarriedNPC, CombatWrenchDrawPlayer, CombatWrenchFx, CombatWrenchRopeLook, CombatWrenchSwingProjectile, CombatWrenchTrailStyle, CombatWrenchTuning, DetachedTrails, EllipsePath, HeldAim, HeldSwordPose, IBehindHandDrawer, Immunity, PixelTrail, ReelSound, SegmentHit, Snarable, VerletRope
+**CombatWrenchProjectile.cs** uses: CarriedNPC, CombatWrenchFx, CombatWrenchRopeLook, CombatWrenchSwingProjectile, CombatWrenchTrailStyle, CombatWrenchTuning, DetachedTrails, EllipsePath, HeldAim, HeldSwordPose, IBehindHandDrawer, PixelTrail, PlayerPull, ReelSound, SegmentHit, Snarable, VerletRope
   class CombatWrenchProjectile : ModProjectile, IBehindHandDrawer
-    +Texture:string[ov] +CurrentPhase:Phase +Load()[ov] +Unload()[ov] +WrenchTexture()[s] +CanDamage()[ov] +CanHitNPC(NPC)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +AI()[ov] ~StopDistance(NPC,Vector2)[s] ~Protect(Player,int)[s] ~DragPlayer(Player,Vector2)[s] ~GrantImmunity(Player,int)[s] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
+    +Texture:string[ov] +CurrentPhase:Phase +Load()[ov] +Unload()[ov] +WrenchTexture()[s] +CanDamage()[ov] +CanHitNPC(NPC)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +AI()[ov] ~StopDistance(NPC,Vector2)[s] ~GrantImmunity(Player,int)[s] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
     enum Phase
       {Out, Back, Snap, Reel, Retract, HandOver, Return}
 **CombatWrenchSweepTrailStyle.cs** uses: CombatWrenchTuning, SweepFade, SweepTrailStyle
   class CombatWrenchSweepTrailStyle : SweepTrailStyle
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +Fade:SweepFade[ov] +TailLifeScale:float[ov] +GetColor(float,float)[ov]
-**CombatWrenchSwingProjectile.cs** uses: CarriedNPC, CombatWrenchFx, CombatWrenchProjectile, CombatWrenchSweepTrailStyle, CombatWrenchTuning, DetachedTrails, HeldAim, HeldSwordPose, IBehindHandDrawer, PixelFan, SweepTrail
+**CombatWrenchSwingProjectile.cs** uses: CarriedNPC, CombatWrenchFx, CombatWrenchProjectile, CombatWrenchSweepTrailStyle, CombatWrenchTuning, DetachedTrails, HeldAim, HeldSwordPose, IBehindHandDrawer, PixelFan, PlayerPull, SweepTrail
   class CombatWrenchSwingProjectile : ModProjectile, IBehindHandDrawer
     +Texture:string[ov] +Started:bool +AI()[ov] +CanDamage()[ov] +CanHitNPC(NPC)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
 **CombatWrenchTrailStyle.cs** uses: CombatWrenchTuning, PixelTrailStyle
@@ -1120,11 +1125,11 @@ tModLoader/other bases -> project types:
 **ZombieArmGlobalItem.cs** uses: ReworkToggle
   class ZombieArmGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
-**ZombieArmGrabProjectile.cs** uses: CameraShake, CarriedNPC, Contact, HeldAim, HeldSwordPose, IChargedBladeTuning, IThrownNpcTuning, OreSwordBladeTune, ReworkToggle, SegmentHit, Snarable, ThrownNPC, ZombieArmBladeProjectile, ZombieArmFx, ZombieArmPlayer, ZombieArmThrowTune, ZombieArmTuning
+**ZombieArmGrabProjectile.cs** uses: CameraShake, CarriedNPC, Contact, HeldAim, HeldSwordPose, IChargedBladeTuning, IThrownNpcTuning, OreSwordBladeTune, PlayerPull, ReworkToggle, SegmentHit, Snarable, ThrownNPC, ZombieArmBladeProjectile, ZombieArmFx, ZombieArmPlayer, ZombieArmThrowTune, ZombieArmTuning
   class ZombieArmGrabProjectile : ModProjectile
     +Texture:string[ov] +CanDamage()[ov] +Active(int)[s] +TryStart(Player,IEntitySource,int,float)[s] +AI()[ov] +OnKill(int)[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +PreDraw(ref Color)[ov]
     enum ArmPhase
-      {Windup, Lunge, Clamp, Hold, Retract}
+      {Windup, Lunge, Clamp, Hold, Lift, Retract}
     enum GripKind
       {None, Movable, Immovable}
 **ZombieArmPlayer.cs** uses: ReworkToggle, ZombieArmBladeProjectile, ZombieArmFx, ZombieArmGrabProjectile
@@ -1138,7 +1143,7 @@ tModLoader/other bases -> project types:
     +AiOffTicks:int +Gravity:float +MaxFall:float +ImpactReferenceSpeed:float +ImpactMinSpeed:float +ImpactCooldownTicks:int +ImpactDamageMultiplier:float +ImpactMaxMultiplier:float +ImpactShake:float +CollisionMinSpeed:float +CollisionPadding:float +CollisionVictimDamageMultiplier:float +CollisionThrownDamageMultiplier:float +CollisionKnockback:float +ImpactFx(Vector2,Vector2,float)
 **ZombieArmTuning.cs**
   static class ZombieArmTuning
-    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +ThrowMinAimSpeed:float[s] +ThrowFullAimSpeed:float[s] +ThrowSpeedMemory:float[s] +ThrowSpeedMin:float[s] +ThrowSpeedMax:float[s] +ThrowAiOffTicks:int[s] +ThrowGravity:float[s] +ThrowMaxFall:float[s] +ThrowShake:float[s] +ImpactReferenceSpeed:float[s] +ImpactMinSpeed:float[s] +ImpactDamageMultiplier:float[s] +ImpactMaxMultiplier:float[s] +ImpactCooldownTicks:int[s] +ImpactShake:float[s] +CollisionMinSpeed:float[s] +CollisionPadding:float[s] +CollisionVictimDamageMultiplier:float[s] +CollisionThrownDamageMultiplier:float[s] +CollisionKnockback:float[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
+    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +ThrowMinAimSpeed:float[s] +ThrowFullAimSpeed:float[s] +ThrowSpeedMemory:float[s] +ThrowSpeedMin:float[s] +ThrowSpeedMax:float[s] +ThrowAiOffTicks:int[s] +ThrowGravity:float[s] +ThrowMaxFall:float[s] +ThrowShake:float[s] +ImpactReferenceSpeed:float[s] +ImpactMinSpeed:float[s] +ImpactDamageMultiplier:float[s] +ImpactMaxMultiplier:float[s] +ImpactCooldownTicks:int[s] +ImpactShake:float[s] +CollisionMinSpeed:float[s] +CollisionPadding:float[s] +CollisionVictimDamageMultiplier:float[s] +CollisionThrownDamageMultiplier:float[s] +CollisionKnockback:float[s] +HoldGripAlongPx:float[s] +GripPullEase:float[s] +GrabNeedsLineOfSight:bool[s] +LiftHangPx:float[s] +LiftReelSpeedPx:float[s] +LiftMaxPullPx:float[s] +LiftSwingAccel:float[s] +LiftMaxSpeedPx:float[s] +LiftBlockGraceTicks:int[s] +LiftSnapPx:float[s] +LiftAimEase:float[s] +LiftFlipCos:float[s] +LiftMinReachPx:float[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/BallOHurt/
 **BallOHurtBallProjectile.cs** uses: AfterimageTrail, BallOHurtFx, BallOHurtTuning, DetachedTrails, FlailTrailStyle, PixelTrail, RemoteHitTracker, Snarable
