@@ -14,6 +14,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         public static Color TrailMid => new Color(120, 160, 95, 0);
         public static Color TrailDeep => new Color(60, 85, 50, 0);
 
+        // ---- right click, held: the hold, the fatigue and the refractory (Z3) ----
+        public static int MaxHoldTicks => 280;              // how long the hand can hold an enemy before it is tired out and lets go (3 s)
+        public static int HoldMinTicks => 10;               // a quick tap still holds the enemy this long before a released button is noticed
+        public static float HoldAimEase => 0.3f;            // how fast the arm turns toward the cursor while holding (share of the remaining angle per tick; lower = lazier)
+        public static float HoldReachEase => 0.25f;         // how fast the hand moves to the cursor's distance (same idea)
+        public static float HoldMinReachPx => 40f;          // the closest the hand comes to the player (player to hand tip)
+        public static float HoldMaxReachPx => 50f;         // the farthest the hand reaches toward the cursor (player to hand tip)
+        public static float HoldBreakPx => 70f;             // the enemy is kept this far from where the hand wants it (a wall in the way) ...
+        public static int HoldBreakTicks => 20;             // ... for this long: the hand lets go
+        public static float HoldShakePx => 2.8f;            // the arm's shake at full fatigue (grows with the square of the fatigue)
+        public static Color TiredColor => new Color(235, 70, 60);   // the red of a tired arm
+        public static float TiredTint => 0.8f;              // how red the arm is at full fatigue (0..1)
+        public static int RefractoryMinTicks => 30;         // after a hold the arm cannot start again for this long (0.5 s) ...
+        public static int RefractoryTicksPerFatigue => 180; // ... plus this much times the fatigue reached (a full tire-out = 3.5 s in all); the arm is red and fades back over it
+
         // ---- right click: the arm (ticks: 60 = 1 second, lengths in pixels) ----
         public static int WindupTicks => 8;         // the arm is drawn back and turns to the cursor
         public static int LungeTicks => 5;          // the jump forward

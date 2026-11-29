@@ -88,6 +88,9 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         /// <summary>A sprite that is not a whole asset (a frame cut out of a sheet, or one that changes color): when this returns a texture it is drawn and measured instead of SpriteAsset. Null = use SpriteAsset.</summary>
         protected virtual Texture2D SpriteOverride => null;
 
+        /// <summary>A last tint for the sword sprite itself (not the trail, glow or outline): the Zombie Arm turns red while it is tired. By default the color is unchanged.</summary>
+        protected virtual Color TintSword(Color color) { return color; }
+
         /// <summary>How many ticks the swing trail lags behind the sword for the swing that is running ('upSwing': the sword travels from low to high, otherwise from high to low). By default the tuning's TrailLagTicks for both directions; a weapon whose two directions need different values overrides this.</summary>
         protected virtual float TrailLag(bool upSwing)
         {
@@ -853,7 +856,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             }
 
             // The sword itself, brightened a little (a strike and the moment it fills flare it).
-            Main.EntitySpriteDraw(texture, position, null, Color.Lerp(lightColor, Color.White, 0.2f + 0.5f * flash), rotation, origin, scale, effects, 0);
+            Main.EntitySpriteDraw(texture, position, null, TintSword(Color.Lerp(lightColor, Color.White, 0.2f + 0.5f * flash)), rotation, origin, scale, effects, 0);
             if (flash > 0.01f)
                 Main.EntitySpriteDraw(texture, position, null, Tune.CoreColor * (0.7f * flash), rotation, origin, scale, effects, 0);
 

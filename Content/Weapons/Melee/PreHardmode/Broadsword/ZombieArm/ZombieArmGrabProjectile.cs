@@ -21,14 +21,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
     /// first enemy it touches the hand clamps shut (Clamp: the sprite changes to ZombieArmClosed.png), then it comes back and the held blade forms
     /// again (Retract). While it runs it replaces the held ZombieArmBladeProjectile (every machine ends its own copy; ZombieArmPlayer does not spawn
     /// a new one meanwhile), so it alone poses the arm and draws the sprite. The retract ends in the held blade's ready pose.
-    /// Z2 only finds out WHAT the hand touched: a movable enemy (Snarable.CanGrip), an immovable one (a boss, a worm, the target dummy) or nothing.
-    /// As placeholders until Z3 and Z5: a movable enemy is frozen where it was caught (CarriedNPC.Hold) until the arm has retracted, and the two kinds
-    /// have different dust (green = movable, orange = immovable). The grab never damages.
+    /// The hand finds out WHAT it touched: a movable enemy (Snarable.CanGrip), an immovable one (a boss, a worm, the target dummy) or nothing.
+    /// Z3, A MOVABLE ENEMY: the hand keeps hold (Hold phase, no timer). The enemy hangs from the hand by the spot it was gripped at (gripOffset), the arm
+    /// turns toward the cursor and the hand eases to the cursor's distance (HoldMinReachPx to HoldMaxReachPx), never pushing the enemy into tiles
+    /// (CarriedNPC.ClampToOpenAir). While right click is held the arm grows tired: the fatigue is holdTicks / MaxHoldTicks, the arm shakes and turns red
+    /// with it, and at MaxHoldTicks (or on releasing the button, or when the enemy is dead or stuck behind a wall) the hand lets go and the enemy is
+    /// dropped (the throw comes in Z4). OnKill then starts the refractory (ZombieArmPlayer.StartRefractory): the arm cannot start again for
+    /// RefractoryMinTicks + fatigue x RefractoryTicksPerFatigue and is red, fading back to normal.
+    /// Z5 will give an IMMOVABLE enemy the lift; until then the hand just clamps on it (orange burst) and retracts. The grab never damages.
     /// MULTIPLAYER: the owner's client decides (the press, the aim, the hit test, movable or immovable). The spawn packet carries the aim (ai[0],
     /// the player's own frame); every machine then runs the same windup and lunge timers on its own copy. The clamp is the owner's decision and is
-    /// sent in SendExtraAI (clamped, the extension it clamped at, the enemy's id, the kind, the contact point and the enemy's center); the other
-    /// machines apply it at once (so the server relays the right state) and play the effects on their next tick. A frozen enemy is held by every
-    /// machine (CarriedNPC.Hold) from the synced center. No other packets.
+    /// sent in SendExtraAI (the phase, the extension it clamped at, the enemy's id, the kind, the contact point, the enemy's center, the grip offset and
+    /// the hold ticks); the other machines apply it at once (so the server relays the right state) and play the effects on their next tick. During the
+    /// hold the owner's live aim and reach travel in ai[0] and ai[1] (netUpdate every 3 ticks) and the others ease toward them; the hand's position is
+    /// therefore the same everywhere and every machine places the held enemy itself (CarriedNPC.Hold, the server's copy stays the authority). The
+    /// release is the owner's decision (button, tired out, wedged) and arrives as the Retract phase; every machine also ends the hold by itself when
+    /// the enemy is gone. The shake is deterministic (a function of the hold ticks). No other packets.
     /// </summary>
     public class ZombieArmGrabProjectile : ModProjectile
     {
@@ -37,16 +45,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
 
         const string ClosedPath = "IsmailsWeaponReworks/Content/Weapons/Melee/PreHardmode/Broadsword/ZombieArm/ZombieArmClosed";
 
-        enum ArmPhase { Windup, Lunge, Clamp, Retract }
+        enum ArmPhase { Windup, Lunge, Clamp, Hold, Retract }
         enum GripKind { None, Movable, Immovable }
 
         Player Owner => Main.player[Projectile.owner];
         bool IsOwner => Projectile.owner == Main.myPlayer;
-        float Aim => Projectile.ai[0];   // the cursor direction at the click, in the player's own frame (HeldAim)
+        float Aim => ticks == 0 ? Projectile.ai[0] : poseAim;   // the direction the arm points, in the player's own frame (HeldAim): the click's at first, then the cursor's while holding
         int Facing => HeldAim.Facing(Aim);
 
         IChargedBladeTuning tune;
         IChargedBladeTuning Tune => tune ?? (tune = new OreSwordBladeTune(ItemID.ZombieArm));
+
+        // 0..1: how tired the arm is (grows during the hold, stays at what it reached while the hand lets go).
+        float Fatigue => phase == ArmPhase.Hold ? MathHelper.Clamp(holdTicks / (float)Math.Max(1, ZombieArmTuning.MaxHoldTicks), 0f, 1f) : fatigueShown;
 
         ArmPhase phase;
         float phaseTimer;
@@ -56,7 +67,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         int targetId = -1;
         GripKind kind;
         Vector2 contact;          // where the hand touched the enemy (or the tip at an empty clamp)
-        Vector2 targetCenter;     // the enemy's center at the clamp (the placeholder hold keeps it there)
+        Vector2 targetCenter;     // the enemy's center at the clamp
+        Vector2 gripOffset;       // the enemy's center minus the hand's tip at the clamp: the spot the hand holds it by
+        float poseAim;            // the aim the arm is posed with: the click's until the hold, then it follows the cursor (the player's own frame; synced in ai[0] while holding)
+        float holdExtension;      // the extension the hold wants: the cursor's distance, eased (synced in ai[1] while holding)
+        int holdTicks;            // ticks the hand has held the enemy; the fatigue is holdTicks / MaxHoldTicks
+        int blockedTicks;         // owner: ticks the enemy has been kept far from where the hand wants it (a wall in the way)
+        float fatigueShown;       // the fatigue when the hand let go (the red of the retract, and the start of the refractory's red)
+        bool tiredEnd;            // the hold ended because the arm was tired out
         bool clampFxPending;      // a clamp arrived from the owner and its effects have not played yet
         Vector2 prevTip;
         Vector2 tip;
@@ -133,7 +151,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 return;
             }
 
-            // The player faces the side of the cursor at the click for the whole arm: the cursor and the keys cannot turn him around.
+            if (ticks == 0)
+                poseAim = Projectile.ai[0];
+
+            // The player faces the side the arm points to (the cursor's side at the click; while holding, the arm follows the cursor): the keys cannot turn him around.
             if (IsOwner)
                 owner.ChangeDir(Facing);
             else
@@ -147,6 +168,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 clampFxPending = false;
                 ClampFx();
             }
+
+            if (phase == ArmPhase.Hold)
+                TickHold(owner);
 
             // The extension and how much the arm is turned toward the aim (0 = the ready pose, 1 = pointing at the aim).
             float t = MathHelper.Clamp(phaseTimer / Length(phase), 0f, 1f);
@@ -165,6 +189,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                     aimBlend = 1f;
                     extension = clampExtension;
                     break;
+                case ArmPhase.Hold:
+                    aimBlend = 1f;
+                    extension = holdExtension;
+                    break;
                 default:
                     aimBlend = 1f - MathHelper.SmoothStep(0f, 1f, t);
                     extension = MathHelper.Lerp(clampExtension, 0f, MathHelper.SmoothStep(0f, 1f, t));
@@ -181,10 +209,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             if (IsOwner && phase == ArmPhase.Lunge)
                 TryGrab();
 
-            if (phase == ArmPhase.Clamp || phase == ArmPhase.Retract)
-                HoldPlaceholder();
-
-            if (Main.myPlayer == Projectile.owner || phase != ArmPhase.Lunge)
+            if (phase == ArmPhase.Hold)
+                HoldEnemy();   // the enemy hangs from the hand; no timer here, TickHold decides when the hand lets go
+            else if (Main.myPlayer == Projectile.owner || phase != ArmPhase.Lunge)
                 Advance(owner);
             else if (phaseTimer < Length(phase) + 10f)
                 phaseTimer++; // another machine's copy waits at the apex for the owner's clamp (a lost one is replaced by an empty clamp)
@@ -247,6 +274,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             Projectile.rotation = rotation;
             Projectile.spriteDirection = facing;
             Projectile.Center = hand + direction * extension;
+            if (phase == ArmPhase.Hold)
+                Projectile.Center += HoldShake();
             tip = Projectile.Center + direction * (Tune.BladeLength * Projectile.scale * ZombieArmTuning.GrabTipFraction);
             owner.heldProj = Projectile.whoAmI; // also ends the projectile when the player swaps items
         }
@@ -275,7 +304,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             if (best != null)
             {
                 GripKind grip = Snarable.CanGrip(best, ZombieArmTuning.GripMaxSize) ? GripKind.Movable : GripKind.Immovable;
-                SetClamp(extension, best.whoAmI, grip, Contact.EntryPoint(prevTip, tip, best.Hitbox), best.Center);
+                SetClamp(extension, best.whoAmI, grip, Contact.EntryPoint(prevTip, tip, best.Hitbox), best.Center, best.Center - tip);
                 ClampFx();
                 return;
             }
@@ -287,15 +316,24 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         }
 
         // The clamp's state (the owner decides it and sends it; the others apply what arrives, see ReceiveExtraAI).
-        void SetClamp(float atExtension, int id, GripKind grip, Vector2 point, Vector2 center)
+        void SetClamp(float atExtension, int id, GripKind grip, Vector2 point, Vector2 center, Vector2 offset = default)
         {
-            phase = ArmPhase.Clamp;
+            phase = grip == GripKind.Movable ? ArmPhase.Hold : ArmPhase.Clamp;   // a movable enemy is held at once; anything else only clamps
             phaseTimer = 0f;
             clampExtension = atExtension;
             targetId = id;
             kind = grip;
             contact = point;
             targetCenter = center;
+            gripOffset = offset;
+            if (grip == GripKind.Movable)
+            {
+                holdTicks = 0;
+                blockedTicks = 0;
+                holdExtension = atExtension;
+                if (IsOwner)
+                    Projectile.ai[1] = atExtension;
+            }
             if (IsOwner)
                 Projectile.netUpdate = true;
         }
@@ -307,27 +345,113 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 CameraShake.Punch(contact, ZombieArmTuning.GrabShake, 8, "ZombieArmGrab");
         }
 
-        // PLACEHOLDER (Z3 replaces it with the real hold): a movable enemy stays where it was caught until the arm has retracted.
-        void HoldPlaceholder()
+        // ---------------------------------------------------------------- the hold (Z3)
+
+        // From the hand to the far end of the sprite (where the hand grips).
+        float TipLength => Tune.BladeLength * Projectile.scale * ZombieArmTuning.GrabTipFraction;
+
+        // The enemy the hand holds, or null (not a held one, gone or dead).
+        NPC HeldNpc()
         {
             if (kind != GripKind.Movable || targetId < 0 || targetId >= Main.maxNPCs)
-                return;
+                return null;
             NPC npc = Main.npc[targetId];
-            if (npc.active && npc.life > 0)
-                CarriedNPC.Hold(npc, targetCenter);
+            return npc.active && npc.life > 0 ? npc : null;
+        }
+
+        // Every tick of the hold, every machine: the arm follows the cursor and the fatigue grows. The owner's aim and reach travel in ai[0] and ai[1]
+        // (the others ease toward them). The hand lets go when the button is released (owner), the arm is tired out, the enemy is gone, or it is
+        // stuck behind a wall (owner); the owner's decision reaches the others as the Retract phase in SendExtraAI.
+        void TickHold(Player owner)
+        {
+            holdTicks++;
+            if (IsOwner)
+            {
+                poseAim = LerpAngle(poseAim, HeldAim.Capture(owner), ZombieArmTuning.HoldAimEase);
+                float reach = MathHelper.Clamp(Vector2.Distance(Main.MouseWorld, owner.MountedCenter), ZombieArmTuning.HoldMinReachPx, ZombieArmTuning.HoldMaxReachPx);
+                holdExtension = MathHelper.Lerp(holdExtension, reach - TipLength, ZombieArmTuning.HoldReachEase);
+                Projectile.ai[0] = poseAim;
+                Projectile.ai[1] = holdExtension;
+                if (holdTicks % 3 == 0)
+                    Projectile.netUpdate = true;
+            }
+            else
+            {
+                poseAim = LerpAngle(poseAim, Projectile.ai[0], 0.5f);
+                holdExtension = MathHelper.Lerp(holdExtension, Projectile.ai[1], 0.5f);
+            }
+
+            bool tired = holdTicks >= ZombieArmTuning.MaxHoldTicks + (IsOwner ? 0 : 30);   // the others wait a little for the owner's word
+            bool gone = HeldNpc() == null;
+            bool letGo = IsOwner && holdTicks > ZombieArmTuning.HoldMinTicks && !owner.controlUseTile;
+            bool wedged = IsOwner && blockedTicks > ZombieArmTuning.HoldBreakTicks;
+            if (tired || gone || letGo || wedged)
+                EndHold(tired);
+        }
+
+        // The hand lets go: the enemy is dropped (Z4 adds the throw), the arm comes back, and OnKill starts the refractory from the fatigue reached.
+        void EndHold(bool tiredOut)
+        {
+            fatigueShown = MathHelper.Clamp(holdTicks / (float)Math.Max(1, ZombieArmTuning.MaxHoldTicks), 0f, 1f);
+            NPC npc = HeldNpc();
+            if (npc != null)
+                CarriedNPC.Release(npc);
+            ZombieArmFx.Release(tip, tiredOut);
+            phase = ArmPhase.Retract;
+            phaseTimer = 0f;
+            clampExtension = extension;
+            tiredEnd = tiredOut;
+            if (IsOwner)
+                Projectile.netUpdate = true;
+        }
+
+        // Every tick of the hold, every machine: the enemy hangs from the hand where it was gripped (never pushed into tiles) and the hold's small effects play.
+        void HoldEnemy()
+        {
+            NPC npc = HeldNpc();
+            if (npc == null)
+                return;
+            Vector2 wanted = tip + gripOffset;
+            Vector2 place = CarriedNPC.ClampToOpenAir(npc.Center, wanted, npc);
+            CarriedNPC.Hold(npc, place);
+            if (IsOwner)
+                blockedTicks = Vector2.Distance(place, wanted) > ZombieArmTuning.HoldBreakPx ? blockedTicks + 1 : 0;
+            ZombieArmFx.Hold(tip, Fatigue, holdTicks);
+        }
+
+        // The arm's shake: it grows with the square of the fatigue and speeds up. A function of the hold ticks, so every machine draws the same.
+        Vector2 HoldShake()
+        {
+            float fatigue = Fatigue;
+            float amount = ZombieArmTuning.HoldShakePx * fatigue * fatigue;
+            if (amount < 0.05f)
+                return Vector2.Zero;
+            float speed = 1.4f + 1.6f * fatigue;
+            return new Vector2((float)Math.Sin(holdTicks * speed * 2.1f), (float)Math.Cos(holdTicks * speed * 1.7f + 1f)) * amount;
         }
 
         public override void OnKill(int timeLeft)
         {
+            // Every machine: killed mid-hold (a swapped item, death) lets the enemy go; a hold that happened starts the refractory (the red of the arm).
+            int refractory = 0;
+            if (kind == GripKind.Movable && holdTicks > 0)
+            {
+                NPC npc = HeldNpc();
+                if (npc != null)
+                    CarriedNPC.Release(npc);
+                float fatigue = phase == ArmPhase.Hold ? MathHelper.Clamp(holdTicks / (float)Math.Max(1, ZombieArmTuning.MaxHoldTicks), 0f, 1f) : fatigueShown;
+                refractory = ZombieArmTuning.RefractoryMinTicks + (int)(fatigue * ZombieArmTuning.RefractoryTicksPerFatigue);
+                Owner.GetModPlayer<ZombieArmPlayer>().StartRefractory(refractory, fatigue);
+            }
             if (Projectile.owner == Main.myPlayer)
-                Owner.GetModPlayer<ZombieArmPlayer>().Cooldown = ZombieArmTuning.CooldownTicks;
+                Owner.GetModPlayer<ZombieArmPlayer>().Cooldown = Math.Max(ZombieArmTuning.CooldownTicks, refractory);
         }
 
         // ---------------------------------------------------------------- sync
 
         public override void SendExtraAI(BinaryWriter writer)
         {
-            writer.Write(phase == ArmPhase.Clamp || phase == ArmPhase.Retract);
+            writer.Write((byte)phase);
             writer.Write(clampExtension);
             writer.Write((short)targetId);
             writer.Write((byte)kind);
@@ -335,20 +459,38 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             writer.Write(contact.Y);
             writer.Write(targetCenter.X);
             writer.Write(targetCenter.Y);
+            writer.Write(gripOffset.X);
+            writer.Write(gripOffset.Y);
+            writer.Write((short)holdTicks);
+            writer.Write(tiredEnd);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
         {
-            bool clamped = reader.ReadBoolean();
+            ArmPhase sentPhase = (ArmPhase)reader.ReadByte();
             float atExtension = reader.ReadSingle();
             int id = reader.ReadInt16();
             int grip = reader.ReadByte();
             Vector2 point = new Vector2(reader.ReadSingle(), reader.ReadSingle());
             Vector2 center = new Vector2(reader.ReadSingle(), reader.ReadSingle());
-            if (IsOwner || !clamped || phase >= ArmPhase.Clamp)
-                return; // the owner knows its own state; a clamp is applied once
-            SetClamp(atExtension, id, (GripKind)grip, point, center);
-            clampFxPending = true;
+            Vector2 offset = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+            int sentHoldTicks = reader.ReadInt16();
+            bool sentTired = reader.ReadBoolean();
+            if (IsOwner)
+                return; // the owner knows its own state
+
+            // A clamp is applied once (a movable enemy goes straight into the hold).
+            if (sentPhase >= ArmPhase.Clamp && phase < ArmPhase.Clamp)
+            {
+                SetClamp(atExtension, id, (GripKind)grip, point, center, offset);
+                clampFxPending = true;
+            }
+            // The owner's hand let go (button, tired out, wedged): this machine lets go too, with the owner's count for the fatigue.
+            if (sentPhase == ArmPhase.Retract && phase == ArmPhase.Hold)
+            {
+                holdTicks = sentHoldTicks;
+                EndHold(sentTired);
+            }
         }
 
         // ---------------------------------------------------------------- drawing
@@ -370,8 +512,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
             Main.instance.LoadItem(ItemID.ZombieArm);
             Texture2D texture = TextureAssets.Item[ItemID.ZombieArm].Value;
             Color color = Color.Lerp(lightColor, Color.White, 0.3f);
+            float fatigue = Fatigue;
+            if (fatigue > 0.01f)
+                color = Color.Lerp(color, ZombieArmTuning.TiredColor, fatigue * ZombieArmTuning.TiredTint);   // redder the more tired
             float scale = Projectile.scale;
-            if (phase == ArmPhase.Clamp || phase == ArmPhase.Retract)
+            if (phase >= ArmPhase.Clamp)
             {
                 Texture2D closed = ClosedArt();
                 if (closed != null)

@@ -293,7 +293,7 @@ tModLoader/other bases -> project types:
     +SpritePosition:Vector2 +SpriteRotation:float +SpriteOrigin:Vector2 +SpriteSize:Vector2 +Scale:float +Effects:SpriteEffects +Hand:Vector2 +Tip:Vector2 +TipMotion:Vector2 +Direction:Vector2 +Charge:float +Outline:float +Striking:bool +Ticks:int +ToWorld(Vector2)
 **ChargedBladeProjectile.cs** uses: CameraShake, ChargedBladePose, ChargedBladeTrailStyle, DetachedTrails, HeldAim, HeldSwordIdle, HeldSwordPose, IChargedBladeTuning, IDrawnBehindCarried, PixelFan, PixelOutline, RemoteHitTracker, SweepTrail
   abstract partial class ChargedBladeProjectile : ModProjectile, IDrawnBehindCarried
-    #Tune:IChargedBladeTuning[ab] #ItemType:int[ab] #OwnerCharge(Player)[ab] #AddOwnerCharge(Player,float)[ab] #CreateTrailStyle()[ab] #DrawsTrail:bool[v] #StabAvailable(Player)[v] #OnStabImpacted(Player)[ab] #FxPlaySwing(Vector2,float)[ab] #FxSwingDust(Vector2,Vector2,float)[ab] #FxHitSpark(Vector2,float)[ab] #FxChargeHit(Vector2)[ab] #FxCharged(Vector2,Vector2)[ab] #FxPlayStabWindup(Vector2)[ab] #FxStabImpact(Vector2)[ab] #FxSparkle(Vector2,Vector2)[ab] #TickVisuals(ChargedBladePose)[v] #DrawAfterBlade(ChargedBladePose)[v] #OnOwnerHit(NPC,HitInfo,bool)[v] #OnOwnerSwingBegan()[v] #GripSideOffset:float[v] #OnOwnerStrikeStart(Vector2,Vector2)[v] #SpriteAsset:Asset<Texture2D>[v] #SpriteOverride:Texture2D[v] #TrailLag(bool)[v] #StrikeProgress:float #InStrikePhase:bool +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +DrawBehindCarried(NPC) +PreDraw(ref Color)[ov]
+    #Tune:IChargedBladeTuning[ab] #ItemType:int[ab] #OwnerCharge(Player)[ab] #AddOwnerCharge(Player,float)[ab] #CreateTrailStyle()[ab] #DrawsTrail:bool[v] #StabAvailable(Player)[v] #OnStabImpacted(Player)[ab] #FxPlaySwing(Vector2,float)[ab] #FxSwingDust(Vector2,Vector2,float)[ab] #FxHitSpark(Vector2,float)[ab] #FxChargeHit(Vector2)[ab] #FxCharged(Vector2,Vector2)[ab] #FxPlayStabWindup(Vector2)[ab] #FxStabImpact(Vector2)[ab] #FxSparkle(Vector2,Vector2)[ab] #TickVisuals(ChargedBladePose)[v] #DrawAfterBlade(ChargedBladePose)[v] #OnOwnerHit(NPC,HitInfo,bool)[v] #OnOwnerSwingBegan()[v] #GripSideOffset:float[v] #OnOwnerStrikeStart(Vector2,Vector2)[v] #SpriteAsset:Asset<Texture2D>[v] #SpriteOverride:Texture2D[v] #TintSword(Color)[v] #TrailLag(bool)[v] #StrikeProgress:float #InStrikePhase:bool +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +DrawBehindCarried(NPC) +PreDraw(ref Color)[ov]
 **ChargedBladeTrailStyle.cs** uses: SweepTrailStyle
   abstract class ChargedBladeTrailStyle : SweepTrailStyle
     +Charge:float
@@ -392,7 +392,7 @@ tModLoader/other bases -> project types:
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov] +ModifyTooltips(Item,List<TooltipLine>)[ov]
 **CombatWrenchProjectile.cs** uses: CarriedNPC, CombatWrenchDrawPlayer, CombatWrenchFx, CombatWrenchRopeLook, CombatWrenchSwingProjectile, CombatWrenchTrailStyle, CombatWrenchTuning, DetachedTrails, EllipsePath, HeldAim, HeldSwordPose, IBehindHandDrawer, Immunity, PixelTrail, ReelSound, SegmentHit, Snarable, VerletRope
   class CombatWrenchProjectile : ModProjectile, IBehindHandDrawer
-    +Texture:string[ov] +CurrentPhase:Phase +Load()[ov] +Unload()[ov] +WrenchTexture()[s] +CanDamage()[ov] +CanHitNPC(NPC)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +AI()[ov] ~StopDistance(NPC,Vector2)[s] ~Protect(Player,int)[s] ~DragPlayer(Player,Vector2)[s] ~GrantImmunity(Player,int)[s]
+    +Texture:string[ov] +CurrentPhase:Phase +Load()[ov] +Unload()[ov] +WrenchTexture()[s] +CanDamage()[ov] +CanHitNPC(NPC)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +AI()[ov] ~StopDistance(NPC,Vector2)[s] ~Protect(Player,int)[s] ~DragPlayer(Player,Vector2)[s] ~GrantImmunity(Player,int)[s] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
     enum Phase
       {Out, Back, Snap, Reel, Retract, HandOver, Return}
 **CombatWrenchSweepTrailStyle.cs** uses: CombatWrenchTuning, SweepFade, SweepTrailStyle
@@ -1105,12 +1105,12 @@ tModLoader/other bases -> project types:
     +WoodCount:int[c] +ColumnOf(int)[s] +DustOf(int)[s] +Spec(int)[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/ZombieArm/
-**ZombieArmBladeProjectile.cs** uses: ChargedBladeProjectile, ChargedBladeTrailStyle, IChargedBladeTuning, OreSwordBladeTune, WoodenSwordFx, ZombieArmSweepTrailStyle
+**ZombieArmBladeProjectile.cs** uses: ChargedBladeProjectile, ChargedBladeTrailStyle, IChargedBladeTuning, OreSwordBladeTune, WoodenSwordFx, ZombieArmPlayer, ZombieArmSweepTrailStyle, ZombieArmTuning
   class ZombieArmBladeProjectile : ChargedBladeProjectile
-    +Texture:string[ov] #Tune:IChargedBladeTuning[ov] #ItemType:int[ov] #SpriteAsset:Asset<Texture2D>[ov] +OnSpawn(IEntitySource)[ov] #OwnerCharge(Player)[ov] #AddOwnerCharge(Player,float)[ov] #DrawsTrail:bool[ov] #CreateTrailStyle()[ov] #StabAvailable(Player)[ov] #OnStabImpacted(Player)[ov] #FxPlaySwing(Vector2,float)[ov] #FxSwingDust(Vector2,Vector2,float)[ov] #FxChargeHit(Vector2)[ov] #FxCharged(Vector2,Vector2)[ov] #FxPlayStabWindup(Vector2)[ov] #FxStabImpact(Vector2)[ov] #FxSparkle(Vector2,Vector2)[ov] #FxHitSpark(Vector2,float)[ov]
+    +Texture:string[ov] #Tune:IChargedBladeTuning[ov] #ItemType:int[ov] #SpriteAsset:Asset<Texture2D>[ov] +OnSpawn(IEntitySource)[ov] #TintSword(Color)[ov] #OwnerCharge(Player)[ov] #AddOwnerCharge(Player,float)[ov] #DrawsTrail:bool[ov] #CreateTrailStyle()[ov] #StabAvailable(Player)[ov] #OnStabImpacted(Player)[ov] #FxPlaySwing(Vector2,float)[ov] #FxSwingDust(Vector2,Vector2,float)[ov] #FxChargeHit(Vector2)[ov] #FxCharged(Vector2,Vector2)[ov] #FxPlayStabWindup(Vector2)[ov] #FxStabImpact(Vector2)[ov] #FxSparkle(Vector2,Vector2)[ov] #FxHitSpark(Vector2,float)[ov]
 **ZombieArmFx.cs**
   static class ZombieArmFx
-    +Windup(Vector2)[s] +Lunge(Vector2,Vector2)[s] +Clamp(Vector2,bool,bool)[s]
+    +Windup(Vector2)[s] +Lunge(Vector2,Vector2)[s] +Hold(Vector2,float,int)[s] +Release(Vector2,bool)[s] +Tired(Vector2)[s] +Clamp(Vector2,bool,bool)[s]
 **ZombieArmGlobalItem.cs** uses: ReworkToggle
   class ZombieArmGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
@@ -1118,18 +1118,18 @@ tModLoader/other bases -> project types:
   class ZombieArmGrabProjectile : ModProjectile
     +Texture:string[ov] +CanDamage()[ov] +Active(int)[s] +TryStart(Player,IEntitySource,int,float)[s] +AI()[ov] +OnKill(int)[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +PreDraw(ref Color)[ov]
     enum ArmPhase
-      {Windup, Lunge, Clamp, Retract}
+      {Windup, Lunge, Clamp, Hold, Retract}
     enum GripKind
       {None, Movable, Immovable}
-**ZombieArmPlayer.cs** uses: ReworkToggle, ZombieArmBladeProjectile, ZombieArmGrabProjectile
+**ZombieArmPlayer.cs** uses: ReworkToggle, ZombieArmBladeProjectile, ZombieArmFx, ZombieArmGrabProjectile
   class ZombieArmPlayer : ModPlayer
-    +Cooldown:int +PostUpdate()[ov]
+    +Cooldown:int +RefractoryTicks:int +TiredAmount:float +StartRefractory(int,float) +PostUpdate()[ov]
 **ZombieArmSweepTrailStyle.cs** uses: ChargedBladeTrailStyle, OreSwordTuning, SweepFade, ZombieArmTuning
   class ZombieArmSweepTrailStyle : ChargedBladeTrailStyle
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +Fade:SweepFade[ov] +TailLifeScale:float[ov] +GetColor(float,float)[ov]
 **ZombieArmTuning.cs**
   static class ZombieArmTuning
-    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
+    +TrailCore:Color[s] +TrailMid:Color[s] +TrailDeep:Color[s] +MaxHoldTicks:int[s] +HoldMinTicks:int[s] +HoldAimEase:float[s] +HoldReachEase:float[s] +HoldMinReachPx:float[s] +HoldMaxReachPx:float[s] +HoldBreakPx:float[s] +HoldBreakTicks:int[s] +HoldShakePx:float[s] +TiredColor:Color[s] +TiredTint:float[s] +RefractoryMinTicks:int[s] +RefractoryTicksPerFatigue:int[s] +WindupTicks:int[s] +LungeTicks:int[s] +ClampTicks:int[s] +RetractTicks:int[s] +CooldownTicks:int[s] +WindupPullPx:float[s] +LungeReachPx:float[s] +GrabWidthPx:float[s] +GrabTipFraction:float[s] +GripMaxSize:float[s] +GrabShake:float[s] +ShowHitboxDebug:bool[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/BallOHurt/
 **BallOHurtBallProjectile.cs** uses: AfterimageTrail, BallOHurtFx, BallOHurtTuning, DetachedTrails, FlailTrailStyle, PixelTrail, RemoteHitTracker, Snarable

@@ -39,6 +39,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
                 Main.instance.LoadItem(ItemID.ZombieArm);
         }
 
+        // The arm is red while it is tired (after a long hold) and fades back to normal over the refractory.
+        protected override Color TintSword(Color color)
+        {
+            float tired = Main.player[Projectile.owner].GetModPlayer<ZombieArmPlayer>().TiredAmount;
+            return tired > 0.01f ? Color.Lerp(color, ZombieArmTuning.TiredColor, tired * ZombieArmTuning.TiredTint) : color;
+        }
+
         protected override float OwnerCharge(Player owner) { return 0f; }
 
         protected override void AddOwnerCharge(Player owner, float amount) { }

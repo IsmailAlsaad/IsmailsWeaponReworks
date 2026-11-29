@@ -433,7 +433,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Comb
         {
             Protect(owner, ticks);
         }
-        }
 
         // Owner only, every tick of a pulling reel: the player moves toward the enemy at the reel speed and stops at the stop point.
         void PullOwner(Player owner, NPC npc)
