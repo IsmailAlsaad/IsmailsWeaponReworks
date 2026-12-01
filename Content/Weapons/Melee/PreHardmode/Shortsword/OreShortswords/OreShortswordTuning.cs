@@ -41,14 +41,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
         public static float PixelSize => 2f;
         public static ThrustPalette Palette => new ThrustPalette(Color.White, Color.White * 0.7f, Color.White * 0.4f, -1, -1);   // only the faint glow around the sprite and the tip light: no trail, no dust
 
-        // ---- highlight (ShortswordHighlight.png, 32 x 32, white on transparent, drawn like the sword sprites: a diagonal pointing up-right) ----
+        // ---- highlight (ShortswordHighlight.png, 32 x 32, white on transparent, the same art layout as the sword sprites: drawn exactly over the sword) ----
         public static int HighlightTicks => 10;         // from the tick the sword shoots out to nothing
         public static float HighlightFadePower => 1.5f; // 1 = a straight fade; higher = it stays bright longer, then drops
-        public static float HighlightLengthStart => 1f; // length on the first tick, as a fraction of the sword's length
-        public static float HighlightLengthEnd => 1f; // length when it has faded out
-        public static float HighlightThicknessStart => 1f;   // how thick on the first tick, as a multiple of the PNG's own thickness (your 32 / 32 became 1 / 1: no change over the stab)
-        public static float HighlightThicknessEnd => 1f;
-        public static float HighlightForward => 0f;   // how the stretch grows: 0 = evenly both ways from the sword's middle, 0.5 = the back end stays, 1 = the tip end stays
+        public static float HighlightScaleStart => 1f;  // size on the first tick, as a multiple of the sword's size (the same sprite, scaled evenly about its middle)
+        public static float HighlightScaleEnd => 1.2f;  // size when it has faded out
         public static float HighlightTint => 0.7f;        // 0 = plain white, 1 = fully the metal's color
         public static float HighlightOpacity => 1f;
         public static bool HighlightAdditive => false;  // false = a normal blend (the PNG's semi-transparent pixels stay semi-transparent); true = additive glow (adds up to white on a bright sword)

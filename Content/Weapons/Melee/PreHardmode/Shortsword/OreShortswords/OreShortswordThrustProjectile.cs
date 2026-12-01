@@ -111,7 +111,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
 
         protected override void DrawOverSprite(Color lightColor)
         {
-            OreShortswordFx.DrawHighlight(ModContent.GetInstance<OreShortswordHighlightArt>(), Butt, Direction, ShaftLength(), Projectile.scale, StrikeTick, Column);
+            OreShortswordFx.DrawHighlight(ModContent.GetInstance<OreShortswordHighlightArt>().Texture(), Butt, Projectile.rotation, Projectile.spriteDirection, Projectile.scale, StrikeTick, Column);
             flares?.Draw();
         }
 

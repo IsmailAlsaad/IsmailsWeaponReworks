@@ -1278,15 +1278,15 @@ tModLoader/other bases -> project types:
     +ChargeTicks(int)[s] +MinReach:float[s] +MaxReach:float[s] +EllipseWidthRatio:float[s] +ThrowSpeed(int)[s] +ReleaseBlendTicks:int[s] +MinHalfTicks:int[s] +TierDamageMultiplier(int)[s] +HitCooldownTicks:int[s] +SpinHitPeriodFraction:float[s] +SpinDamageMultiplier(int)[s] +HeadSize:float[s] +BurnTicks:int[s] +SpinRadiusMin:float[s] +SpinRadiusMax:float[s] +SpinRadiusSmoothing:float[s] +SpinOmegaStart(int)[s] +SpinOmegaEnd(int)[s] +SpecialSpeed:float[s] +SpecialMinReach:float[s] +SpecialMaxReach:float[s] +SpecialStopsOnTiles:bool[s] +SpecialPathDamageMultiplier:float[s] +SpecialHangTicks:int[s] +RetractSpeed:float[s] +CatchDistance:float[s] +FailRetractSpeed:float[s] +BlastRadius:float[s] +BlastDamageMultiplier:float[s] +BlastKnockbackMultiplier:float[s] +BlastLifeTicks:int[s] +BlastBurnTicks:int[s] +ShakeStrength:float[s] +PixelSize:float[s] +TrailLifeTicks:int[s] +TrailWidth(int)[s] +TrailJitter:float[s] +AfterimageTicks:int[s] +FlashTicks:int[s] +GlowColor(int)[s] +HotColor(int)[s] +ChainName:string[s] +FireMerge:float[s] +FireGlow:float[s] +FireGravity:float[s] +FireDrag:float[s] +FireHeat:float[s] +FireOutline:Color[s] +FireFill(float)[s] +CompleteDroplets(int)[s] +CompleteSpeed(int)[s] +CompleteDropSize(int)[s] +CompleteCoreSize(int)[s] +SunCores:int[s] +SunCoreSizeMin:float[s] +SunCoreSizeMax:float[s] +SunCoreSpeed:float[s] +SunDroplets:int[s] +SunSpeedMin:float[s] +SunSpeedMax:float[s] +SunDropMin:float[s] +SunDropMax:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Shortsword/OreShortswords/
-**OreShortswordFx.cs** uses: OreShortswordHighlightArt, OreShortswordMetals, OreShortswordTuning
+**OreShortswordFx.cs** uses: OreShortswordMetals, OreShortswordTuning, SpearPose
   static class OreShortswordFx
-    +HighlightPath:string[s] +DrawHighlight(OreShortswordHighlightArt,Vector2,Vector2,float,float,int,int)[s]
+    +HighlightPath:string[s] +DrawHighlight(Texture2D,Vector2,float,int,float,int,int)[s]
 **OreShortswordGlobalItem.cs** uses: HeldAim, OreShortswordMetals, OreShortswordThrustProjectile, OreShortswordTuning, ReworkToggle, ThrustPlayer
   class OreShortswordGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov]
 **OreShortswordHighlightArt.cs** uses: OreShortswordFx
   class OreShortswordHighlightArt : ModSystem
-    +SourceDiagonal:float +Horizontal() +Unload()[ov]
+    +Texture() +Unload()[ov]
 **OreShortswordMetals.cs** uses: OreSpec, OreSwordMetals
   static class OreShortswordMetals
     +MetalCount:int[c] +ColumnOf(int)[s] +ItemOf(int)[s] +Spec(int)[s]
@@ -1295,7 +1295,7 @@ tModLoader/other bases -> project types:
     +Texture:string[ov] #ItemType:int[ov] #Chain:ThrustChain[ov] #Reach:float[ov] #Palette:ThrustPalette[ov] #SpearScale:float[ov] #GripFraction:float[ov] #HitWidth:float[ov] #TrailLifeTicks:int[ov] #TrailRails:int[ov] #TrailOpacity:float[ov] #PixelSize:float[ov] #HitStartFraction:float[ov] #HitLengthFraction:float[ov] #DebugHitbox:bool[ov] #SpriteAsset:Asset<Texture2D>[ov] +AI()[ov] +PreDraw(ref Color)[ov] #FxHit(Vector2,NPC)[ov] #DrawOverSprite(Color)[ov] +OnKill(int)[ov]
 **OreShortswordTuning.cs** uses: ThrustChain, ThrustPalette, ThrustTimeline
   static class OreShortswordTuning
-    +DamageMultiplier:float[s] +HitWidth:float[s] +HitStartScale:float[s] +HitLengthScale:float[s] +ShowHitbox:bool[s] +CopperTinStabs:int[s] +IronLeadStabs:int[s] +SilverTungstenStabs:int[s] +GoldPlatinumStabs:int[s] +WindupTicks:int[s] +ThrustTicks:int[s] +HoldTicks:int[s] +RecoverTicks:int[s] +PullBack:float[s] +EasePower:float[s] +GapTicks:int[s] +SpreadDeg:float[s] +CooldownTicks:int[s] +Reach:float[s] +SwordScale:float[s] +GripFraction:float[s] +PixelSize:float[s] +Palette:ThrustPalette[s] +HighlightTicks:int[s] +HighlightFadePower:float[s] +HighlightLengthStart:float[s] +HighlightLengthEnd:float[s] +HighlightThicknessStart:float[s] +HighlightThicknessEnd:float[s] +HighlightForward:float[s] +HighlightTint:float[s] +HighlightOpacity:float[s] +HighlightAdditive:bool[s] +AfterimagesEnabled:bool[s] +AfterimageLifeTicks:int[s] +AfterimageOpacity:float[s] +AfterimageTint:float[s] +AfterimageAdditive:bool[s] +StabsOf(int)[s] +Chain(int)[s]
+    +DamageMultiplier:float[s] +HitWidth:float[s] +HitStartScale:float[s] +HitLengthScale:float[s] +ShowHitbox:bool[s] +CopperTinStabs:int[s] +IronLeadStabs:int[s] +SilverTungstenStabs:int[s] +GoldPlatinumStabs:int[s] +WindupTicks:int[s] +ThrustTicks:int[s] +HoldTicks:int[s] +RecoverTicks:int[s] +PullBack:float[s] +EasePower:float[s] +GapTicks:int[s] +SpreadDeg:float[s] +CooldownTicks:int[s] +Reach:float[s] +SwordScale:float[s] +GripFraction:float[s] +PixelSize:float[s] +Palette:ThrustPalette[s] +HighlightTicks:int[s] +HighlightFadePower:float[s] +HighlightScaleStart:float[s] +HighlightScaleEnd:float[s] +HighlightTint:float[s] +HighlightOpacity:float[s] +HighlightAdditive:bool[s] +AfterimagesEnabled:bool[s] +AfterimageLifeTicks:int[s] +AfterimageOpacity:float[s] +AfterimageTint:float[s] +AfterimageAdditive:bool[s] +StabsOf(int)[s] +Chain(int)[s]
 
 ### Content/Weapons/Melee/PreHardmode/Spears/DarkLance/
 **DarkLanceBlastProjectile.cs** uses: AreaEffect, DarkLanceFx, DarkLanceTuning, IceFx, RemoteHitTracker, ThrustFx, ThrustPalette

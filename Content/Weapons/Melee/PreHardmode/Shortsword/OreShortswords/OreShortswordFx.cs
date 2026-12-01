@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using IsmailsWeaponReworks.Common;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -11,10 +12,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
         public static string HighlightPath => "IsmailsWeaponReworks/Content/Weapons/Melee/PreHardmode/Shortsword/OreShortswords/ShortswordHighlight";
 
         /// <summary>
-        /// The highlight over the sword sprite (the PNG points up-right at 45 degrees like the sword sprites; OreShortswordHighlightArt turns it to lie along the stab). strikeTick is 0 on the tick the sword shoots out (full opacity); from there it
-        /// stretches along the stab direction and fades to nothing over HighlightTicks. A null texture (the PNG is missing) draws nothing.
+        /// The highlight over the sword sprite: the same art layout as the sword sprites, drawn with exactly the sword's pose (SpearPose.DrawSprite),
+        /// so it lies directly on top of it, scaled evenly about its middle. strikeTick is 0 on the tick the sword shoots out (full opacity); from
+        /// there it grows from HighlightScaleStart to HighlightScaleEnd while fading to nothing over HighlightTicks. A null texture (the PNG is missing) draws nothing.
         /// </summary>
-        public static void DrawHighlight(OreShortswordHighlightArt art, Vector2 butt, Vector2 direction, float shaftLength, float swordScale, int strikeTick, int column)
+        public static void DrawHighlight(Texture2D art, Vector2 butt, float rotation, int spriteDirection, float swordScale, int strikeTick, int column)
         {
             if (Main.dedServ || art == null || strikeTick < 0)
                 return;
@@ -27,25 +29,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
             if (opacity <= 0f)
                 return;
 
-            Texture2D texture = art.Horizontal();   // the PNG (drawn like the sword sprite, pointing up-right) turned so its diagonal lies along x; null while the PNG is missing
-            if (texture == null)
-                return;
-
-            float grow = 1f - (1f - t) * (1f - t);   // stretches fast, then slows
-            float startLength = shaftLength * OreShortswordTuning.HighlightLengthStart;
-            float length = MathHelper.Lerp(startLength, shaftLength * OreShortswordTuning.HighlightLengthEnd, grow);
-            float thickness = MathHelper.Lerp(OreShortswordTuning.HighlightThicknessStart, OreShortswordTuning.HighlightThicknessEnd, grow) * swordScale;
-
-            Vector2 middle = butt + direction * (shaftLength * 0.5f);
-            Vector2 center = middle + direction * ((length - startLength) * OreShortswordTuning.HighlightForward);
+            float grow = 1f - (1f - t) * (1f - t);   // grows fast, then slows
+            float scale = swordScale * MathHelper.Lerp(OreShortswordTuning.HighlightScaleStart, OreShortswordTuning.HighlightScaleEnd, grow);
 
             Color tint = Color.Lerp(Color.White, OreShortswordMetals.Spec(column).Tint, OreShortswordTuning.HighlightTint);
             // Additive (alpha 0) or a normal alpha blend; the normal one keeps the PNG's semi-transparent pixels semi-transparent.
             Color color = OreShortswordTuning.HighlightAdditive ? new Color(tint.R, tint.G, tint.B, 0) * opacity : tint * opacity;
 
-            SpriteEffects effects = direction.X < 0f ? SpriteEffects.FlipVertically : SpriteEffects.None;   // keeps the art's top side up when stabbing left
-            Vector2 scale = new Vector2(length / art.SourceDiagonal, thickness);
-            Main.EntitySpriteDraw(texture, center - Main.screenPosition, null, color, direction.ToRotation(), texture.Size() * 0.5f, scale, effects, 0);
+            // The last argument keeps the middle of the sprite where the sword's middle is, so it grows from the center.
+            SpearPose.DrawSprite(art, butt, rotation, spriteDirection, scale, color, 0f, default, swordScale);
         }
     }
 }
