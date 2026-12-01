@@ -1,4 +1,5 @@
 Projectiles: {
+	OreShortswordThrustProjectile.DisplayName: Ore Shortsword Thrust Projectile
 	BeeKeeperSwingProjectile.DisplayName: Bee Keeper Swing Projectile
 	BeeKeeperBigBeeProjectile.DisplayName: Bee Keeper Big Bee Projectile
 	BeeKeeperSmallBeeProjectile.DisplayName: Bee Keeper Small Bee Projectile

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using System;
 using Terraria;
 using Terraria.GameContent;
@@ -47,6 +48,9 @@ namespace IsmailsWeaponReworks.Common
         protected virtual bool ShouldContinue(int index) { return false; } // endless chains only: owner decides at each thrust start
         protected virtual float ThrustPitch(int index) { return -0.05f + 0.08f * (index % 4); }
         protected virtual float SpriteRotation => 0f;          // radians added when the sprite is drawn (mirrored with it), for art that is not drawn like the item sprite
+        protected virtual Asset<Texture2D> SpriteAsset => TextureAssets.Projectile[Type];   // the texture the spear is drawn with (the projectile's own by default)
+        protected virtual void FxHit(Vector2 contact, NPC target) { ThrustFx.HitSpark(contact, Palette); }   // every machine, for every hit it sees (the owner's real hit, the others' tracked hit)
+        protected virtual void DrawOverSprite(Color lightColor) { }   // PreDraw, right after the spear sprite is drawn (a spritebatch is running); Butt, Tip, Direction and StrikeTick are current
         protected virtual Vector2 SpritePivot => Vector2.Zero;   // texture pixels the pivot is shifted by
 
         // Butt to tip. The item sprite's diagonal by default; a spear that draws another texture measures that one.
@@ -71,6 +75,7 @@ namespace IsmailsWeaponReworks.Common
         protected int ThrustIndex => lastIndex;
         protected float Extension => extension;
         protected bool Striking => striking;
+        protected int StrikeTick => strikeTick;                // 0 on the tick the spear starts to shoot out, -1 before that
         protected Vector2 Butt;                                // where the spear's butt is
         protected Vector2 Tip;                                 // where its tip is
         protected Vector2 Direction;                           // the shaft's world direction (a unit vector)
@@ -83,6 +88,7 @@ namespace IsmailsWeaponReworks.Common
         int facing = 1;
         float extension;
         bool striking;
+        int strikeTick = -1;      // ticks since the current thrust started to shoot out (-1 = still winding up)
         bool hasPose;
         Vector2 prevButt;
         Vector2 prevTip;
@@ -133,6 +139,7 @@ namespace IsmailsWeaponReworks.Common
             bool inThrust = tickIn < timeline.TotalTicks;
             extension = inThrust ? timeline.Extension(tickIn) : 0f;
             striking = inThrust && timeline.IsStriking(tickIn);
+            strikeTick = tickIn >= timeline.StrikeStart ? tickIn - timeline.StrikeStart : -1;
 
             // The aim blends from the previous thrust's aim over the windup, so the arm swings round instead of snapping.
             float blend = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((tickIn + 1f) / Math.Max(1, timeline.WindupTicks), 0f, 1f));
@@ -177,7 +184,7 @@ namespace IsmailsWeaponReworks.Common
 
             // Other players' machines do not run OnHitNPC; they find the hit themselves and only show the sparks.
             if (!IsOwner && !Main.dedServ && striking)
-                (remoteHits ??= new RemoteHitTracker()).Update(Projectile, index, npc => ThrustFx.HitSpark(SegmentHit.ClosestPoint(Butt, Tip, npc.Center), Palette));
+                (remoteHits ??= new RemoteHitTracker()).Update(Projectile, index, npc => FxHit(SegmentHit.ClosestPoint(Butt, Tip, npc.Center), npc));
 
             age++;
         }
@@ -261,7 +268,7 @@ namespace IsmailsWeaponReworks.Common
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            ThrustFx.HitSpark(SegmentHit.ClosestPoint(Butt, Tip, target.Center), Palette);
+            FxHit(SegmentHit.ClosestPoint(Butt, Tip, target.Center), target);
             OnTipHit(target, hit, damageDone);
         }
 
@@ -277,7 +284,7 @@ namespace IsmailsWeaponReworks.Common
         {
             trail?.Draw();
 
-            Texture2D texture = TextureAssets.Projectile[Type].Value;
+            Texture2D texture = SpriteAsset.Value;
             ThrustPalette palette = Palette;
             float scale = Projectile.scale;
             float rotation = Projectile.rotation;
@@ -286,6 +293,7 @@ namespace IsmailsWeaponReworks.Common
             SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale * 1.18f, palette.Halo * (0.45f * glow), SpriteRotation, SpritePivot, scale);
             SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale * 1.07f, palette.Mid * (0.5f * glow), SpriteRotation, SpritePivot, scale);
             SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale, Color.Lerp(lightColor, Color.White, 0.3f + 0.4f * glow), SpriteRotation, SpritePivot);
+            DrawOverSprite(lightColor);
             return false;
         }
     }
