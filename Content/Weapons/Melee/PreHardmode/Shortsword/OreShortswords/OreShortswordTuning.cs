@@ -12,9 +12,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
     {
         // ---- damage ----
         public static float DamageMultiplier => 0.8f;   // per stab (the Spear's number: balance across 2, 3, 4 and 6 stabs needs testing)
-        public static float HitWidth => 22f;            // how thick the hit line is (pixels at scale 1; the line runs from the hilt to the tip). Does not change what you see
+        public static float HitWidth => 16f;            // how thick the hit line is (pixels at scale 1; the line runs from the hilt to the tip). Does not change what you see
         public static float HitStartScale => 0f;        // where along the blade the hit line starts (0 = the hilt, 0.5 = the middle). Does not change what you see
-        public static float HitLengthScale => 1f;       // where it ends (1 = the tip, 1.5 = half a blade past it). Does not change what you see
+        public static float HitLengthScale => 0.9f;       // where it ends (1 = the tip, 1.5 = half a blade past it). Does not change what you see
         public static bool ShowHitbox => false;          // DEBUG overlay: draws the hit line (red while it can hit, grey otherwise); set false when done tuning
 
         // ---- the burst: stabs per metal ----
@@ -42,18 +42,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
         public static ThrustPalette Palette => new ThrustPalette(Color.White, Color.White * 0.7f, Color.White * 0.4f, -1, -1);   // only the faint glow around the sprite and the tip light: no trail, no dust
 
         // ---- highlight (ShortswordHighlight.png, 32 x 32, white on transparent, the same art layout as the sword sprites: drawn exactly over the sword) ----
-        public static int HighlightTicks => 10;         // from the tick the sword shoots out to nothing
-        public static float HighlightFadePower => 1.5f; // 1 = a straight fade; higher = it stays bright longer, then drops
+        public static int HighlightTicks => 4;         // from the tick the sword shoots out to nothing
+        public static float HighlightFadePower => 1f; // 1 = a straight fade; higher = it stays bright longer, then drops
         public static float HighlightScaleStart => 1f;  // size on the first tick, as a multiple of the sword's size (the same sprite, scaled evenly about its middle)
-        public static float HighlightScaleEnd => 1.2f;  // size when it has faded out
+        public static float HighlightScaleEnd => 1.3f;  // size when it has faded out
         public static float HighlightTint => 0.7f;        // 0 = plain white, 1 = fully the metal's color
         public static float HighlightOpacity => 1f;
         public static bool HighlightAdditive => false;  // false = a normal blend (the PNG's semi-transparent pixels stay semi-transparent); true = additive glow (adds up to white on a bright sword)
 
         // ---- afterimages (ghosts of the sword laid while it shoots out) ----
         public static bool AfterimagesEnabled => false;
-        public static int AfterimageLifeTicks => 8;
-        public static float AfterimageOpacity => 0.45f;   // brightest, on the tick it is laid; fades to 0 over its life
+        public static int AfterimageLifeTicks => 0;
+        public static float AfterimageOpacity => 0f;   // brightest, on the tick it is laid; fades to 0 over its life
         public static float AfterimageTint => 0.6f;       // 0 = the sprite's own look, 1 = fully the metal's color
         public static bool AfterimageAdditive => false;
 
