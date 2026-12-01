@@ -27,8 +27,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
         public override string Texture => "Terraria/Images/Item_" + ItemID.CopperShortsword;
 
         FlareParticleSet flares;
-        Asset<Texture2D> highlightArt;
-        bool highlightTried;
+        AfterimageTrail afterimages; // visual only, never synced
 
         int Column => Math.Clamp(Mode, 0, OreShortswordMetals.MetalCount - 1);
 
@@ -43,6 +42,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
         protected override int TrailRails => 0;
         protected override float TrailOpacity => 0f;
         protected override float PixelSize => OreShortswordTuning.PixelSize;
+        protected override float HitStartFraction => OreShortswordTuning.HitStartScale;
+        protected override float HitLengthFraction => OreShortswordTuning.HitLengthScale;
+        protected override bool DebugHitbox => OreShortswordTuning.ShowHitbox;
 
         protected override Asset<Texture2D> SpriteAsset
         {
@@ -57,7 +59,39 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
         public override void AI()
         {
             base.AI();
+            if (!Projectile.active)
+                return;
+
             flares?.Tick();
+            if (Main.dedServ)
+                return;
+
+            afterimages?.Tick();
+            if (OreShortswordTuning.AfterimagesEnabled && Striking && Extension > 0.05f)
+            {
+                if (afterimages == null)
+                    afterimages = CreateAfterimages();
+                Color tint = Color.Lerp(Color.White, OreShortswordMetals.Spec(Column).Tint, OreShortswordTuning.AfterimageTint);
+                Color color = OreShortswordTuning.AfterimageAdditive ? new Color(tint.R, tint.G, tint.B, 0) : tint;
+                afterimages.Add(Butt, Projectile.rotation, Projectile.scale, color * OreShortswordTuning.AfterimageOpacity, Projectile.spriteDirection);
+            }
+        }
+
+        // Ghosts of the sword sprite; the facing travels in Width (+1 / -1). Each one fades out on its own.
+        AfterimageTrail CreateAfterimages()
+        {
+            Texture2D sword = SpriteAsset.Value;
+            return new AfterimageTrail(OreShortswordTuning.AfterimageLifeTicks, (image, age) =>
+            {
+                SpearPose.DrawSprite(sword, image.Position, image.Rotation, image.Width >= 0f ? 1 : -1, image.Scale, image.Color * (1f - age));
+            });
+        }
+
+        // The afterimages go under the sword.
+        public override bool PreDraw(ref Color lightColor)
+        {
+            afterimages?.Draw();
+            return base.PreDraw(ref lightColor);
         }
 
         // Every machine, for every hit it sees: a flare where the blade touched the enemy, tinted toward the metal, and the metal hit sound.
@@ -72,18 +106,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
                 flares = new FlareParticleSet(new OreSwordFlareStyle());
             Vector2 point = Contact.EntryPoint(Butt, Tip, target.Hitbox);   // where the blade line enters the enemy's box
             flares.Add(point, color);
-            OreSwordFx.PlayHit(point);
+            OreSwordFx.PlayHit(point,0.3f,1f,0.3f);
         }
 
         protected override void DrawOverSprite(Color lightColor)
         {
-            if (!highlightTried)
-            {
-                highlightTried = true;
-                ModContent.RequestIfExists(OreShortswordFx.HighlightPath, out highlightArt);
-            }
-            Texture2D art = highlightArt != null && highlightArt.IsLoaded ? highlightArt.Value : null;
-            OreShortswordFx.DrawHighlight(art, Butt, Direction, ShaftLength(), Projectile.scale, StrikeTick, Column);
+            OreShortswordFx.DrawHighlight(ModContent.GetInstance<OreShortswordHighlightArt>(), Butt, Direction, ShaftLength(), Projectile.scale, StrikeTick, Column);
             flares?.Draw();
         }
 
@@ -93,6 +121,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
             base.OnKill(timeLeft);
             DetachedFlares.Hand(flares);
             flares = null;
+            DetachedTrails.Hand(afterimages);
+            afterimages = null;
         }
     }
 }

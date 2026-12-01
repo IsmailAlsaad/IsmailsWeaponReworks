@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-01 | 444 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-01 | 445 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(52) DetachedTrails(42) CameraShake(42) YoyoTuning(39) RemoteHitTracker(33) HeldSwordPose(29) ThrustPalette(27) YoyoProjectile(23) HeldAim(22) AfterimageTrail(21) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14) FlailTuning(14) ThrustPlayer(13)
+ReworkToggle(52) DetachedTrails(43) CameraShake(42) YoyoTuning(39) RemoteHitTracker(33) HeldSwordPose(29) ThrustPalette(27) YoyoProjectile(23) HeldAim(22) AfterimageTrail(22) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14) FlailTuning(14) ThrustPlayer(13)
 
 ## Inheritance
 Project bases -> derived:
@@ -58,7 +58,7 @@ tModLoader/other bases -> project types:
 - GlobalItem (34): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreShortswordGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
 - ModPlayer (25): BeeKeeperPlayer, BladeOfGrassPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, PlayerPullPlayer, RottedForkPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
 - GlobalNPC (7): AmazonSnareNPC, ArteryBleedNPC, BloodButchererGripNPC, CarriedNPC, KatanaHitStopNPC, NpcHold, ThrownNPC
-- ModSystem (6): DetachedFlares, DetachedTrails, HeldIdleSwordSystem, MetaballLayers, ReworkRegistry, YoyoRegistry
+- ModSystem (7): DetachedFlares, DetachedTrails, HeldIdleSwordSystem, MetaballLayers, OreShortswordHighlightArt, ReworkRegistry, YoyoRegistry
 - ModBuff (4): GrapeBuff, LightsBaneImbueBuff, NightsEdgeShadowArmorBuff, SugarRushBuff
 - PlayerDrawLayer (2): BehindHandLayer, BladeOfGrassVineLayer
 - ConfigElement (1): ReworkGridElement
@@ -153,7 +153,7 @@ tModLoader/other bases -> project types:
     +PostUpdateEverything()[ov]
 **HeldSpearProjectile.cs** uses: AimSpread, DetachedTrails, HeldAim, Mode, RemoteHitTracker, SegmentHit, SpearPose, SweepTrail, ThrustChain, ThrustFx, ThrustPalette, ThrustPlayer, ThrustTimeline, ThrustTrailStyle
   abstract class HeldSpearProjectile : ModProjectile
-    #ItemType:int[ab] #Chain:ThrustChain[ab] #Reach:float[ab] #Palette:ThrustPalette[ab] #SpearScale:float[v] #GripFraction:float[v] #HitWidth:float[v] #RetargetEachThrust:bool[v] #TrailLifeTicks:int[v] #TrailRails:int[v] #TrailOpacity:float[v] #PixelSize:float[v] #TrailTaper:float[v] #OnThrustStart(int)[v] #OnStrikeStart(int)[v] #OnTipStep(Vector2,Vector2,float)[v] #OnTipHit(NPC,HitInfo,int)[v] #ShouldContinue(int)[v] #ThrustPitch(int)[v] #SpriteRotation:float[v] #SpriteAsset:Asset<Texture2D>[v] #FxHit(Vector2,NPC)[v] #DrawOverSprite(Color)[v] #SpritePivot:Vector2[v] #ShaftLength()[v] +Texture:string[ov] #Owner:Player #IsOwner:bool #BaseAim:float #Seed:int #Mode:int #EndAge:int #Age:int #ThrustIndex:int #Extension:float #Striking:bool #StrikeTick:int #Butt:Vector2 #Tip:Vector2 #Direction:Vector2 +AI()[ov] +Colliding(Rectangle,Rectangle)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
+    #ItemType:int[ab] #Chain:ThrustChain[ab] #Reach:float[ab] #Palette:ThrustPalette[ab] #SpearScale:float[v] #GripFraction:float[v] #HitWidth:float[v] #RetargetEachThrust:bool[v] #TrailLifeTicks:int[v] #TrailRails:int[v] #TrailOpacity:float[v] #PixelSize:float[v] #TrailTaper:float[v] #OnThrustStart(int)[v] #OnStrikeStart(int)[v] #OnTipStep(Vector2,Vector2,float)[v] #OnTipHit(NPC,HitInfo,int)[v] #ShouldContinue(int)[v] #ThrustPitch(int)[v] #SpriteRotation:float[v] #HitStartFraction:float[v] #HitLengthFraction:float[v] #DebugHitbox:bool[v] #SpriteAsset:Asset<Texture2D>[v] #FxHit(Vector2,NPC)[v] #DrawOverSprite(Color)[v] #SpritePivot:Vector2[v] #ShaftLength()[v] +Texture:string[ov] #Owner:Player #IsOwner:bool #BaseAim:float #Seed:int #Mode:int #EndAge:int #Age:int #ThrustIndex:int #Extension:float #Striking:bool #StrikeTick:int #Butt:Vector2 #Tip:Vector2 #Direction:Vector2 +AI()[ov] +Colliding(Rectangle,Rectangle)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
 **HeldSwordIdle.cs**
   static class HeldSwordIdle
     +WalkBobPixels:float[s] +WalkBobScale:float[s] +WalkBobEase:float[s] +IsRaisedFrame(int)[s] +WalkShift(Player,ref float)[s] +MovingSpeed:float[s] +SwayEase:float[s] +Step(Player,int,float,float,int,float,float,ref float,ref float,ref float)[s]
@@ -962,7 +962,7 @@ tModLoader/other bases -> project types:
     +AssetPath:string[ov] +LifeTicks:int[ov] +PeakScale:float[ov] +GrowFraction:float[ov] +SpinMin:float[ov] +SpinMax:float[ov] +Opacity:float[ov] +Light:float[ov] +MaxParticles:int[ov]
 **OreSwordFx.cs** uses: OreSwordTuning
   static class OreSwordFx
-    +PlayHit(Vector2)[s]
+    +PlayHit(Vector2,float,float,float)[s]
 **OreSwordGlobalItem.cs** uses: OreSwordMetals, ReworkToggle
   class OreSwordGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
@@ -1278,21 +1278,24 @@ tModLoader/other bases -> project types:
     +ChargeTicks(int)[s] +MinReach:float[s] +MaxReach:float[s] +EllipseWidthRatio:float[s] +ThrowSpeed(int)[s] +ReleaseBlendTicks:int[s] +MinHalfTicks:int[s] +TierDamageMultiplier(int)[s] +HitCooldownTicks:int[s] +SpinHitPeriodFraction:float[s] +SpinDamageMultiplier(int)[s] +HeadSize:float[s] +BurnTicks:int[s] +SpinRadiusMin:float[s] +SpinRadiusMax:float[s] +SpinRadiusSmoothing:float[s] +SpinOmegaStart(int)[s] +SpinOmegaEnd(int)[s] +SpecialSpeed:float[s] +SpecialMinReach:float[s] +SpecialMaxReach:float[s] +SpecialStopsOnTiles:bool[s] +SpecialPathDamageMultiplier:float[s] +SpecialHangTicks:int[s] +RetractSpeed:float[s] +CatchDistance:float[s] +FailRetractSpeed:float[s] +BlastRadius:float[s] +BlastDamageMultiplier:float[s] +BlastKnockbackMultiplier:float[s] +BlastLifeTicks:int[s] +BlastBurnTicks:int[s] +ShakeStrength:float[s] +PixelSize:float[s] +TrailLifeTicks:int[s] +TrailWidth(int)[s] +TrailJitter:float[s] +AfterimageTicks:int[s] +FlashTicks:int[s] +GlowColor(int)[s] +HotColor(int)[s] +ChainName:string[s] +FireMerge:float[s] +FireGlow:float[s] +FireGravity:float[s] +FireDrag:float[s] +FireHeat:float[s] +FireOutline:Color[s] +FireFill(float)[s] +CompleteDroplets(int)[s] +CompleteSpeed(int)[s] +CompleteDropSize(int)[s] +CompleteCoreSize(int)[s] +SunCores:int[s] +SunCoreSizeMin:float[s] +SunCoreSizeMax:float[s] +SunCoreSpeed:float[s] +SunDroplets:int[s] +SunSpeedMin:float[s] +SunSpeedMax:float[s] +SunDropMin:float[s] +SunDropMax:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Shortsword/OreShortswords/
-**OreShortswordFx.cs** uses: OreShortswordMetals, OreShortswordTuning
+**OreShortswordFx.cs** uses: OreShortswordHighlightArt, OreShortswordMetals, OreShortswordTuning
   static class OreShortswordFx
-    +HighlightPath:string[s] +DrawHighlight(Texture2D,Vector2,Vector2,float,float,int,int)[s]
+    +HighlightPath:string[s] +DrawHighlight(OreShortswordHighlightArt,Vector2,Vector2,float,float,int,int)[s]
 **OreShortswordGlobalItem.cs** uses: HeldAim, OreShortswordMetals, OreShortswordThrustProjectile, OreShortswordTuning, ReworkToggle, ThrustPlayer
   class OreShortswordGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov]
+**OreShortswordHighlightArt.cs** uses: OreShortswordFx
+  class OreShortswordHighlightArt : ModSystem
+    +SourceDiagonal:float +Horizontal() +Unload()[ov]
 **OreShortswordMetals.cs** uses: OreSpec, OreSwordMetals
   static class OreShortswordMetals
     +MetalCount:int[c] +ColumnOf(int)[s] +ItemOf(int)[s] +Spec(int)[s]
-**OreShortswordThrustProjectile.cs** uses: Contact, DetachedFlares, FlareParticleSet, HeldSpearProjectile, Mode, OreShortswordFx, OreShortswordMetals, OreShortswordTuning, OreSpec, OreSwordFlareStyle, OreSwordFx, OreSwordTuning, ThrustChain, ThrustPalette
+**OreShortswordThrustProjectile.cs** uses: AfterimageTrail, Contact, DetachedFlares, DetachedTrails, FlareParticleSet, HeldSpearProjectile, Mode, OreShortswordFx, OreShortswordHighlightArt, OreShortswordMetals, OreShortswordTuning, OreSpec, OreSwordFlareStyle, OreSwordFx, OreSwordTuning, SpearPose, ThrustChain, ThrustPalette
   class OreShortswordThrustProjectile : HeldSpearProjectile
-    +Texture:string[ov] #ItemType:int[ov] #Chain:ThrustChain[ov] #Reach:float[ov] #Palette:ThrustPalette[ov] #SpearScale:float[ov] #GripFraction:float[ov] #HitWidth:float[ov] #TrailLifeTicks:int[ov] #TrailRails:int[ov] #TrailOpacity:float[ov] #PixelSize:float[ov] #SpriteAsset:Asset<Texture2D>[ov] +AI()[ov] #FxHit(Vector2,NPC)[ov] #DrawOverSprite(Color)[ov] +OnKill(int)[ov]
+    +Texture:string[ov] #ItemType:int[ov] #Chain:ThrustChain[ov] #Reach:float[ov] #Palette:ThrustPalette[ov] #SpearScale:float[ov] #GripFraction:float[ov] #HitWidth:float[ov] #TrailLifeTicks:int[ov] #TrailRails:int[ov] #TrailOpacity:float[ov] #PixelSize:float[ov] #HitStartFraction:float[ov] #HitLengthFraction:float[ov] #DebugHitbox:bool[ov] #SpriteAsset:Asset<Texture2D>[ov] +AI()[ov] +PreDraw(ref Color)[ov] #FxHit(Vector2,NPC)[ov] #DrawOverSprite(Color)[ov] +OnKill(int)[ov]
 **OreShortswordTuning.cs** uses: ThrustChain, ThrustPalette, ThrustTimeline
   static class OreShortswordTuning
-    +DamageMultiplier:float[s] +HitWidth:float[s] +CopperTinStabs:int[s] +IronLeadStabs:int[s] +SilverTungstenStabs:int[s] +GoldPlatinumStabs:int[s] +WindupTicks:int[s] +ThrustTicks:int[s] +HoldTicks:int[s] +RecoverTicks:int[s] +PullBack:float[s] +EasePower:float[s] +GapTicks:int[s] +SpreadDeg:float[s] +CooldownTicks:int[s] +Reach:float[s] +SwordScale:float[s] +GripFraction:float[s] +PixelSize:float[s] +Palette:ThrustPalette[s] +HighlightTicks:int[s] +HighlightFadePower:float[s] +HighlightLengthStart:float[s] +HighlightLengthEnd:float[s] +HighlightThicknessStart:float[s] +HighlightThicknessEnd:float[s] +HighlightForward:float[s] +HighlightTint:float[s] +HighlightOpacity:float[s] +StabsOf(int)[s] +Chain(int)[s]
+    +DamageMultiplier:float[s] +HitWidth:float[s] +HitStartScale:float[s] +HitLengthScale:float[s] +ShowHitbox:bool[s] +CopperTinStabs:int[s] +IronLeadStabs:int[s] +SilverTungstenStabs:int[s] +GoldPlatinumStabs:int[s] +WindupTicks:int[s] +ThrustTicks:int[s] +HoldTicks:int[s] +RecoverTicks:int[s] +PullBack:float[s] +EasePower:float[s] +GapTicks:int[s] +SpreadDeg:float[s] +CooldownTicks:int[s] +Reach:float[s] +SwordScale:float[s] +GripFraction:float[s] +PixelSize:float[s] +Palette:ThrustPalette[s] +HighlightTicks:int[s] +HighlightFadePower:float[s] +HighlightLengthStart:float[s] +HighlightLengthEnd:float[s] +HighlightThicknessStart:float[s] +HighlightThicknessEnd:float[s] +HighlightForward:float[s] +HighlightTint:float[s] +HighlightOpacity:float[s] +HighlightAdditive:bool[s] +AfterimagesEnabled:bool[s] +AfterimageLifeTicks:int[s] +AfterimageOpacity:float[s] +AfterimageTint:float[s] +AfterimageAdditive:bool[s] +StabsOf(int)[s] +Chain(int)[s]
 
 ### Content/Weapons/Melee/PreHardmode/Spears/DarkLance/
 **DarkLanceBlastProjectile.cs** uses: AreaEffect, DarkLanceFx, DarkLanceTuning, IceFx, RemoteHitTracker, ThrustFx, ThrustPalette

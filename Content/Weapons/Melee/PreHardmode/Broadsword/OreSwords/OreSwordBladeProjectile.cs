@@ -92,7 +92,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreS
                 flares = new FlareParticleSet(new OreSwordFlareStyle());
             Vector2 contact = ContactPoint(position);
             flares.Add(contact, color);
-            OreSwordFx.PlayHit(contact);
+            OreSwordFx.PlayHit(contact,OreSwordTuning.HitSoundVolume,OreSwordTuning.HitSoundPitch,OreSwordTuning.HitSoundPitchVariance);
         }
 
         // The hit position the shared blade hands over is the enemy's center: find that enemy and take the point where the blade line enters its box.

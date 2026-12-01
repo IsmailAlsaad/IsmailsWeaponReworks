@@ -10,7 +10,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreS
     {
         // A hit on an enemy: one of the MetalSword1..N files (Assets/Sounds/MetalSword/), picked at random. It plays on top of the enemy's own hit sound.
         // A missing file is skipped (no crash), so the sword works before the sounds are added.
-        public static void PlayHit(Vector2 position)
+        public static void PlayHit(Vector2 position, float volume = 1f, float pitch = 0f, float pitchVariance = 0f)
         {
             if (Main.dedServ)
                 return;
@@ -21,9 +21,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreS
 
             SoundEngine.PlaySound(new SoundStyle(path, 1, System.Math.Max(1, OreSwordTuning.HitSoundCount))
             {
-                Volume = OreSwordTuning.HitSoundVolume,
-                Pitch = OreSwordTuning.HitSoundPitch,
-                PitchVariance = OreSwordTuning.HitSoundPitchVariance,
+                Volume = volume,
+                Pitch = pitch,
+                PitchVariance = pitchVariance,
                 MaxInstances = OreSwordTuning.HitSoundMaxInstances
             }, position);
         }

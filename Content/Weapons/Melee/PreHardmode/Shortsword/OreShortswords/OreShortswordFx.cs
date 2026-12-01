@@ -11,10 +11,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
         public static string HighlightPath => "IsmailsWeaponReworks/Content/Weapons/Melee/PreHardmode/Shortsword/OreShortswords/ShortswordHighlight";
 
         /// <summary>
-        /// The highlight over the sword sprite, additive. strikeTick is 0 on the tick the sword shoots out (full opacity); from there it
+        /// The highlight over the sword sprite (the PNG points up-right at 45 degrees like the sword sprites; OreShortswordHighlightArt turns it to lie along the stab). strikeTick is 0 on the tick the sword shoots out (full opacity); from there it
         /// stretches along the stab direction and fades to nothing over HighlightTicks. A null texture (the PNG is missing) draws nothing.
         /// </summary>
-        public static void DrawHighlight(Texture2D art, Vector2 butt, Vector2 direction, float shaftLength, float swordScale, int strikeTick, int column)
+        public static void DrawHighlight(OreShortswordHighlightArt art, Vector2 butt, Vector2 direction, float shaftLength, float swordScale, int strikeTick, int column)
         {
             if (Main.dedServ || art == null || strikeTick < 0)
                 return;
@@ -27,6 +27,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
             if (opacity <= 0f)
                 return;
 
+            Texture2D texture = art.Horizontal();   // the PNG (drawn like the sword sprite, pointing up-right) turned so its diagonal lies along x; null while the PNG is missing
+            if (texture == null)
+                return;
+
             float grow = 1f - (1f - t) * (1f - t);   // stretches fast, then slows
             float startLength = shaftLength * OreShortswordTuning.HighlightLengthStart;
             float length = MathHelper.Lerp(startLength, shaftLength * OreShortswordTuning.HighlightLengthEnd, grow);
@@ -36,11 +40,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
             Vector2 center = middle + direction * ((length - startLength) * OreShortswordTuning.HighlightForward);
 
             Color tint = Color.Lerp(Color.White, OreShortswordMetals.Spec(column).Tint, OreShortswordTuning.HighlightTint);
-            Color color = new Color(tint.R, tint.G, tint.B, 0) * opacity;   // alpha 0 = additive
+            // Additive (alpha 0) or a normal alpha blend; the normal one keeps the PNG's semi-transparent pixels semi-transparent.
+            Color color = OreShortswordTuning.HighlightAdditive ? new Color(tint.R, tint.G, tint.B, 0) * opacity : tint * opacity;
 
             SpriteEffects effects = direction.X < 0f ? SpriteEffects.FlipVertically : SpriteEffects.None;   // keeps the art's top side up when stabbing left
-            Vector2 scale = new Vector2(length / art.Width, thickness / art.Height);
-            Main.EntitySpriteDraw(art, center - Main.screenPosition, null, color, direction.ToRotation(), art.Size() * 0.5f, scale, effects, 0);
+            Vector2 scale = new Vector2(length / art.SourceDiagonal, thickness);
+            Main.EntitySpriteDraw(texture, center - Main.screenPosition, null, color, direction.ToRotation(), texture.Size() * 0.5f, scale, effects, 0);
         }
     }
 }

@@ -48,6 +48,9 @@ namespace IsmailsWeaponReworks.Common
         protected virtual bool ShouldContinue(int index) { return false; } // endless chains only: owner decides at each thrust start
         protected virtual float ThrustPitch(int index) { return -0.05f + 0.08f * (index % 4); }
         protected virtual float SpriteRotation => 0f;          // radians added when the sprite is drawn (mirrored with it), for art that is not drawn like the item sprite
+        protected virtual float HitStartFraction => 0f;       // where along the shaft the hit line starts (0 = the butt, 1 = the tip)
+        protected virtual float HitLengthFraction => 1f;      // and where it ends (1 = the tip, above 1 = past the tip)
+        protected virtual bool DebugHitbox => false;          // draws the hit line (red while it can hit, grey otherwise)
         protected virtual Asset<Texture2D> SpriteAsset => TextureAssets.Projectile[Type];   // the texture the spear is drawn with (the projectile's own by default)
         protected virtual void FxHit(Vector2 contact, NPC target) { ThrustFx.HitSpark(contact, Palette); }   // every machine, for every hit it sees (the owner's real hit, the others' tracked hit)
         protected virtual void DrawOverSprite(Color lightColor) { }   // PreDraw, right after the spear sprite is drawn (a spritebatch is running); Butt, Tip, Direction and StrikeTick are current
@@ -92,6 +95,10 @@ namespace IsmailsWeaponReworks.Common
         bool hasPose;
         Vector2 prevButt;
         Vector2 prevTip;
+        Vector2 hitA;             // the hit line's two ends this tick (a fraction of the shaft: HitStartFraction .. HitLengthFraction)
+        Vector2 hitB;
+        Vector2 prevHitA;
+        Vector2 prevHitB;
         SweepTrail trail;
         RemoteHitTracker remoteHits; // created on first use: a field initializer here would be shared by every projectile of the type
 
@@ -165,6 +172,12 @@ namespace IsmailsWeaponReworks.Common
 
             prevButt = hasPose ? lastButt : Butt;
             prevTip = hasPose ? lastTip : Tip;
+            Vector2 newHitA = Vector2.Lerp(Butt, Tip, HitStartFraction);
+            Vector2 newHitB = Vector2.Lerp(Butt, Tip, HitLengthFraction);
+            prevHitA = hasPose ? hitA : newHitA;
+            prevHitB = hasPose ? hitB : newHitB;
+            hitA = newHitA;
+            hitB = newHitB;
             hasPose = true;
 
             if (tickIn == timeline.StrikeStart)
@@ -263,7 +276,7 @@ namespace IsmailsWeaponReworks.Common
         {
             if (!striking)
                 return false;
-            return SegmentHit.Sweep(targetHitbox, prevButt, prevTip, Butt, Tip, HitWidth * Projectile.scale, 2);
+            return SegmentHit.Sweep(targetHitbox, prevHitA, prevHitB, hitA, hitB, HitWidth * Projectile.scale, 2);
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -280,6 +293,22 @@ namespace IsmailsWeaponReworks.Common
             trail = null;
         }
 
+        // DEBUG overlay (a weapon turns it on with DebugHitbox): the hit line as the collision sees it, red while it can hit, grey otherwise.
+        void DrawHitDebug()
+        {
+            Vector2 along = hitB - hitA;
+            float length = along.Length();
+            if (length < 0.01f)
+                return;
+
+            float width = Math.Max(1f, HitWidth * Projectile.scale);
+            Texture2D pixel = TextureAssets.MagicPixel.Value;
+            Color fill = (striking ? new Color(255, 50, 50) : new Color(150, 150, 150)) * 0.35f;
+            Vector2 middle = (hitA + hitB) * 0.5f - Main.screenPosition;
+            Main.EntitySpriteDraw(pixel, middle, new Rectangle(0, 0, 1, 1), fill, along.ToRotation(), new Vector2(0.5f), new Vector2(length, width), SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(pixel, middle, new Rectangle(0, 0, 1, 1), fill * 2f, along.ToRotation(), new Vector2(0.5f), new Vector2(length, 1f), SpriteEffects.None, 0);
+        }
+
         public override bool PreDraw(ref Color lightColor)
         {
             trail?.Draw();
@@ -294,6 +323,8 @@ namespace IsmailsWeaponReworks.Common
             SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale * 1.07f, palette.Mid * (0.5f * glow), SpriteRotation, SpritePivot, scale);
             SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale, Color.Lerp(lightColor, Color.White, 0.3f + 0.4f * glow), SpriteRotation, SpritePivot);
             DrawOverSprite(lightColor);
+            if (DebugHitbox)
+                DrawHitDebug();
             return false;
         }
     }
