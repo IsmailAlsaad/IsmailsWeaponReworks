@@ -18,6 +18,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
         /// </summary>
         public static void DrawHighlight(Texture2D art, Vector2 butt, float rotation, int spriteDirection, float swordScale, int strikeTick, int column)
         {
+            DrawHighlight(art, butt, rotation, spriteDirection, swordScale, strikeTick, Color.Lerp(Color.White, OreShortswordMetals.Spec(column).Tint, OreShortswordTuning.HighlightTint));
+        }
+
+        /// <summary>The same highlight with the tint given (the Gladius has no metal column).</summary>
+        public static void DrawHighlight(Texture2D art, Vector2 butt, float rotation, int spriteDirection, float swordScale, int strikeTick, Color tint)
+        {
             if (Main.dedServ || art == null || strikeTick < 0)
                 return;
 
@@ -32,7 +38,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
             float grow = 1f - (1f - t) * (1f - t);   // grows fast, then slows
             float scale = swordScale * MathHelper.Lerp(OreShortswordTuning.HighlightScaleStart, OreShortswordTuning.HighlightScaleEnd, grow);
 
-            Color tint = Color.Lerp(Color.White, OreShortswordMetals.Spec(column).Tint, OreShortswordTuning.HighlightTint);
             // Additive (alpha 0) or a normal alpha blend; the normal one keeps the PNG's semi-transparent pixels semi-transparent.
             Color color = OreShortswordTuning.HighlightAdditive ? new Color(tint.R, tint.G, tint.B, 0) * opacity : tint * opacity;
 

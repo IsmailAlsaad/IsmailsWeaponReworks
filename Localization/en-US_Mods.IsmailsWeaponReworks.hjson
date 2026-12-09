@@ -1,5 +1,7 @@
 Projectiles: {
 	OreShortswordThrustProjectile.DisplayName: Ore Shortsword Thrust Projectile
+	GladiusThrustProjectile.DisplayName: Gladius Thrust Projectile
+	GladiusJavelinProjectile.DisplayName: Gladius Javelin Projectile
 	RulerThrustProjectile.DisplayName: Ruler Thrust Projectile
 	RulerFragmentProjectile.DisplayName: Ruler Fragment Projectile
 	BeeKeeperSwingProjectile.DisplayName: Bee Keeper Swing Projectile

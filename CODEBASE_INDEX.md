@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-09 | 453 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-09 | 462 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(54) DetachedTrails(43) CameraShake(42) YoyoTuning(39) RemoteHitTracker(34) ThrustPalette(29) HeldSwordPose(29) YoyoProjectile(23) HeldAim(23) AfterimageTrail(22) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14) ThrustPlayer(14) FlailTuning(14)
+ReworkToggle(55) DetachedTrails(43) CameraShake(43) YoyoTuning(39) RemoteHitTracker(35) ThrustPalette(30) HeldSwordPose(29) HeldAim(24) YoyoProjectile(23) AfterimageTrail(22) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) ThrustPlayer(15) ThrustChain(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14)
 
 ## Inheritance
 Project bases -> derived:
@@ -18,10 +18,10 @@ Project bases -> derived:
 - FlailGlobalItem: BallOHurtGlobalItem, BlueMoonGlobalItem, FlamingMaceGlobalItem, MaceGlobalItem, MeatballGlobalItem, SunfuryGlobalItem
 - FlailProjectile: BallOHurtFlailProjectile, BlueMoonFlailProjectile, FlamingMaceFlailProjectile, MaceFlailProjectile, MeatballFlailProjectile, SunfuryFlailProjectile
 - FlailTuning: BallOHurtTuning, BlueMoonTuning, FlamingMaceTuning, MaceTuning, MeatballTuning, SunfuryFlailTuning
-- FlareParticleStyle: OreSwordFlareStyle
+- FlareParticleStyle: GladiusFlareStyle, OreSwordFlareStyle
 - ForwardPassTrick: AmazonTrick, Code1Trick, ManOnTrapezeTrick, PopTheClutchTrick, RallyTrick
 - HeldIdleSwordProjectile: BeeKeeperIdleProjectile, IceBladeIdleProjectile, PhasebladeIdleProjectile, StarfuryIdleProjectile
-- HeldSpearProjectile: OreShortswordThrustProjectile, RulerThrustProjectile, SpearThrustProjectile, StormSpearThrustProjectile, SwordfishThrustProjectile, TridentThrustProjectile
+- HeldSpearProjectile: GladiusThrustProjectile, OreShortswordThrustProjectile, RulerThrustProjectile, SpearThrustProjectile, StormSpearThrustProjectile, SwordfishThrustProjectile, TridentThrustProjectile
 - IAroundTheWorldTuning: AroundTheWorldDefaults, HiveFiveTuning, ValorTuning
 - IBehindHandDrawer: CombatWrenchProjectile, CombatWrenchSwingProjectile, RottedForkSpinProjectile
 - IChakramTuning: FruitcakeChakramTune, ThornChakramTune
@@ -54,10 +54,10 @@ Project bases -> derived:
 - YoyoTrick: AroundTheWorldTrick, ForwardPassTrick, SleeperHoldTrick, WalkTheDogTrick
 - YoyoTuning: AmazonTuning, ArteryTuning, CascadeTuning, Code1Tuning, HiveFiveTuning, MalaiseTuning, RallyTuning, ValorTuning, WoodenYoyoTuning
 tModLoader/other bases -> project types:
-- ModProjectile (79): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BlueMoonBlastProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, RulerFragmentProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TrimarangEtherealProjectile, TrimarangProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile, ZombieArmGrabProjectile
-- GlobalItem (35): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreShortswordGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, RulerGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
-- ModPlayer (26): BeeKeeperPlayer, BladeOfGrassPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, PlayerPullPlayer, RottedForkPlayer, RulerPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
-- ModSystem (8): DetachedFlares, DetachedTrails, HeldIdleSwordSystem, MetaballLayers, OreShortswordHighlightArt, ReworkRegistry, RulerArt, YoyoRegistry
+- ModProjectile (80): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BlueMoonBlastProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, GladiusJavelinProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, RulerFragmentProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TrimarangEtherealProjectile, TrimarangProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile, ZombieArmGrabProjectile
+- GlobalItem (36): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, GladiusGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreShortswordGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, RulerGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
+- ModPlayer (27): BeeKeeperPlayer, BladeOfGrassPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, GladiusPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, PlayerPullPlayer, RottedForkPlayer, RulerPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
+- ModSystem (9): DetachedFlares, DetachedTrails, GladiusArt, HeldIdleSwordSystem, MetaballLayers, OreShortswordHighlightArt, ReworkRegistry, RulerArt, YoyoRegistry
 - GlobalNPC (7): AmazonSnareNPC, ArteryBleedNPC, BloodButchererGripNPC, CarriedNPC, KatanaHitStopNPC, NpcHold, ThrownNPC
 - ModBuff (4): GrapeBuff, LightsBaneImbueBuff, NightsEdgeShadowArmorBuff, SugarRushBuff
 - PlayerDrawLayer (2): BehindHandLayer, BladeOfGrassVineLayer
@@ -110,6 +110,9 @@ tModLoader/other bases -> project types:
     +InstancePerEntity:bool[ov] +HoldTick:long +DrawFirstProjectile:int +Held:bool +CanCarry(NPC,float)[s] +Hold(NPC,Vector2,Projectile)[s] +Release(NPC)[s] +ClampToOpenAir(Vector2,Vector2,NPC)[s] +PreAI(NPC)[ov] +CanHitPlayer(NPC,Player,ref int)[ov] +PreDraw(NPC,SpriteBatch,Vector2,Color)[ov]
   interface IDrawnBehindCarried
     +DrawBehindCarried(NPC)
+**ClothQuad.cs** uses: VineDraw
+  static class ClothQuad
+    +Draw(Texture2D,Vector2,Vector2,Vector2,Vector2,Color)[s]
 **Contact.cs**
   static class Contact
     +EntryPoint(Vector2,Vector2,Rectangle)[s]
@@ -1280,10 +1283,36 @@ tModLoader/other bases -> project types:
   static class SunfuryTuning
     +ChargeTicks(int)[s] +MinReach:float[s] +MaxReach:float[s] +EllipseWidthRatio:float[s] +ThrowSpeed(int)[s] +ReleaseBlendTicks:int[s] +MinHalfTicks:int[s] +TierDamageMultiplier(int)[s] +HitCooldownTicks:int[s] +SpinHitPeriodFraction:float[s] +SpinDamageMultiplier(int)[s] +HeadSize:float[s] +BurnTicks:int[s] +SpinRadiusMin:float[s] +SpinRadiusMax:float[s] +SpinRadiusSmoothing:float[s] +SpinOmegaStart(int)[s] +SpinOmegaEnd(int)[s] +SpecialSpeed:float[s] +SpecialMinReach:float[s] +SpecialMaxReach:float[s] +SpecialStopsOnTiles:bool[s] +SpecialPathDamageMultiplier:float[s] +SpecialHangTicks:int[s] +RetractSpeed:float[s] +CatchDistance:float[s] +FailRetractSpeed:float[s] +BlastRadius:float[s] +BlastDamageMultiplier:float[s] +BlastKnockbackMultiplier:float[s] +BlastLifeTicks:int[s] +BlastBurnTicks:int[s] +ShakeStrength:float[s] +PixelSize:float[s] +TrailLifeTicks:int[s] +TrailWidth(int)[s] +TrailJitter:float[s] +AfterimageTicks:int[s] +FlashTicks:int[s] +GlowColor(int)[s] +HotColor(int)[s] +ChainName:string[s] +FireMerge:float[s] +FireGlow:float[s] +FireGravity:float[s] +FireDrag:float[s] +FireHeat:float[s] +FireOutline:Color[s] +FireFill(float)[s] +CompleteDroplets(int)[s] +CompleteSpeed(int)[s] +CompleteDropSize(int)[s] +CompleteCoreSize(int)[s] +SunCores:int[s] +SunCoreSizeMin:float[s] +SunCoreSizeMax:float[s] +SunCoreSpeed:float[s] +SunDroplets:int[s] +SunSpeedMin:float[s] +SunSpeedMax:float[s] +SunDropMin:float[s] +SunDropMax:float[s]
 
+### Content/Weapons/Melee/PreHardmode/Shortsword/Gladius/
+**GladiusArt.cs** uses: PremultipliedTexture
+  class GladiusArt : ModSystem
+    +Folder:string[s] +Highlight() +Javelin() +JavelinHighlight() +Cloth() +Unload()[ov]
+**GladiusFlareStyle.cs** uses: FlareParticleStyle, GladiusTuning
+  class GladiusFlareStyle : FlareParticleStyle
+    +AssetPath:string[ov] +LifeTicks:int[ov] +PeakScale:float[ov] +GrowFraction:float[ov] +SpinMin:float[ov] +SpinMax:float[ov] +Opacity:float[ov] +Light:float[ov] +MaxParticles:int[ov]
+**GladiusFx.cs** uses: CameraShake, DetachedFlares, FlareParticleSet, GladiusFlareStyle, GladiusTuning, ThrustFx, TileSound
+  static class GladiusFx
+    +FlareStart(Vector2)[s] +FlareTick(Vector2,int)[s] +StabStart(Vector2,Vector2)[s] +RiseTick(Vector2,Vector2)[s] +HitFlare(Vector2)[s] +DrawTipHighlight(Texture2D,Vector2,Vector2,float,int)[s]
+**GladiusGlobalItem.cs** uses: GladiusThrustProjectile, HeldAim, OreShortswordTuning, ReworkToggle, ThrustPlayer
+  class GladiusGlobalItem : GlobalItem
+    +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov]
+**GladiusJavelinProjectile.cs** uses: ClothQuad, Contact, GladiusArt, GladiusFx, GladiusTuning, OreSwordFx, RemoteHitTracker, SegmentHit
+  class GladiusJavelinProjectile : ModProjectile
+    +Texture:string[ov] +DrawBehind(int,List<int>,List<int>,List<int>,List<int>,List<int>)[ov] +AI()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +PreDraw(ref Color)[ov]
+**GladiusPlayer.cs** uses: GladiusJavelinProjectile, GladiusTuning, TileProbe
+  class GladiusPlayer : ModPlayer
+    +Stabs:int +CountStab(NPC,Projectile)
+**GladiusThrustProjectile.cs** uses: Contact, DetachedFlares, FlareParticleSet, GladiusArt, GladiusPlayer, GladiusTuning, HeldSpearProjectile, OreShortswordFx, OreShortswordTuning, OreSwordFlareStyle, OreSwordFx, OreSwordTuning, ThrustChain, ThrustPalette
+  class GladiusThrustProjectile : HeldSpearProjectile
+    +Texture:string[ov] #ItemType:int[ov] #Chain:ThrustChain[ov] #Reach:float[ov] #Palette:ThrustPalette[ov] #SpearScale:float[ov] #GripFraction:float[ov] #HitWidth:float[ov] #TrailLifeTicks:int[ov] #TrailRails:int[ov] #TrailOpacity:float[ov] #PixelSize:float[ov] #HitStartFraction:float[ov] #HitLengthFraction:float[ov] #DebugHitbox:bool[ov] #SpriteAsset:Asset<Texture2D>[ov] +AI()[ov] #OnTipHit(NPC,HitInfo,int)[ov] #FxHit(Vector2,NPC)[ov] #DrawOverSprite(Color)[ov] +OnKill(int)[ov]
+**GladiusTuning.cs** uses: OreShortswordTuning, ThrustChain, ThrustTimeline
+  static class GladiusTuning
+    +Stabs:int[s] +Tint:Color[s] +Chain:ThrustChain[s] +StabsPerJavelin:int[s] +MaxGroundDistance:float[s] +JavelinDamageMultiplier:float[s] +JavelinKnockback:float[s] +JavelinHitWidth:float[s] +FlareTicks:int[s] +RiseTicks:int[s] +SettleTicks:int[s] +PlantedTicks:int[s] +SinkTicks:int[s] +JavelinLength:float[s] +PlantedFraction:float[s] +Overshoot:float[s] +StartBuried:float[s] +RisePower:float[s] +TiltDeg:float[s] +WobbleDeg:float[s] +WobbleCycles:float[s] +DrawBehindTiles:bool[s] +HighlightTicks:int[s] +HighlightFadePower:float[s] +HighlightScaleStart:float[s] +HighlightScaleEnd:float[s] +HighlightOpacity:float[s] +HighlightTint:float[s] +HighlightAdditive:bool[s] +FlareLifeTicks:int[s] +FlarePeakScale:float[s] +FlareGrowFraction:float[s] +FlareSpinMin:float[s] +FlareSpinMax:float[s] +FlareOpacity:float[s] +FlareLight:float[s] +FlareMax:int[s] +ClothSize:float[s] +ClothAnchor:float[s] +ClothSide:int[s] +ClothSpeed:float[s] +ClothFarSpeed:float[s] +ClothFarPhase:float[s] +ClothNearAmplitude:float[s] +ClothWindBias:float[s] +ClothIdleAmplitude:float[s] +ClothStabAmplitude:float[s] +ClothDrag:float[s] +ShakeStrength:float[s] +ShakeFrames:int[s] +DebrisDust:int[s]
+
 ### Content/Weapons/Melee/PreHardmode/Shortsword/OreShortswords/
 **OreShortswordFx.cs** uses: OreShortswordMetals, OreShortswordTuning, SpearPose
   static class OreShortswordFx
-    +HighlightPath:string[s] +DrawHighlight(Texture2D,Vector2,float,int,float,int,int)[s]
+    +HighlightPath:string[s] +DrawHighlight(Texture2D,Vector2,float,int,float,int,int)[s] +DrawHighlight(Texture2D,Vector2,float,int,float,int,Color)[s]
 **OreShortswordGlobalItem.cs** uses: HeldAim, OreShortswordMetals, OreShortswordThrustProjectile, OreShortswordTuning, ReworkToggle, ThrustPlayer
   class OreShortswordGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov]
