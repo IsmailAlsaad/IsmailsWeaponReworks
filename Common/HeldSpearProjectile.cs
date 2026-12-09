@@ -56,6 +56,19 @@ namespace IsmailsWeaponReworks.Common
         protected virtual void DrawOverSprite(Color lightColor) { }   // PreDraw, right after the spear sprite is drawn (a spritebatch is running); Butt, Tip, Direction and StrikeTick are current
         protected virtual Vector2 SpritePivot => Vector2.Zero;   // texture pixels the pivot is shifted by
 
+        // PreDraw: draws the spear itself (two glow copies and the sprite). A weapon whose look is not one sprite (the Ruler's sections)
+        // replaces it; the trail, DrawOverSprite and the debug line still run around it. glow = 0.2 at rest .. 1 at full extension.
+        protected virtual void DrawSpearSprite(Color lightColor, float glow)
+        {
+            Texture2D texture = SpriteAsset.Value;
+            ThrustPalette palette = Palette;
+            float scale = Projectile.scale;
+            float rotation = Projectile.rotation;
+            SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale * 1.18f, palette.Halo * (0.45f * glow), SpriteRotation, SpritePivot, scale);
+            SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale * 1.07f, palette.Mid * (0.5f * glow), SpriteRotation, SpritePivot, scale);
+            SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale, Color.Lerp(lightColor, Color.White, 0.3f + 0.4f * glow), SpriteRotation, SpritePivot);
+        }
+
         // Butt to tip. The item sprite's diagonal by default; a spear that draws another texture measures that one.
         protected virtual float ShaftLength()
         {
@@ -313,15 +326,8 @@ namespace IsmailsWeaponReworks.Common
         {
             trail?.Draw();
 
-            Texture2D texture = SpriteAsset.Value;
-            ThrustPalette palette = Palette;
-            float scale = Projectile.scale;
-            float rotation = Projectile.rotation;
             float glow = 0.2f + 0.8f * MathHelper.Clamp(extension, 0f, 1f);
-
-            SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale * 1.18f, palette.Halo * (0.45f * glow), SpriteRotation, SpritePivot, scale);
-            SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale * 1.07f, palette.Mid * (0.5f * glow), SpriteRotation, SpritePivot, scale);
-            SpearPose.DrawSprite(texture, Butt, rotation, Projectile.spriteDirection, scale, Color.Lerp(lightColor, Color.White, 0.3f + 0.4f * glow), SpriteRotation, SpritePivot);
+            DrawSpearSprite(lightColor, glow);
             DrawOverSprite(lightColor);
             if (DebugHitbox)
                 DrawHitDebug();

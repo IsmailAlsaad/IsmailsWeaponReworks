@@ -1,5 +1,7 @@
 Projectiles: {
 	OreShortswordThrustProjectile.DisplayName: Ore Shortsword Thrust Projectile
+	RulerThrustProjectile.DisplayName: Ruler Thrust Projectile
+	RulerFragmentProjectile.DisplayName: Ruler Fragment Projectile
 	BeeKeeperSwingProjectile.DisplayName: Bee Keeper Swing Projectile
 	BeeKeeperBigBeeProjectile.DisplayName: Bee Keeper Big Bee Projectile
 	BeeKeeperSmallBeeProjectile.DisplayName: Bee Keeper Small Bee Projectile
