@@ -21,7 +21,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         public static bool ShowHitbox => false;         // DEBUG overlay: draws the hit line (red while it can hit, grey otherwise)
 
         // ---- the burst (vanilla: 4 stabs per use) ----
-        public static int Stabs => 1;
+        public static int Stabs => 0;                   // 0 = endless: the stabs flow into each other for as long as the attack button is held
         public static int WindupTicks => 2;
         public static int ThrustTicks => 2;
         public static int HoldTicks => 1;               // the thrust and the hold are the only damaging ticks

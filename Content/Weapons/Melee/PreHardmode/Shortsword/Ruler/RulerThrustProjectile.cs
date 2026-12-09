@@ -42,6 +42,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         protected override bool DebugHitbox => RulerTuning.ShowHitbox;
         protected override float TipLight => 0f;   // the Ruler gives off no light
 
+        // Owner only: decided a whole stab ahead, so the other machines hear about the end in time. Keeps stabbing while the button is held.
+        protected override bool ShouldContinue(int index)
+        {
+            return Owner.controlUseItem;
+        }
+
         protected override float ShaftLength()
         {
             return RulerFx.LengthOf(Sections) * Projectile.scale;
