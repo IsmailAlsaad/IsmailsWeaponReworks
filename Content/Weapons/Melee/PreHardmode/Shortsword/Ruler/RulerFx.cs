@@ -120,15 +120,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
             if (Main.dedServ)
                 return;
 
+            Vector2 Pose = tip - Vector2.Normalize(direction) * 5f;
             SoundEngine.PlaySound(RulerTuning.GrowSound with { Volume = RulerTuning.GrowSoundVolume, Pitch = MathHelper.Clamp(RulerTuning.GrowPitchStart + RulerTuning.GrowPitchStep * sections, -1f, 1f) }, tip);
             for (int i = 0; i < RulerTuning.GrowSparkles; i++)
             {
                 Vector2 velocity = Main.rand.NextVector2Circular(2.5f, 2.5f) + direction * 1.5f;
-                Dust dust = Dust.NewDustPerfect(tip, RulerTuning.SparkleDust, velocity, 0, default, Main.rand.NextFloat(0.8f, 1.2f));
+                Dust dust = Dust.NewDustPerfect(Pose, RulerTuning.SparkleDust, velocity, 0, default, Main.rand.NextFloat(0.8f, 1.2f));
                 dust.noGravity = true;
             }
             for (int i = 0; i < RulerTuning.GrowChips; i++)
-                Dust.NewDustPerfect(tip, RulerTuning.ChipDust, Main.rand.NextVector2Circular(2f, 2f) - Vector2.UnitY, 0, default, 0.9f);
+                Dust.NewDustPerfect(Pose, RulerTuning.ChipDust, Main.rand.NextVector2Circular(2f, 2f) - Vector2.UnitY, 0, default, 0.9f);
         }
 
         /// <summary>Sections snapped off (the first fragment's first tick): a crack and a burst of chips.</summary>
@@ -160,7 +161,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(RulerTuning.BreakSound with { Volume = RulerTuning.FragmentBreakSoundVolume, Pitch = RulerTuning.FragmentBreakSoundPitch, PitchVariance = 0.15f }, at);
+            //SoundEngine.PlaySound(RulerTuning.FragmentBreakSound with { Volume = RulerTuning.FragmentBreakSoundVolume, Pitch = RulerTuning.FragmentBreakSoundPitch, PitchVariance = 0.15f }, at);
+            SoundEngine.PlaySound(SoundID.Tink with { Pitch = 0.3f, PitchVariance = 0.2f }, at);
+
             Chips(at, RulerTuning.FragmentBreakChips, 2.5f);
         }
 

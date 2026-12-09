@@ -20,6 +20,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
     /// </summary>
     public class RulerThrustProjectile : HeldSpearProjectile
     {
+        bool countedThisStab;     // owner only: this stab already counted a hit toward growing
         int shownSections = -1;   // per machine: the length drawn last tick (to see a growth arrive)
         int flashTicks;           // per machine, visual only
 
@@ -78,11 +79,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
                 flashTicks--;
         }
 
-        // Owner's client: count the hit; every HitsPerSection hits the ruler gets a section longer.
+        protected override void OnStrikeStart(int index)
+        {
+            countedThisStab = false;
+        }
+
+        // Owner's client: count the stab (once, however many enemies it pierces); every HitsPerSection counted stabs the ruler gets a section longer.
         protected override void OnTipHit(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (!IsOwner)
+            if (!IsOwner || countedThisStab)
                 return;
+            countedThisStab = true;
             RulerPlayer ruler = Owner.GetModPlayer<RulerPlayer>();
             if (ruler.AddHit())
                 SetSections(ruler.Sections);
