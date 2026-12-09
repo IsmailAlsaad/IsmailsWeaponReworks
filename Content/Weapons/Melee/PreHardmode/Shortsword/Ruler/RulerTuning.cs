@@ -66,7 +66,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         public static bool BreakOnlyWhileHeld => true;  // only while the Ruler is the held item
         public static int BreakChips => 14;
         public static float BreakSoundVolume => 1f;
-        public static float BreakSoundPitch => 0.35f;
+        public static float BreakSoundPitch => 0f;
 
         // ---- fragments (RulerFragment.png: FragmentStyles cells of FragmentCellSize x FragmentCellSize side by side) ----
         public static float FragmentDamageMultiplier => 0.5f;   // of the Ruler's damage (with the player's melee bonuses)
@@ -74,6 +74,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         public static int FragmentHitCooldownTicks => 20;       // the same enemy can be hit again after this long
         public static bool FragmentHurtsWhileFalling => true;   // false = only once it has landed
         public static int FragmentLifeTicks => 360;
+        public static int FragmentLifeVariance => 120;          // each piece lives FragmentLifeTicks +- this many ticks (random per piece)
         public static int FragmentBlinkTicks => 0;             // it blinks for its last ticks before breaking
         public static int FragmentMaxPerPlayer => 30;           // the oldest breaks when there would be more
         public static int FragmentStyles => 6;
@@ -98,8 +99,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         // ---- dust and sounds (vanilla) ----
         public static int ChipDust => DustID.Gold;
         public static int SparkleDust => DustID.GoldCoin;
-        public static SoundStyle GrowSound => SoundID.Item37;
-        public static SoundStyle BreakSound => SoundID.Dig;
+        public static SoundStyle GrowSound => new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/RulerGrow/RulerGrow", 1, 5);     // RulerGrow1..5
+        public static SoundStyle BreakSound => new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/RulerBreak/RulerBreak", 1, 6);   // RulerBreak1..6
+        public static float FragmentBreakSoundVolume => 0.5f;   // a fragment cracking apart at the end of its life
+        public static float FragmentBreakSoundPitch => 0.2f;
 
         // ---- hit look ----
         public static ThrustPalette Palette => new ThrustPalette(Color.White, Color.White * 0.7f, Color.White * 0.4f, -1, -1);   // the tip light only: no trail, no dust

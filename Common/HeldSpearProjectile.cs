@@ -50,7 +50,8 @@ namespace IsmailsWeaponReworks.Common
         protected virtual float SpriteRotation => 0f;          // radians added when the sprite is drawn (mirrored with it), for art that is not drawn like the item sprite
         protected virtual float HitStartFraction => 0f;       // where along the shaft the hit line starts (0 = the butt, 1 = the tip)
         protected virtual float HitLengthFraction => 1f;      // and where it ends (1 = the tip, above 1 = past the tip)
-        protected virtual bool DebugHitbox => false;          // draws the hit line (red while it can hit, grey otherwise)
+        protected virtual bool DebugHitbox => false;
+        protected virtual float TipLight => 0.5f;             // strength of the light at the tip (0 = none)          // draws the hit line (red while it can hit, grey otherwise)
         protected virtual Asset<Texture2D> SpriteAsset => TextureAssets.Projectile[Type];   // the texture the spear is drawn with (the projectile's own by default)
         protected virtual void FxHit(Vector2 contact, NPC target) { ThrustFx.HitSpark(contact, Palette); }   // every machine, for every hit it sees (the owner's real hit, the others' tracked hit)
         protected virtual void DrawOverSprite(Color lightColor) { }   // PreDraw, right after the spear sprite is drawn (a spritebatch is running); Butt, Tip, Direction and StrikeTick are current
@@ -206,7 +207,8 @@ namespace IsmailsWeaponReworks.Common
             }
 
             LayTrail(tickIn, timeline);
-            Lighting.AddLight(Tip, Palette.Mid.ToVector3() * 0.5f * Math.Max(0f, extension));
+            if (TipLight > 0f)
+                Lighting.AddLight(Tip, Palette.Mid.ToVector3() * TipLight * Math.Max(0f, extension));
 
             // Other players' machines do not run OnHitNPC; they find the hit themselves and only show the sparks.
             if (!IsOwner && !Main.dedServ && striking)

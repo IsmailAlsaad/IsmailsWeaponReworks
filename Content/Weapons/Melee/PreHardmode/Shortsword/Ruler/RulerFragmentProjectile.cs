@@ -15,7 +15,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
     /// the ground and hurts every enemy that touches it, again every FragmentHitCooldownTicks. It blinks for its last FragmentBlinkTicks and
     /// breaks into chips when its life ends. Drawn as one 16 x 16 cell of RulerFragment.png (ai[0] picks the style); a plain bar while the
     /// PNG is missing.
-    /// ai[0] = style (0..FragmentStyles-1), ai[1] = piece number (0 also plays the break effect). localAI[0] = age in ticks.
+    /// ai[0] = style (0..FragmentStyles-1), ai[1] = piece number (0 also plays the break effect), ai[2] = life roll 0..1 (the owner rolls it,
+    /// so every machine gives the piece the same life). localAI[0] = age in ticks.
     /// MULTIPLAYER: the owner's client spawns the pieces (RulerPlayer.OnHurt; normal spawned projectiles, so position and launch velocity are
     /// synced) and deals their damage; the fall, bounce and settle are simulated by every machine from that launch. Other machines add the
     /// hit chips themselves (RemoteHitTracker, visual only).
@@ -80,6 +81,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
             {
                 if (Piece == 0)
                     RulerFx.Break(Projectile.Center);
+                float roll = MathHelper.Clamp(Projectile.ai[2], 0f, 1f);   // synced at spawn, so the life is the same on every machine
+                Projectile.timeLeft = Math.Max(1, RulerTuning.FragmentLifeTicks + (int)Math.Round(MathHelper.Lerp(-RulerTuning.FragmentLifeVariance, RulerTuning.FragmentLifeVariance, roll)));
                 Projectile.rotation = Main.rand.NextFloat(MathHelper.TwoPi);   // visual only
             }
             Projectile.localAI[0]++;

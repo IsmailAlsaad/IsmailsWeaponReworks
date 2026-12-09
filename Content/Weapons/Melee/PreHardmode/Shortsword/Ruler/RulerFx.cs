@@ -160,7 +160,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(RulerTuning.BreakSound with { Volume = 0.5f, Pitch = 0.6f, PitchVariance = 0.15f }, at);
+            SoundEngine.PlaySound(RulerTuning.BreakSound with { Volume = RulerTuning.FragmentBreakSoundVolume, Pitch = RulerTuning.FragmentBreakSoundPitch, PitchVariance = 0.15f }, at);
             Chips(at, RulerTuning.FragmentBreakChips, 2.5f);
         }
 

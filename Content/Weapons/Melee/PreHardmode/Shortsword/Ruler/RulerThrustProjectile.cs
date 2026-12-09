@@ -20,7 +20,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
     /// </summary>
     public class RulerThrustProjectile : HeldSpearProjectile
     {
-        FlareParticleSet flares;
         int shownSections = -1;   // per machine: the length drawn last tick (to see a growth arrive)
         int flashTicks;           // per machine, visual only
 
@@ -40,6 +39,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         protected override float HitStartFraction => RulerTuning.HitStartScale;
         protected override float HitLengthFraction => RulerTuning.HitLengthScale;
         protected override bool DebugHitbox => RulerTuning.ShowHitbox;
+        protected override float TipLight => 0f;   // the Ruler gives off no light
 
         protected override float ShaftLength()
         {
@@ -67,8 +67,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
             if (!Projectile.active)
                 return;
 
-            flares?.Tick();
-
             int now = Sections;
             if (shownSections >= 0 && now > shownSections)
             {
@@ -90,21 +88,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
                 SetSections(ruler.Sections);
         }
 
-        // Every machine, for every hit it sees: the ore swords' flare and hit sound, in the ruler's color.
-        protected override void FxHit(Vector2 contact, NPC target)
-        {
-            if (Main.dedServ)
-                return;
-
-            flares ??= new FlareParticleSet(new OreSwordFlareStyle());
-            Vector2 point = Contact.EntryPoint(Butt, Tip, target.Hitbox);
-            flares.Add(point, RulerTuning.FlareColor);
-            OreSwordFx.PlayHit(point, 0.3f, 1f, 0.3f);
-        }
+        // The Ruler shows nothing on a hit: no flare and no hit sound (the base's spark is not inherited either).
+        protected override void FxHit(Vector2 contact, NPC target) { }
 
         protected override void DrawSpearSprite(Color lightColor, float glow)
         {
-            Color color = Color.Lerp(lightColor, Color.White, 0.3f + 0.4f * glow);
+            Color color = lightColor;   // lit by the world only: no glow brightening
             float flash = flashTicks / (float)Math.Max(1, RulerTuning.GrowFlashTicks);
             RulerFx.DrawRuler(ModContent.GetInstance<RulerArt>().Sections(), Butt, Direction, Projectile.spriteDirection, Projectile.scale, Sections, color, flash);
         }
@@ -112,14 +101,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         protected override void DrawOverSprite(Color lightColor)
         {
             RulerFx.DrawHighlight(ModContent.GetInstance<RulerArt>().Highlight(), Tip, Direction, Projectile.spriteDirection, Projectile.scale, StrikeTick);
-            flares?.Draw();
         }
 
         public override void OnKill(int timeLeft)
         {
             base.OnKill(timeLeft);
-            DetachedFlares.Hand(flares);
-            flares = null;
         }
     }
 }

@@ -82,7 +82,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
                 Vector2 velocity = new Vector2(side * Main.rand.NextFloat(RulerTuning.FragmentLaunchSideMin, RulerTuning.FragmentLaunchSideMax) + Main.rand.NextFloat(-1f, 1f),
                     -Main.rand.NextFloat(RulerTuning.FragmentLaunchUpMin, RulerTuning.FragmentLaunchUpMax) * Player.gravDir);
                 int style = Main.rand.Next(Math.Max(1, RulerTuning.FragmentStyles));
-                Projectile.NewProjectile(Player.GetSource_FromThis(), spots[i], velocity, type, damage, RulerTuning.FragmentKnockback, Player.whoAmI, style, i);
+                Projectile.NewProjectile(Player.GetSource_FromThis(), spots[i], velocity, type, damage, RulerTuning.FragmentKnockback, Player.whoAmI, style, i, Main.rand.NextFloat());
             }
             LimitFragments(type);
         }
