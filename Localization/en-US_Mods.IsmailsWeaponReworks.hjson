@@ -1,4 +1,5 @@
 Projectiles: {
+	BreathingReedProjectile.DisplayName: Breathing Reed
 	OreShortswordThrustProjectile.DisplayName: Ore Shortsword Thrust Projectile
 	GladiusThrustProjectile.DisplayName: Gladius Thrust Projectile
 	GladiusJavelinProjectile.DisplayName: Gladius Javelin Projectile

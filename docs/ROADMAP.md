@@ -28,6 +28,7 @@ Layout (from 2026-11-15): every reworked weapon lives in `Content/Weapons/Melee/
 
 ## Progress
 
+- [~] Breathing Reed (2026-12-10, section 34, patch 1 applied, untested: the reed is held from the mouth to the cursor, left click blows air that pushes enemies, spends the breath meter, coughs when empty)
 - [~] Gladius (2026-12-09, section 33, patch G1 applied, untested: ore-shortsword stab, every 10th stab a ground javelin with flare, tip highlight and a flapping cloth quad; G2: own burst timing, endless while held, new ground flare, untested; G3: own hitbox and stab distances, flare on the javelin tip, javelin re-stabs near enemies, untested; G4: retract depth, upright javelin art, side-mirrored lean, cloth turns with it, dummies, fade on sink, untested)
 - [~] Ruler (2026-12-09, section 32, patches 1-4 applied, untested; patch 4: endless stabbing while the button is held; patch 3: no grow glow, fragments' end sound is vanilla again, one count per stab; patch 2: no light, no hit flare or sound, custom grow/break sounds, varied fragment life): the vanilla Ruler (`ItemID.Ruler`, Shortsword) stabs in bursts of 4 like the ore shortswords (`HeldSpearProjectile`); the ruler is drawn from `RulerSections.png` (cap / body / bottom) as 1 bottom + X body + 1 cap (X 1..10, starts at 1), one section longer every 5 enemy hits (flash, click, sparkles) with its reach and hit line growing with it; taking damage while holding it breaks 3 sections off into `RulerFragmentProjectile`s (6 styles from `RulerFragment.png`) that fall, settle and hurt enemies touching them (0.5x, every 20 ticks) for 6 s, then break; `RulerHighlight.png` flashes at the tip on every stab. Adds the `DrawSpearSprite` hook to `HeldSpearProjectile` and extracts `Common/PremultipliedTexture` (the ore shortswords' highlight uses it). Art not made yet: plain bars until the PNGs exist
 - [~] Ore shortswords (2026-12-01, section 31, patches 1-3 applied, untested; patch 3: the highlight is the sword's own pose scaled evenly (no stretching) with a premultiplied-alpha check; patch 2: the highlight art is diagonal like the sword sprites and draws with a normal blend, optional afterimages, hit line tuning and a debug overlay): the eight vanilla ore shortswords (Copper, Tin, Iron, Lead, Silver, Tungsten, Gold, Platinum) stab in bursts through the shared `HeldSpearProjectile` (2 / 3 / 4 / 6 stabs by metal, each toward the cursor with a small angle jitter, then a cooldown), with the ore broadswords' hit flare and metal hit sound and a `ShortswordHighlight.png` highlight that stretches along each stab and fades (art not made yet: nothing is drawn until the file exists). Adds three hooks to `HeldSpearProjectile` (`SpriteAsset`, `FxHit`, `DrawOverSprite`, plus `StrikeTick`); the other spears behave as before.
@@ -1755,3 +1756,32 @@ Watch: balance (each re-stab does full javelin damage and several javelins can b
 **G4:** `GladiusJavelin.png` and `GladiusJavelinHighlight.png` are 32x72 pointing straight up (the Bone Javelin stand-in stays diagonal). `RetractedFraction` is how much stays above ground between re-stabs. `LeanDeg` is mirrored by the side of the player it spawned on (`ai[2]`, set by the owner in `GladiusPlayer`); the cloth turns with the shaft. Target dummies trigger re-stabs. Sprite and cloth fade while sinking.
 
 Next (for a new chat): "Gladius patch G5 (docs/ROADMAP.md section 33)" with the test results of G1 to G4.
+
+## 34. Breathing Reed (vanilla `ItemID.BreathingReed`, Broadsword)
+
+`Content/Weapons/Melee/PreHardmode/Broadsword/BreathingReed/`. No melee swing. The reed is always held from the mouth toward the cursor; holding left click blows through it, spending the vanilla breath meter. Vanilla item sprite (no custom art).
+
+**Design**
+
+| Mouth | Reed tip | Left click |
+|---|---|---|
+| dry | open air | air stream, pushes enemies (no damage) |
+| under water | under water | water bubbles that propel the player the opposite way |
+| under water | open air | not clicking: breathe and refill; clicking: air stream, no refill |
+| dry | under water | bubbles into the water, no propulsion |
+| any | in a block | muffled puff, nothing |
+| Gills active | open air | bubbles instead of air |
+
+Bubbles drift, wobble, pop on an enemy (damage) or a tile or after about 2 s. No bubbles in honey, lava or shimmer. A full meter lasts about 5 s of blowing (Gills too). Empty: cough, no blowing until the meter is full; the refill is vanilla's (about 1 s). Holding the reed keeps vanilla's slower breath loss.
+
+**Multiplayer:** the held reed is a projectile spawned by the owner, who syncs aim and state (ai[0], ai[1]). The server owns enemy movement: every machine applies the push from the synced values and the server re-syncs the enemy. Breath and propulsion: owner only. Bubbles: normal synced projectiles, hits decided by the owner, capped. No PvP push. No packets.
+
+**Patches**
+
+1. (applied, untested) held pose, air stream, enemy push, breath drain and cough, rework toggle. The tip in a liquid only puffs for now; vanilla's fixed snorkel point above the head still refills breath.
+2. Replace vanilla's snorkel check so only the aimed tip counts; water bubbles; propulsion; bubbles into water from above.
+3. Gills bubbles and juice: pixel wind streaks, mist, pop bursts, blow, cough and pop sounds, slight shake.
+
+Test checklist (1): the reed starts at the mouth and follows the cursor both ways, also on a mount and with flipped gravity; the vanilla reed above the head is gone; holding left click pushes small enemies, not bosses, worms or dummies; breath bar drains in about 5 s, cough, no blowing until full; tip in a block or water: muffled, no breath spent; clicking in the inventory does not blow; swapping items removes the reed; the toggle config switches it back to vanilla; multiplayer: a second client sees the aim, dust and cough, and pushed enemies do not rubber-band.
+
+Next (for a new chat): "Breathing Reed patch 2 (docs/ROADMAP.md section 34)" with the test results of patch 1.
