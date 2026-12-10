@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-10 | 468 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-10 | 469 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -55,7 +55,7 @@ Project bases -> derived:
 - YoyoTrick: AroundTheWorldTrick, ForwardPassTrick, SleeperHoldTrick, WalkTheDogTrick
 - YoyoTuning: AmazonTuning, ArteryTuning, CascadeTuning, Code1Tuning, HiveFiveTuning, MalaiseTuning, RallyTuning, ValorTuning, WoodenYoyoTuning
 tModLoader/other bases -> project types:
-- ModProjectile (81): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BlueMoonBlastProjectile, BreathingReedProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, GladiusJavelinProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, RulerFragmentProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TrimarangEtherealProjectile, TrimarangProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile, ZombieArmGrabProjectile
+- ModProjectile (82): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BlueMoonBlastProjectile, BreathingReedBubbleProjectile, BreathingReedProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, GladiusJavelinProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, RulerFragmentProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TrimarangEtherealProjectile, TrimarangProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile, ZombieArmGrabProjectile
 - GlobalItem (37): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, BreathingReedGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, GladiusGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreShortswordGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, RulerGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
 - ModPlayer (28): BeeKeeperPlayer, BladeOfGrassPlayer, BreathingReedPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, GladiusPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, PlayerPullPlayer, RottedForkPlayer, RulerPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
 - ModSystem (9): DetachedFlares, DetachedTrails, GladiusArt, HeldIdleSwordSystem, MetaballLayers, OreShortswordHighlightArt, ReworkRegistry, RulerArt, YoyoRegistry
@@ -716,21 +716,24 @@ tModLoader/other bases -> project types:
 **BreathingReedAirDust.cs** uses: BreathingReedTuning
   class BreathingReedAirDust : ModDust
     +Texture:string[ov] +OnSpawn(Dust)[ov] +Update(Dust)[ov]
-**BreathingReedFx.cs** uses: BreathingReedAirDust, BreathingReedTuning
+**BreathingReedBubbleProjectile.cs** uses: BreathingReedFx, BreathingReedProjectile, BreathingReedTuning
+  class BreathingReedBubbleProjectile : ModProjectile
+    +Texture:string[ov] +AI()[ov] +OnKill(int)[ov]
+**BreathingReedFx.cs** uses: BreathingReedAirDust, BreathingReedProjectile, BreathingReedTuning
   static class BreathingReedFx
-    +Blow(Vector2,Vector2,int)[s] +Muffled(Vector2,int)[s] +Cough(Vector2,Vector2)[s]
+    +StartBlowSound(Projectile)[s] +Inhale(bool,Vector2)[s] +Bubbling(Vector2,Vector2)[s] +Pop(Vector2)[s] +Blow(Vector2,Vector2)[s] +Muffled(Vector2,int)[s] +Cough(bool,Vector2,Vector2)[s]
 **BreathingReedGlobalItem.cs** uses: BreathingReedPlayer, ReworkToggle
   class BreathingReedGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
-**BreathingReedPlayer.cs** uses: BreathingReedProjectile, BreathingReedTuning, ReworkToggle
+**BreathingReedPlayer.cs** uses: BreathingReedBubbleProjectile, BreathingReedProjectile, BreathingReedTuning, ReworkToggle
   class BreathingReedPlayer : ModPlayer
-    +BlowHeld:bool +UpdateDead()[ov] +HideDrawLayers(PlayerDrawSet)[ov] +PostUpdate()[ov]
+    +BlowHeld:bool +Load()[ov] +UpdateDead()[ov] +HideDrawLayers(PlayerDrawSet)[ov] +PostUpdate()[ov]
 **BreathingReedProjectile.cs** uses: BreathingReedFx, BreathingReedTuning, HeldSwordIdle, HeldSwordPose, IBehindHandDrawer, PixelLine, ReworkToggle
   class BreathingReedProjectile : ModProjectile, IBehindHandDrawer
-    +Idle:int[c] +Blowing:int[c] +Blocked:int[c] +Coughing:int[c] +Texture:string[ov] +Mouth(Player,int)[s] +ShouldUpdatePosition()[ov] +CanDamage()[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
+    +Idle:int[c] +Blowing:int[c] +Blocked:int[c] +Coughing:int[c] +Bubbling:int[c] +IsBlowing(int)[s] +InLiquid(Vector2,out int)[s] +Texture:string[ov] +Mouth(Player,int)[s] +ShouldUpdatePosition()[ov] +CanDamage()[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
 **BreathingReedTuning.cs**
   static class BreathingReedTuning
-    +ReedLength:float[s] +MouthX:float[s] +MouthY:float[s] +GripFraction:float[s] +SpriteTurnDeg:float[s] +AimEase:float[s] +IdleBobDeg:float[s] +IdleBobTicks:int[s] +BlowSeconds:float[s] +CoughTicks:int[s] +PushRange:float[s] +PushHalfAngleDeg:float[s] +PushStartWidth:float[s] +PushAccel:float[s] +PushMaxSpeed:float[s] +PushFarStrength:float[s] +PushNeedsLineOfSight:bool[s] +NetUpdateTicks:int[s] +AirDustPerTick:int[s] +AirDustSpeed:float[s] +AirDustSpreadDeg:float[s] +BlowSoundTicks:int[s] +DustDrag:float[s] +DustShrink:float[s] +DustDeflect:float[s] +ShowHitboxDebug:bool[s]
+    +BubbleDamageMult:float[s] +BubbleKnockback:float[s] +BubbleEveryTicks:int[s] +MaxBubbles:int[s] +BubbleLifeTicks:int[s] +BubbleSpeed:float[s] +BubbleSpreadDeg:float[s] +BubbleDrag:float[s] +BubbleRise:float[s] +BubbleWobblePx:float[s] +BubbleScale:float[s] +PropelAccel:float[s] +PropelMaxSpeed:float[s] +PropelSyncTicks:int[s] +ReedLength:float[s] +MouthX:float[s] +MouthY:float[s] +GripFraction:float[s] +SpriteTurnDeg:float[s] +AimEase:float[s] +IdleBobDeg:float[s] +IdleBobTicks:int[s] +BlowSeconds:float[s] +CoughTicks:int[s] +BreathRecoverSeconds:float[s] +InhaleMinLost:float[s] +PushRange:float[s] +PushHalfAngleDeg:float[s] +PushStartWidth:float[s] +PushAccel:float[s] +PushMaxSpeed:float[s] +PushFarStrength:float[s] +PushNeedsLineOfSight:bool[s] +NetUpdateTicks:int[s] +AirDustPerTick:int[s] +AirDustSpeed:float[s] +AirDustSpreadDeg:float[s] +BlowVolume:float[s] +BlowFadeSeconds:float[s] +CoughVolume:float[s] +InhaleVolume:float[s] +DustDrag:float[s] +DustShrink:float[s] +DustDeflect:float[s] +ShowHitboxDebug:bool[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/CandyCaneSword/
 **CandyBlastProjectile.cs** uses: CandyCaneSwordTuning
@@ -1765,9 +1768,10 @@ tModLoader/other bases -> project types:
 
 ## Non-code files (png omitted; sprites follow <Name>_On/_Off/_On_FirstLiquid naming)
 - (root)/: .gitattributes, .gitignore, LICENSE; IsmailsWeaponReworks.csproj; README.md; build.txt, description.txt, description_workshop.txt
-- Assets/Sounds/: BloodSpill.wav, ElectricEel.wav, Stab.wav, WrenchReel.wav
+- Assets/Sounds/: BloodSpill.wav, BlowingAir.wav, ElectricEel.wav, Stab.wav, WrenchReel.wav
 - Assets/Sounds/Candy/: CandyBreak1.wav, CandyBreak2.wav, CandyBreak3.wav, CandyExplode.wav, CandyPickup.wav
 - Assets/Sounds/Cough/: FemaleCough1.wav, FemaleCough2.wav, MaleCough1.wav, MaleCough2.wav
+- Assets/Sounds/Inhale/: FemaleInhale1.wav, FemaleInhale2.wav, MaleInhale1.wav, MaleInhale2.wav
 - Assets/Sounds/MetalBonk/: MetalBonk1.wav, MetalBonk2.wav
 - Assets/Sounds/MetalHit/: MetalHit1.wav, MetalHit2.wav, MetalHit3.wav
 - Assets/Sounds/MetalSword/: MetalSword1.wav, MetalSword2.wav, MetalSword3.wav

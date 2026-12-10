@@ -2,7 +2,9 @@
 using IsmailsWeaponReworks.Common.Rework;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Utilities;
 using System;
+using Terraria.Audio;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
@@ -13,7 +15,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
 {
     /// <summary>
     /// The held reed. Center = the mouth end. It draws the reed, poses the front arm, plays the effects and pushes enemies.
-    /// MULTIPLAYER: spawned by the owner; ai[0] = state, ai[1] = aim (world angle), both written by BreathingReedPlayer. The push runs on
+    /// MULTIPLAYER: spawned by the owner; ai[0] = state, ai[1] = aim (world angle), ai[2] = inhale counter, all written by BreathingReedPlayer. The push runs on
     /// every machine from those two values; the server's copy of the enemy is the authority and it re-syncs it. No packets.
     /// </summary>
     public class BreathingReedProjectile : ModProjectile, IBehindHandDrawer
@@ -22,6 +24,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
         public const int Blowing = 1;
         public const int Blocked = 2;
         public const int Coughing = 3;
+        public const int Bubbling = 4;
+
+        public static bool IsBlowing(int state) => state == Blowing || state == Bubbling;
+
+        public static bool InLiquid(Vector2 point, out int liquid)
+        {
+            Tile tile = Framing.GetTileSafely(point.ToTileCoordinates());
+            liquid = tile.LiquidType;
+            float surface = ((int)(point.Y / 16f) + 1) * 16 - tile.LiquidAmount / 255f * 16f;
+            return tile.LiquidAmount > 0 && point.Y >= surface;
+        }
 
         // The vanilla item sprite is the projectile sprite (no art needed).
         public override string Texture => "Terraria/Images/Item_" + ItemID.BreathingReed;
@@ -35,6 +48,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
         int shownState;
         int stateTicks;
         bool posed;
+        float shownInhale;
+        SlotId blowSound;
 
         Player Owner => Main.player[Projectile.owner];
         int State => (int)Projectile.ai[0];
@@ -87,9 +102,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             owner.direction = facing;
             float target = MathHelper.WrapAngle(HeldSwordPose.ToWorld(facing, aim)); // the mirroring is its own inverse
             if (!posed)
+            {
                 aimLocal = target;
+                shownInhale = Projectile.ai[2];
+            }
             posed = true;
-            float bob = State == Blowing ? 0f : MathHelper.ToRadians(BreathingReedTuning.IdleBobDeg);
+            float bob = IsBlowing(State) ? 0f : MathHelper.ToRadians(BreathingReedTuning.IdleBobDeg);
             HeldSwordIdle.Step(owner, ticks++, target, 0f, BreathingReedTuning.IdleBobTicks, bob, BreathingReedTuning.AimEase, ref aimLocal, ref tiltUnused, ref sway);
             float shownAim = HeldSwordPose.ToWorld(facing, aimLocal);
 
@@ -114,14 +132,28 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
                 shownState = State;
                 stateTicks = 0;
                 if (State == Coughing)
-                    BreathingReedFx.Cough(Projectile.Center, direction);
+                    BreathingReedFx.Cough(owner.Male, Projectile.Center, direction);
             }
+
+            if (Projectile.ai[2] != shownInhale)
+            {
+                shownInhale = Projectile.ai[2];
+                if(shownState != Coughing)
+                {
+                    BreathingReedFx.Inhale(owner.Male, Projectile.Center);
+                }
+            }
+
+            if (!Main.dedServ && IsBlowing(State) && !SoundEngine.TryGetActiveSound(blowSound, out _))
+                blowSound = BreathingReedFx.StartBlowSound(Projectile);
 
             if (State == Blowing)
             {
-                BreathingReedFx.Blow(tip, direction, stateTicks);
+                BreathingReedFx.Blow(tip, direction);
                 Push(tip, direction);
             }
+            else if (State == Bubbling)
+                BreathingReedFx.Bubbling(tip, direction);
             else if (State == Blocked)
                 BreathingReedFx.Muffled(tip, stateTicks);
 

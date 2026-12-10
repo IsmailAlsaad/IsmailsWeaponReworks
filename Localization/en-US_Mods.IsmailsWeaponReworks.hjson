@@ -114,6 +114,7 @@ Projectiles: {
 	KatanaSwingProjectile.DisplayName: Katana Swing Projectile
 	CombatWrenchProjectile.DisplayName: Combat Wrench Projectile
 	CombatWrenchSwingProjectile.DisplayName: Combat Wrench Swing Projectile
+	BreathingReedBubbleProjectile.DisplayName: Breathing Reed Bubble Projectile
 }
 
 Configs: {

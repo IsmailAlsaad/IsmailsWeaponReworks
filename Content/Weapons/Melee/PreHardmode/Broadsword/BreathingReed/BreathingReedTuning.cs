@@ -1,13 +1,31 @@
-﻿namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BreathingReed
+﻿using Terraria;
+
+namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BreathingReed
 {
     /// <summary>Every number of the Breathing Reed. All are properties so hot reload can change them.</summary>
     public static class BreathingReedTuning
     {
-        // ---- damage (nothing deals damage yet; the water bubbles of patch 2 put their numbers here) ----
+        // ---- water bubbles ----
+        public static float BubbleDamageMult => 1f;     // times the reed's (vanilla) weapon damage
+        public static float BubbleKnockback => 1f;
+        public static int BubbleEveryTicks => 6;
+        public static int MaxBubbles => 30;             // per player
+        public static int BubbleLifeTicks => Main.rand.Next(80,160);
+        public static float BubbleSpeed => 4f;
+        public static float BubbleSpreadDeg => 10f;
+        public static float BubbleDrag => 0.97f;        // speed kept per tick
+        public static float BubbleRise => 0.04f;        // upward speed gained per tick
+        public static float BubbleWobblePx => 0.8f;
+        public static float BubbleScale => 0.8f;
+
+        // ---- propulsion (mouth and tip under water) ----
+        public static float PropelAccel => 0.35f;       // speed added per tick, away from the aim
+        public static float PropelMaxSpeed => 8f;       // water halves how far this actually moves you
+        public static int PropelSyncTicks => 6;
 
         // ---- pose ----
         public static float ReedLength => 68;          // mouth to tip in pixels (the sprite is stretched to match)
-        public static float MouthX => 4f;               // mouth, forward from the player's center
+        public static float MouthX => 2f;               // mouth, forward from the player's center
         public static float MouthY => -4f;              // mouth, down from the player's center (negative = up)
         public static float GripFraction => 0.45f;      // where along the reed the front hand holds it
         public static float SpriteTurnDeg => 0f;        // extra rotation if the sprite sits crooked (180 = swap the ends)
@@ -18,6 +36,8 @@
         // ---- breath ----
         public static float BlowSeconds => 7.8f;          // a full breath meter lasts this long while blowing
         public static int CoughTicks => 40;
+        public static float BreathRecoverSeconds => 2f; // empty meter to full while breathing air (1.1 is about vanilla)
+        public static float InhaleMinLost => 0.15f;       // fraction of the meter that must be spent for an inhale sound
 
         // ---- push hitbox: a cone starting at the tip (does not change what you see) ----
         public static float PushRange => 100f;          // 11 tiles
@@ -33,7 +53,10 @@
         public static int AirDustPerTick => 2;
         public static float AirDustSpeed => 9f;
         public static float AirDustSpreadDeg => 12f;
-        public static int BlowSoundTicks => 9;
+        public static float BlowVolume => 0.8f;
+        public static float BlowFadeSeconds => 0.5f;
+        public static float CoughVolume => 0.9f;
+        public static float InhaleVolume => 0.9f;
         public static float DustDrag => 0.92f;          // speed kept per tick
         public static float DustShrink => 0.05f;        // scale lost per tick
         public static float DustDeflect => 0f;        // speed kept along a block it hits (0 = stops there)
