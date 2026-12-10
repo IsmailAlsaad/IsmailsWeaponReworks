@@ -2,9 +2,8 @@
 using IsmailsWeaponReworks.Common.Rework;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Utilities;
 using System;
-using Terraria.Audio;
+using System.IO;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
@@ -25,6 +24,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
         public const int Blocked = 2;
         public const int Coughing = 3;
         public const int Bubbling = 4;
+        public const int StrainSteps = 5;
+
+        public int Strain; // 0 = calm, up to StrainSteps = almost out of breath; set by the owner
+
+        public override void SendExtraAI(BinaryWriter writer) => writer.Write((byte)Strain);
+        public override void ReceiveExtraAI(BinaryReader reader) => Strain = reader.ReadByte();
 
         public static bool IsBlowing(int state) => state == Blowing || state == Bubbling;
 
@@ -49,7 +54,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
         int stateTicks;
         bool posed;
         float shownInhale;
-        SlotId blowSound;
+        BreathingReedLoopSound airSound;
+        BreathingReedLoopSound bubblingSound;
+        Texture2D measured;
+        Vector2 spriteOrigin;
+        float spriteAxis;
+        float spriteLength;
 
         Player Owner => Main.player[Projectile.owner];
         int State => (int)Projectile.ai[0];
@@ -114,14 +124,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             Vector2 direction = shownAim.ToRotationVector2();
             Projectile.scale = owner.GetAdjustedItemScale(owner.HeldItem);
             float length = BreathingReedTuning.ReedLength * Projectile.scale;
-            Projectile.Center = Mouth(owner, facing) + HeldSwordIdle.WalkShift(owner, ref walkBob);
-            Projectile.rotation = shownAim;
+            // The near end stays at the mouth; the shake turns the reed around it (looks only, the air still goes along the aim).
+            float shake = Main.rand.NextFloat(-1f, 1f) * MathHelper.ToRadians(BreathingReedTuning.ShakeDeg) * Strain / StrainSteps;
+            Vector2 mouth = Mouth(owner, facing) + HeldSwordIdle.WalkShift(owner, ref walkBob);
+            Projectile.rotation = shownAim + shake;
+            Vector2 held = Projectile.rotation.ToRotationVector2();
+            Projectile.Center = mouth + held * BreathingReedTuning.ReedOffset * Projectile.scale;
             Projectile.spriteDirection = facing;
             Vector2 tip = Projectile.Center + direction * length;
 
-            // The front arm reaches to the grip point.
-            Vector2 shoulder = owner.MountedCenter + new Vector2(-4f * facing, -2f * owner.gravDir);
-            float arm = (Projectile.Center + direction * length * BreathingReedTuning.GripFraction - shoulder).ToRotation();
+            // The hand grips where the arm's reach crosses the reed, so it slides along it as the aim turns.
+            Vector2 shoulder = owner.MountedCenter + new Vector2(-4f * facing, -2f * owner.gravDir + owner.gfxOffY);
+            Vector2 offset = Projectile.Center - shoulder;
+            float b = Vector2.Dot(offset, held);
+            float reach = BreathingReedTuning.ArmReach;
+            float grip = Math.Max(0f, -b + (float)Math.Sqrt(Math.Max(0f, b * b - offset.LengthSquared() + reach * reach)));
+            float arm = (offset + held * grip).ToRotation();
             if (owner.gravDir == -1f)
                 arm = -arm;
             owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, arm - MathHelper.PiOver2);
@@ -138,14 +156,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             if (Projectile.ai[2] != shownInhale)
             {
                 shownInhale = Projectile.ai[2];
-                if(shownState != Coughing)
-                {
-                    BreathingReedFx.Inhale(owner.Male, Projectile.Center);
-                }
+                BreathingReedFx.Inhale(owner.Male, Projectile.Center);
             }
 
-            if (!Main.dedServ && IsBlowing(State) && !SoundEngine.TryGetActiveSound(blowSound, out _))
-                blowSound = BreathingReedFx.StartBlowSound(Projectile);
+            if (!Main.dedServ && State == Blowing)
+            {
+                airSound ??= new BreathingReedLoopSound("IsmailsWeaponReworks/Assets/Sounds/BlowingAir", Blowing);
+                airSound.Update(Projectile, BreathingReedTuning.BlowVolume);
+            }
+            else if (!Main.dedServ && State == Bubbling)
+            {
+                bubblingSound ??= new BreathingReedLoopSound("IsmailsWeaponReworks/Assets/Sounds/BubblingWater", Bubbling);
+                bubblingSound.Update(Projectile, BreathingReedTuning.BubblingVolume);
+            }
 
             if (State == Blowing)
             {
@@ -190,7 +213,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
                 if (add <= 0f)
                     continue;
 
-                npc.velocity += direction * add;
+                // Never drive an enemy into a block: many AIs bounce off at speed, which flings it back at the player.
+                Vector2 push = direction * add;
+                Vector2 pushed = npc.velocity + push;
+                if (!npc.noTileCollide)
+                {
+                    Vector2 allowed = Collision.TileCollision(npc.position, pushed, npc.width, npc.height, true, true);
+                    if (push.X != 0f && allowed.X != pushed.X)
+                        pushed.X = allowed.X;
+                    if (push.Y != 0f && allowed.Y != pushed.Y)
+                        pushed.Y = allowed.Y;
+                }
+                npc.velocity = pushed;
                 if (Main.netMode == NetmodeID.Server && Main.GameUpdateCount % (uint)Math.Max(1, BreathingReedTuning.NetUpdateTicks) == 0)
                     npc.netUpdate = true;
             }
@@ -211,32 +245,63 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
                 return;
             Texture2D texture = TextureAssets.Projectile[Type].Value;
 
-            // Which way the sprite lies: upright, flat, or diagonal like the sword sprites. The mouth end is the bottom / left.
-            float axis;
-            float spriteLength;
-            if (texture.Height >= texture.Width * 1.6f)
-            {
-                axis = -MathHelper.PiOver2;
-                spriteLength = texture.Height;
-            }
-            else if (texture.Width >= texture.Height * 1.6f)
-            {
-                axis = 0f;
-                spriteLength = texture.Width;
-            }
-            else
-            {
-                axis = -MathHelper.PiOver4;
-                spriteLength = new Vector2(texture.Width, texture.Height).Length();
-            }
-            axis += MathHelper.ToRadians(BreathingReedTuning.SpriteTurnDeg);
-
-            Vector2 origin = new Vector2(texture.Width, texture.Height) * 0.5f - axis.ToRotationVector2() * spriteLength * 0.5f;
+            if (measured != texture)
+                Measure(texture);
+            float axis = spriteAxis + MathHelper.ToRadians(BreathingReedTuning.SpriteTurnDeg);
             float scale = Projectile.scale * BreathingReedTuning.ReedLength / spriteLength;
             Color light = Lighting.GetColor(Projectile.Center.ToTileCoordinates());
             // Floored like the player's own sprite, so the reed does not shake against the body while moving.
             Vector2 position = (Projectile.Center - Main.screenPosition).Floor();
-            drawInfo.DrawDataCache.Add(new DrawData(texture, position, null, light, Projectile.rotation - axis, origin, scale, SpriteEffects.None, 0));
+            drawInfo.DrawDataCache.Add(new DrawData(texture, position, null, light, Projectile.rotation - axis, spriteOrigin, scale, SpriteEffects.None, 0));
+        }
+
+        // Finds the two ends of the drawn pixels, so the mouth end sits exactly on the anchor whatever padding the sprite has.
+        void Measure(Texture2D texture)
+        {
+            measured = texture;
+            Color[] pixels = new Color[texture.Width * texture.Height];
+            texture.GetData(pixels);
+
+            Vector2 rough = texture.Height >= texture.Width * 1.6f ? -Vector2.UnitY
+                : texture.Width >= texture.Height * 1.6f ? Vector2.UnitX
+                : Vector2.Normalize(new Vector2(1f, -1f));
+            var solid = new System.Collections.Generic.List<Vector2>();
+            float min = float.MaxValue;
+            float max = float.MinValue;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                if (pixels[i].A == 0)
+                    continue;
+                Vector2 p = new Vector2(i % texture.Width + 0.5f, i / texture.Width + 0.5f);
+                solid.Add(p);
+                min = Math.Min(min, Vector2.Dot(p, rough));
+                max = Math.Max(max, Vector2.Dot(p, rough));
+            }
+
+            Vector2 near = Vector2.Zero;
+            Vector2 far = Vector2.Zero;
+            int nearCount = 0;
+            int farCount = 0;
+            foreach (Vector2 p in solid)
+            {
+                float t = Vector2.Dot(p, rough);
+                if (t <= min + 2f) { near += p; nearCount++; }
+                if (t >= max - 2f) { far += p; farCount++; }
+            }
+            near /= Math.Max(1, nearCount);
+            far /= Math.Max(1, farCount);
+
+            Vector2 along = (far - near).SafeNormalize(rough);
+            float start = 0f;
+            float end = 0f;
+            foreach (Vector2 p in solid)
+            {
+                start = Math.Min(start, Vector2.Dot(p - near, along));
+                end = Math.Max(end, Vector2.Dot(p - near, along));
+            }
+            spriteAxis = along.ToRotation();
+            spriteOrigin = near + along * (start - 0.5f);
+            spriteLength = Math.Max(1f, end - start + 1f);
         }
 
         static void DrawCone(Vector2 tip, float aim)

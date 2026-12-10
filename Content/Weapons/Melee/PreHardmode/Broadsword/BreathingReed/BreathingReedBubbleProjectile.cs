@@ -48,6 +48,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             Projectile.scale = scale * (1f + 0.08f * wave);
         }
 
+        // Knock along the bubble's travel, never back toward the player.
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            modifiers.HitDirectionOverride = Projectile.velocity.X >= 0f ? 1 : -1;
+        }
+
         public override void OnKill(int timeLeft)
         {
             BreathingReedFx.Pop(Projectile.Center);

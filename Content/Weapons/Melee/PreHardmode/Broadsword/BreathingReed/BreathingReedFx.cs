@@ -1,5 +1,4 @@
 ﻿using Microsoft.Xna.Framework;
-using ReLogic.Utilities;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -11,31 +10,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
     /// <summary>The Breathing Reed's sounds and dust. Visual only, never synced.</summary>
     public static class BreathingReedFx
     {
-        // The long blowing sound. Its own callback fades it out, so it still fades after the reed is put away.
-        public static SlotId StartBlowSound(Projectile reed)
-        {
-            int index = reed.whoAmI;
-            int identity = reed.identity;
-            int owner = reed.owner;
-            int type = reed.type;
-            float level = 1f;
-            SoundStyle style = new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/BlowingAir") { Volume = BreathingReedTuning.BlowVolume, MaxInstances = 0 };
-
-            return SoundEngine.PlaySound(style, reed.Center, sound =>
-            {
-                Projectile p = Main.projectile[index];
-                bool mine = p.active && p.type == type && p.owner == owner && p.identity == identity;
-                if (mine)
-                    sound.Position = p.Center;
-                if (mine && BreathingReedProjectile.IsBlowing((int)p.ai[0]))
-                    level = 1f;
-                else
-                    level -= 1f / Math.Max(1f, BreathingReedTuning.BlowFadeSeconds * 60f);
-                sound.Volume = Math.Max(0f, level);
-                return level > 0f;
-            });
-        }
-
         public static void Inhale(bool male, Vector2 mouth)
         {
             if (Main.dedServ)

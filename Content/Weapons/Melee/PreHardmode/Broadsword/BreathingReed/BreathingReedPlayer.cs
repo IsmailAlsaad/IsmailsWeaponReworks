@@ -19,7 +19,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
         // Owner's client only.
         public bool BlowHeld;     // set by the GlobalItem on a click, cleared when the button is let go
         float reedBreath = -1f;   // the breath while blowing (-1 = not blowing); vanilla's own refill and drain are overwritten with it
-        bool winded;              // ran out: no blowing until the meter is full again
+        bool winded;              // ran out: no blowing for BreathRecoverSeconds (or until the meter is full)
+        int windedTicks;
         int coughTicks;
         float sentAim;
         int sinceSync;
@@ -95,7 +96,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             if (toMouse.X * facing < 0.5f)
                 toMouse.X = 0.5f * facing; // near straight up or down the mouth's offset would flip the side every tick
             float aim = toMouse.LengthSquared() > 1f ? toMouse.ToRotation() : (facing > 0 ? 0f : MathHelper.Pi);
-            tip = mouth + aim.ToRotationVector2() * BreathingReedTuning.ReedLength * player.GetAdjustedItemScale(player.HeldItem);
+            tip = mouth + aim.ToRotationVector2() * (BreathingReedTuning.ReedOffset + BreathingReedTuning.ReedLength) * player.GetAdjustedItemScale(player.HeldItem);
             return aim;
         }
 
@@ -158,7 +159,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
 
             if (!Player.controlUseItem)
                 BlowHeld = false;
-            if (winded && Player.breath >= Player.breathMax)
+            if (winded && (--windedTicks <= 0 || Player.breath >= Player.breathMax))
                 winded = false;
             if (coughTicks > 0)
                 coughTicks--;
@@ -184,8 +185,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             int state = BreathingReedProjectile.Idle;
             if (coughTicks > 0)
                 state = BreathingReedProjectile.Coughing;
-            else if (BlowHeld && !winded)
+            else if (BlowHeld && !winded && Player.breath > 0)
                 state = TipState(mouth, tip);
+            if (state == BreathingReedProjectile.Blowing && Player.gills)
+                state = BreathingReedProjectile.Bubbling; // Gills: bubbles instead of air
 
             if (BreathingReedProjectile.IsBlowing(state))
             {
@@ -201,6 +204,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
                 {
                     reedBreath = -1f;
                     winded = true;
+                    windedTicks = (int)(BreathingReedTuning.BreathRecoverSeconds * 60f);
+                    inhaleOwed = false; // the cough is enough
                     coughTicks = BreathingReedTuning.CoughTicks;
                     state = BreathingReedProjectile.Coughing;
                 }
@@ -211,7 +216,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             if (state == BreathingReedProjectile.Bubbling)
             {
                 Bubble(tip, aim);
-                Propel(aim);
+                if (BreathingReedProjectile.InLiquid(tip, out _))
+                    Propel(aim);
             }
             else
                 bubbleClock = BreathingReedTuning.BubbleEveryTicks;
@@ -223,6 +229,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
                 inhaleOwed = false;
                 reed.ai[2]++;
                 stateChanged = true; // sync it now
+            }
+            int strain = 0;
+            float from = Math.Max(0.01f, BreathingReedTuning.ShakeStartFraction);
+            float left = reedBreath / Player.breathMax;
+            if (BreathingReedProjectile.IsBlowing(state) && left < from)
+                strain = (int)Math.Ceiling((1f - left / from) * BreathingReedProjectile.StrainSteps);
+            if (reed.ModProjectile is BreathingReedProjectile held && held.Strain != strain)
+            {
+                held.Strain = strain;
+                stateChanged = true;
             }
             reed.ai[0] = state;
             reed.ai[1] = aim;
