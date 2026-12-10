@@ -16,8 +16,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         public static int ThrustTicks => 4;
         public static int HoldTicks => 1;               // the thrust and the hold are the only damaging ticks
         public static int RecoverTicks => 0;
-        public static float StabDistance => 12f;        // pixels the sword is pushed forward at full stab (the hit line goes with it)
-        public static float RetractDistance => 3f;      // pixels it is pulled back behind its rest position before each stab
+        public static float StabDistance => 10f;        // pixels the sword is pushed forward at full stab (the hit line goes with it)
+        public static float RetractDistance => 5f;      // pixels it is pulled back behind its rest position before each stab
         public static float PullBack => RetractDistance / System.Math.Max(0.01f, StabDistance);   // what the stab timeline reads
         public static float EasePower => 2.2f;
         public static int GapTicks => 0;
@@ -27,7 +27,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         // ---- the sword's hitbox (a line along the blade; changes nothing you see) ----
         public static float HitWidth => 16f;            // thickness in pixels (at scale 1)
         public static float HitStart => 0f;             // where it starts along the blade: 0 = the hilt, 0.5 = the middle
-        public static float HitEnd => 0.9f;             // where it ends: 1 = the tip, 1.5 = half a blade past it
+        public static float HitEnd => 1.2f;             // where it ends: 1 = the tip, 1.5 = half a blade past it
         public static bool ShowHitbox => false;         // DEBUG: draws the line (red while it can hit)
 
         public static Color Tint => new Color(255, 232, 160);                // the metal color the flare and highlight lean toward
@@ -98,12 +98,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         // ---- the tip flare (rides the javelin's tip on every stab): grows from nothing, turns a little, fades while still growing ----
         public static float TipFlarePeakScale => 1.4f;       // its size on the last tick
         public static float TipFlareGrowPower => 1.3f;       // 1 = steady growth; higher = faster at the start, slower at the end
-        public static float TipFlareFadeStart => 0.8f;       // fraction of the life where the fade begins
+        public static float TipFlareFadeStart => 0.4f;       // fraction of the life where the fade begins
         public static float TipFlareSpinMin => 0.015f;       // radians per tick
         public static float TipFlareSpinMax => 0.025f;
 
         // ---- the cloth (GladiusJavelinCloth.png, 10x10) ----
-        public static float ClothSize => 20f;                // pixels (width and height): 2x the PNG
+        public static float ClothSize => 12f;                // pixels (width and height): 2x the PNG
         public static float ClothAnchor => 0.35f;            // where it is tied: this fraction of the length down from the tip
         public static int ClothSide => 1;                    // 1 = it hangs off the right of the shaft, -1 = the left
         public static float ClothSpeed => 0.22f;             // radians per tick of the flapping
