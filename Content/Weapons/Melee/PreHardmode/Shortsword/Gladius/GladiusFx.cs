@@ -45,12 +45,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             if (Main.dedServ)
                 return;
             ThrustFx.PlayThrust(ground, -0.35f);
-            if (!TileSound.PlayHit((int)(ground.X / 16f), (int)(ground.Y / 16f)))
-                SoundEngine.PlaySound(SoundID.Dig with { Volume = 0.7f }, ground);
+            //if (!TileSound.PlayHit((int)(ground.X / 16f), (int)(ground.Y / 16f)))
+            //    SoundEngine.PlaySound(SoundID.Dig with { Volume = 0.7f }, ground);
             for (int i = 0; i < GladiusTuning.DebrisDust; i++)
             {
-                Dust dust = Dust.NewDustPerfect(ground + new Vector2(Main.rand.NextFloat(-10f, 10f), -2f), DustID.Stone, new Vector2(Main.rand.NextFloat(-2.5f, 2.5f), Main.rand.NextFloat(-4.5f, -1f)), 0, default, Main.rand.NextFloat(0.8f, 1.3f));
-                dust.noGravity = false;
+                Dust dust = Dust.NewDustPerfect(ground + new Vector2(Main.rand.NextFloat(-6f, 6f), -2f), DustID.GoldFlame, new Vector2(Main.rand.NextFloat(-2.5f, 2.5f), Main.rand.NextFloat(-4.5f, -1f)), 0, default, Main.rand.NextFloat(1f, 1.5f));
+                dust.noGravity = true;
             }
             CameraShake.Punch(ground, shake, GladiusTuning.ShakeFrames, "GladiusJavelin");
         }
@@ -77,7 +77,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         // The tip highlight: GladiusJavelinHighlight.png has the javelin sprite's canvas and layout and is drawn exactly over it. tick is 0 on the
         // tick the javelin shoots out (full opacity); from there it grows about the TIP (so the glow stays on the tip) while fading to nothing.
         // A null texture (the PNG is missing) draws nothing.
-        public static void DrawTipHighlight(Texture2D art, Vector2 tip, Vector2 direction, float javelinScale, int tick)
+        public static void DrawTipHighlight(Texture2D art, Vector2 tip, Vector2 direction, float javelinScale, int tick, bool upright)
         {
             if (Main.dedServ || art == null || tick < 0)
                 return;
@@ -91,9 +91,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 
             float grow = 1f - (1f - t) * (1f - t);
             float scale = javelinScale * MathHelper.Lerp(GladiusTuning.HighlightScaleStart, GladiusTuning.HighlightScaleEnd, grow);
-            float length = (float)Math.Sqrt(art.Width * art.Width + art.Height * art.Height) * scale;
-            Vector2 center = tip - direction * (length * 0.5f);   // the tip stays where it is as the art grows
-            float rotation = direction.ToRotation() - (float)Math.Atan2(-art.Height, art.Width);
+            float length = (upright ? art.Height : (float)Math.Sqrt(art.Width * art.Width + art.Height * art.Height)) * scale;
+            Vector2 center = tip - direction * (length * 0.45f);   // the tip stays where it is as the art grows
+            float rotation = direction.ToRotation() + (upright ? MathHelper.PiOver2 : -(float)Math.Atan2(-art.Height, art.Width));
 
             Color tint = Color.Lerp(Color.White, GladiusTuning.Tint, GladiusTuning.HighlightTint);
             Color color = GladiusTuning.HighlightAdditive ? new Color(tint.R, tint.G, tint.B, 0) * opacity : tint * opacity;

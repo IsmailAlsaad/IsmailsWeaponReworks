@@ -27,7 +27,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             ground.Y = (float)Math.Floor(ground.Y / 16f) * 16f;   // the top of that tile: the surface the javelin comes out of
             Stabs = 0;
             int damage = Math.Max(1, (int)(stab.damage * GladiusTuning.JavelinDamageMultiplier));
-            Projectile.NewProjectile(stab.GetSource_FromThis(), ground, Vector2.Zero, ModContent.ProjectileType<GladiusJavelinProjectile>(), damage, GladiusTuning.JavelinKnockback, Player.whoAmI, Main.rand.Next(10000));
+            float startOffset = 20f; 
+            Projectile.NewProjectile(stab.GetSource_FromThis(), ground + new Vector2(1,0) * Main.rand.NextFloat(-startOffset, startOffset), Vector2.Zero, ModContent.ProjectileType<GladiusJavelinProjectile>(), damage, GladiusTuning.JavelinKnockback, Player.whoAmI, Main.rand.Next(10000), 0f, ground.X >= Player.Center.X ? 1f : -1f);
         }
     }
 }

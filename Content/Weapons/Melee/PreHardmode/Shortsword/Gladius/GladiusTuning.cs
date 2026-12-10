@@ -57,9 +57,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         public static int SinkTicks => 24;                   // it sinks back and is gone
 
         // ---- stabbing again while an enemy is near ----
-        public static float NearbyRange => 40f;              // pixels left and right of the javelin
-        public static float NearbyHeight => 80f;             // pixels above the ground
-        public static int RestabDelayTicks => 20;            // it stands at least this long between stabs
+        public static float NearbyRange => 20f;              // pixels left and right of the javelin
+        public static float NearbyHeight => 60f;             // pixels above the ground
+        public static int RestabDelayTicks => 10;            // it stands at least this long between stabs
         public static int RetractTicks => 8;                 // going back into the ground
         public static int BuriedTicks => 6;                  // the pause underground
         public static float RestabShakeStrength => 1f;       // the first stab uses ShakeStrength
@@ -69,8 +69,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         public static float PlantedFraction => 0.65f;        // how much of its length stands above the ground when planted
         public static float Overshoot => 0.12f;              // extra fraction it shoots past that before settling back
         public static float StartBuried => 0.1f;             // how far below the ground its tip waits (fraction of the length)
+        public static float RetractedFraction => 0.4f;      // how much of it stays above ground when it retracts to stab again (0 = just under, PlantedFraction = no retract)
         public static float RisePower => 3f;                 // higher = a harder start and a longer slow-down
         public static float TiltDeg => 6f;                   // each javelin leans up to this far off straight up (from its seed)
+        public static float LeanDeg => 8f;                   // added lean, mirrored by side: positive = tip leans away from the player, negative = toward, 0 = none
         public static float WobbleDeg => 4f;                 // the sway while it settles
         public static float WobbleCycles => 2.5f;
         public static bool DrawBehindTiles => true;          // true: the ground hides the buried part (enemies draw over it); false: drawn over everything
@@ -104,8 +106,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 
         // ---- the cloth (GladiusJavelinCloth.png, 10x10) ----
         public static float ClothSize => 12f;                // pixels (width and height): 2x the PNG
-        public static float ClothAnchor => 0.35f;            // where it is tied: this fraction of the length down from the tip
-        public static int ClothSide => 1;                    // 1 = it hangs off the right of the shaft, -1 = the left
+        public static float ClothAnchor => 0.397f;            // where it is tied: this fraction of the length down from the tip
+        public static int ClothSide => 0;                    // 1 = it hangs off the right of the shaft, -1 = the left
         public static float ClothSpeed => 0.22f;             // radians per tick of the flapping
         public static float ClothFarSpeed => 1.17f;          // the outer bottom corner flaps this much faster than the inner one
         public static float ClothFarPhase => 0.9f;           // and a little out of step
@@ -116,8 +118,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         public static float ClothDrag => 1.2f;               // the cloth lags below the shaft by this many times the pixels the javelin rose that tick
 
         // ---- sound and shake ----
-        public static float ShakeStrength => 3f;
+        public static float ShakeStrength => 1f;
         public static int ShakeFrames => 12;
-        public static int DebrisDust => 10;
+        public static int DebrisDust => 4;
     }
 }

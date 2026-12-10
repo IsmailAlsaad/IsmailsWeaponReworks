@@ -14,7 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 {
     /// <summary>
     /// The ground javelin every 10th Gladius stab calls up. Spawned at the ground surface under the enemy (its Center at spawn is the ground
-    /// point, which stays its Center; ai[0] = a seed for its lean, ai[1] = how many times it has been told to stab again). One STAB CYCLE:
+    /// point, which stays its Center; ai[0] = a seed for its lean, ai[1] = how many times it has been told to stab again, ai[2] = which side of the player it came up on). One STAB CYCLE:
     /// wait buried (the first) or retract and pause underground (the later ones), RISE (the only damaging ticks, a line from the ground to
     /// its tip, every enemy once per stab, a flare riding the tip), SETTLE, then it stands PLANTED. While an enemy is near it starts a new
     /// cycle. After LifeTicks it SINKs away. It is drawn behind the tiles, so the ground hides its buried part. A cloth hangs from the shaft,
@@ -84,7 +84,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
                 ground = Projectile.Center;
                 Projectile.hide = GladiusTuning.DrawBehindTiles;   // DrawBehind is only asked for hidden projectiles
                 float seed = (Projectile.ai[0] % 10000f) / 10000f;
-                tilt = MathHelper.ToRadians(GladiusTuning.TiltDeg) * (seed * 2f - 1f);
+                float side = Projectile.ai[2] < 0f ? -1f : 1f;
+                tilt = MathHelper.ToRadians(GladiusTuning.TiltDeg) * (seed * 2f - 1f) + MathHelper.ToRadians(GladiusTuning.LeanDeg) * side;
                 Pose();
                 prevTip = tip;
                 prevHitA = hitA;
@@ -157,7 +158,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC npc = Main.npc[i];
-                if (npc.active && npc.CanBeChasedBy(Projectile) && npc.Hitbox.Intersects(zone))
+                if (npc.active && (npc.CanBeChasedBy(Projectile) || npc.type == NPCID.TargetDummy) && npc.Hitbox.Intersects(zone))
                     return true;
             }
             return false;
@@ -170,6 +171,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             float peak = planted + GladiusTuning.Overshoot;
             float buried = -GladiusTuning.StartBuried;
             wobble = 0f;
+            float retracted = MathHelper.Min(GladiusTuning.RetractedFraction, planted);
 
             if (sinkAge >= 0)
             {
@@ -179,13 +181,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             else if (cycleAge < RiseStart)
             {
                 float r = cycle == 0 ? 1f : MathHelper.Clamp((cycleAge + 1f) / Math.Max(1, GladiusTuning.RetractTicks), 0f, 1f);
-                visible = MathHelper.Lerp(planted, buried, r * r);
+                visible = cycle == 0 ? buried : MathHelper.Lerp(planted, retracted, r * r);
             }
             else if (cycleAge < RiseEnd)
             {
                 float t = (cycleAge - RiseStart + 1f) / Math.Max(1, GladiusTuning.RiseTicks);
                 float eased = 1f - (float)Math.Pow(1f - t, Math.Max(1f, GladiusTuning.RisePower));
-                visible = MathHelper.Lerp(buried, peak, eased);
+                visible = MathHelper.Lerp(cycle == 0 ? buried : retracted, peak, eased);
             }
             else if (cycleAge < SettleEnd)
             {
@@ -239,7 +241,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 
             GladiusArt art = ModContent.GetInstance<GladiusArt>();
             Texture2D sprite = art.Javelin();
-            if (sprite == null)
+            bool upright = sprite != null;   // GladiusJavelin.png points straight up; the Bone Javelin stand-in is a diagonal
+            if (!upright)
             {
                 Main.instance.LoadItem(ItemID.BoneJavelin);
                 sprite = TextureAssets.Item[ItemID.BoneJavelin].Value;
@@ -247,14 +250,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 
             float length = GladiusTuning.JavelinLength;
             lightColor = Lighting.GetColor((tip - dir * (length * 0.3f)).ToTileCoordinates());   // the Center is on the ground tile, which can be dark
-            float diagonal = (float)Math.Sqrt(sprite.Width * sprite.Width + sprite.Height * sprite.Height);
-            float scale = length / Math.Max(1f, diagonal);
+            float fade = sinkAge < 0 ? 1f : MathHelper.Clamp(1f - sinkAge / (float)Math.Max(1, GladiusTuning.SinkTicks), 0f, 1f);
+            lightColor *= fade;   // sprite and cloth fade out while it sinks
+            float artLength = upright ? sprite.Height : (float)Math.Sqrt(sprite.Width * sprite.Width + sprite.Height * sprite.Height);
+            float scale = length / Math.Max(1f, artLength);
             Vector2 butt = tip - dir * length;
-            float rotation = dir.ToRotation() - (float)Math.Atan2(-sprite.Height, sprite.Width);   // the sprite's tip is its top-right corner
+            float rotation = dir.ToRotation() + (upright ? MathHelper.PiOver2 : -(float)Math.Atan2(-sprite.Height, sprite.Width));
             Main.EntitySpriteDraw(sprite, (tip + butt) * 0.5f - Main.screenPosition, null, lightColor, rotation, sprite.Size() * 0.5f, scale, SpriteEffects.None, 0);
 
             DrawCloth(art.Cloth(), lightColor, length);
-            GladiusFx.DrawTipHighlight(art.JavelinHighlight(), tip, dir, scale, cycleAge - 1 - RiseStart);
+            GladiusFx.DrawTipHighlight(art.JavelinHighlight(), tip, dir, scale, cycleAge - 1 - RiseStart, upright);
             return false;
         }
 
@@ -266,16 +271,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 
             float size = GladiusTuning.ClothSize;
             int side = GladiusTuning.ClothSide >= 0 ? 1 : -1;
-            Vector2 near = tip - dir * (length * GladiusTuning.ClothAnchor);   // tied to the shaft here
-            Vector2 far = near + new Vector2(side * size, 0f);                 // the top edge is level, reaching out from the shaft
+            Vector2 near = tip - dir * (length * GladiusTuning.ClothAnchor) - Vector2.Normalize(dir.RotatedBy(90f)) * 1.75f;   // tied to the shaft here
+            float lean = (float)Math.Atan2(dir.X, -dir.Y);                     // the shaft's angle off straight up; the whole cloth turns with it
+            Vector2 far = near + new Vector2(side * size, 0f).RotatedBy(lean); // the top edge stands square to the shaft
 
             // Strong while the javelin shoots up and just after, then it calms to a small flutter.
             float activity = cycleAge < RiseEnd ? 1f : MathHelper.Clamp(1f - (cycleAge - RiseEnd) / (float)Math.Max(1, GladiusTuning.SettleTicks * 2), 0f, 1f);
             float amplitude = MathHelper.Lerp(GladiusTuning.ClothIdleAmplitude, GladiusTuning.ClothStabAmplitude, activity);
             float drag = Math.Max(0f, prevTip.Y - tip.Y) * GladiusTuning.ClothDrag;   // the cloth lags below the shaft while it rises
 
-            Vector2 nearBottom = near + BottomOffset(0f, GladiusTuning.ClothSpeed, amplitude * GladiusTuning.ClothNearAmplitude, side, size, drag);
-            Vector2 farBottom = far + BottomOffset(GladiusTuning.ClothFarPhase, GladiusTuning.ClothSpeed * GladiusTuning.ClothFarSpeed, amplitude, side, size, drag);
+            Vector2 nearBottom = near + BottomOffset(0f, GladiusTuning.ClothSpeed, amplitude * GladiusTuning.ClothNearAmplitude, side, size, drag).RotatedBy(lean);
+            Vector2 farBottom = far + BottomOffset(GladiusTuning.ClothFarPhase, GladiusTuning.ClothSpeed * GladiusTuning.ClothFarSpeed, amplitude, side, size, drag).RotatedBy(lean);
 
             Color color = light * (visible > 0f ? 1f : 0f);
             if (side > 0)

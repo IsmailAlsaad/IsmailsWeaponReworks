@@ -92,8 +92,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
         public static float FragmentRestSpeed => 2.5f;          // a landing slower than this stops bouncing
         public static float FragmentGroundFriction => 0.8f;
         public static float FragmentSettle => 0.25f;            // on the ground it turns to lie flat by this fraction per tick
-        public static int FragmentHitChips => 5;
-        public static int FragmentBreakChips => 8;
+        public static int FragmentHitChips => 2;
+        public static int FragmentBreakChips => 5;
         public static Color FallbackFragment => new Color(225, 190, 110);   // drawn while RulerFragment.png is missing
 
         // ---- dust and sounds (vanilla) ----
