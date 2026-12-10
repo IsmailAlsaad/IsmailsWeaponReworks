@@ -14,14 +14,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 {
     /// <summary>
     /// The ground javelin every 10th Gladius stab calls up. Spawned at the ground surface under the enemy (its Center at spawn is the ground
-    /// point; ai[0] = a seed for its lean). Timeline, all from the projectile's age: FLARE (a flare shines on the ground, the javelin waits
-    /// buried), RISE (it shoots up out of the ground: the only damaging ticks, a line from the ground to its tip, every enemy once), SETTLE
-    /// (it overshoots, bounces and wobbles to a stop), PLANTED (it stands there) and SINK (it goes back under). It is drawn behind the tiles,
-    /// so the ground hides its buried part. A cloth hangs from the shaft, drawn as one quad whose top edge is fixed while its bottom two
-    /// corners swing (ClothQuad), and the tip has its own highlight.
-    /// MULTIPLAYER: the owner's client spawns it and deals its damage (a normal synced projectile; no custom packets). Every machine derives
-    /// the same pose from its own age counter; the flare, highlight, cloth, sounds, dust and shake are visual only and never synced. Other
-    /// machines find the hits with RemoteHitTracker and only show the sparks.
+    /// point, which stays its Center; ai[0] = a seed for its lean, ai[1] = how many times it has been told to stab again). One STAB CYCLE:
+    /// wait buried (the first) or retract and pause underground (the later ones), RISE (the only damaging ticks, a line from the ground to
+    /// its tip, every enemy once per stab, a flare riding the tip), SETTLE, then it stands PLANTED. While an enemy is near it starts a new
+    /// cycle. After LifeTicks it SINKs away. It is drawn behind the tiles, so the ground hides its buried part. A cloth hangs from the shaft,
+    /// drawn as one quad (ClothQuad), and the tip has its own highlight.
+    /// MULTIPLAYER: the owner's client spawns it, deals its damage and decides when it stabs again (raises ai[1], netUpdate; no custom
+    /// packets). Every machine plays the cycle from its own tick counter; the flares, highlight, cloth, sounds, dust and shake are visual
+    /// only. Other machines find the hits with RemoteHitTracker and only show the sparks.
     /// </summary>
     public class GladiusJavelinProjectile : ModProjectile
     {
@@ -30,6 +30,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 
         // Per-machine state: counters and visuals, never synced.
         int age;
+        int cycle;          // the ai[1] this machine is playing
+        int cycleAge;       // ticks since that stab cycle began
+        int sinkAge = -1;   // -1 = not sinking yet
+        FlareParticleSet tipFlare;
         bool started;
         Vector2 ground;     // the surface point it comes out of
         float tilt;         // radians off straight up, from the seed
@@ -45,11 +49,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         bool hitActive;
         RemoteHitTracker remoteHits;
 
-        int FlareEnd => GladiusTuning.FlareTicks;
-        int RiseEnd => FlareEnd + GladiusTuning.RiseTicks;
+        int RiseStart => cycle == 0 ? GladiusTuning.FirstStabDelayTicks : GladiusTuning.RetractTicks + GladiusTuning.BuriedTicks;
+        int RiseEnd => RiseStart + GladiusTuning.RiseTicks;
         int SettleEnd => RiseEnd + GladiusTuning.SettleTicks;
-        int PlantedEnd => SettleEnd + GladiusTuning.PlantedTicks;
-        int SinkEnd => PlantedEnd + GladiusTuning.SinkTicks;
 
         public override void SetDefaults()
         {
@@ -64,6 +66,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             Projectile.timeLeft = 10000; // ended by the AI, never by this countdown
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1; // every enemy once
+            Projectile.hide = GladiusTuning.DrawBehindTiles;
         }
 
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
@@ -74,21 +77,43 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 
         public override void AI()
         {
+            bool isOwner = Projectile.owner == Main.myPlayer;
             if (!started)
             {
                 started = true;
                 ground = Projectile.Center;
+                Projectile.hide = GladiusTuning.DrawBehindTiles;   // DrawBehind is only asked for hidden projectiles
                 float seed = (Projectile.ai[0] % 10000f) / 10000f;
                 tilt = MathHelper.ToRadians(GladiusTuning.TiltDeg) * (seed * 2f - 1f);
-                Pose(0);
+                Pose();
                 prevTip = tip;
                 prevHitA = hitA;
                 prevHitB = hitB;
-                if (!Main.dedServ)
-                    GladiusFx.FlareStart(ground);
+                GladiusFx.SpawnSound(ground);
             }
 
-            if (age >= SinkEnd)
+            // Owner only: stab again when it has stood long enough, there is time left for the stab and an enemy is near.
+            if (isOwner && sinkAge < 0 && cycleAge >= SettleEnd + GladiusTuning.RestabDelayTicks
+                && age + GladiusTuning.RetractTicks + GladiusTuning.BuriedTicks + GladiusTuning.RiseTicks < GladiusTuning.LifeTicks
+                && EnemyNearby())
+            {
+                Projectile.ai[1] += 1f;
+                Projectile.netUpdate = true;
+            }
+
+            // Every machine: a new stab cycle begins.
+            if ((int)Projectile.ai[1] != cycle)
+            {
+                cycle = (int)Projectile.ai[1];
+                cycleAge = 0;
+                sinkAge = -1;
+                tipFlare = null;
+                SegmentHit.ClearLocalImmunity(Projectile);
+            }
+
+            if (sinkAge < 0 && age >= GladiusTuning.LifeTicks && cycleAge >= SettleEnd)
+                sinkAge = 0;
+            if (sinkAge >= GladiusTuning.SinkTicks)
             {
                 Projectile.Kill();
                 return;
@@ -97,58 +122,80 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             prevTip = tip;
             prevHitA = hitA;
             prevHitB = hitB;
-            Pose(age);
-            Projectile.Center = Vector2.Lerp(ground, tip, 0.5f);
-            bool IsOwner = Projectile.owner == Main.myPlayer;
+            Pose();
 
-            hitActive = age >= FlareEnd && age <= RiseEnd;
+            hitActive = sinkAge < 0 && cycleAge >= RiseStart && cycleAge <= RiseEnd;
             if (!Main.dedServ)
             {
-                if (age < FlareEnd)
-                    GladiusFx.FlareTick(ground, age);
-                if (age == FlareEnd)
-                    GladiusFx.StabStart(ground, tip);
+                if (cycleAge < RiseStart)
+                    GladiusFx.FlareTick(ground, cycleAge);
+                if (cycleAge == RiseStart)
+                {
+                    GladiusFx.StabStart(ground, tip, cycle == 0 ? GladiusTuning.ShakeStrength : GladiusTuning.RestabShakeStrength);
+                    tipFlare = GladiusFx.TipFlare(tip);
+                }
+                tipFlare?.MoveTo(tip);
                 if (hitActive)
                     GladiusFx.RiseTick(tip, dir);
-                if (!IsOwner && hitActive)
-                    (remoteHits ??= new RemoteHitTracker()).Update(Projectile, 0, npc => FxHit(Contact.EntryPoint(hitA, hitB, npc.Hitbox)));
-                if (age >= FlareEnd && age < SettleEnd)
+                if (!isOwner && hitActive)
+                    (remoteHits ??= new RemoteHitTracker()).Update(Projectile, cycle, npc => FxHit(Contact.EntryPoint(hitA, hitB, npc.Hitbox)));
+                if (cycleAge >= RiseStart && cycleAge < SettleEnd)
                     Lighting.AddLight(tip, 1f * 0.45f, 0.9f * 0.45f, 0.55f * 0.45f);
             }
 
             age++;
+            cycleAge++;
+            if (sinkAge >= 0)
+                sinkAge++;
         }
 
-        // Where the javelin is at 'a' ticks: visible, wobble, dir, tip.
-        void Pose(int a)
+        bool EnemyNearby()
+        {
+            float range = GladiusTuning.NearbyRange;
+            float height = GladiusTuning.NearbyHeight;
+            Rectangle zone = new Rectangle((int)(ground.X - range), (int)(ground.Y - height), (int)(range * 2f), (int)height);
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC npc = Main.npc[i];
+                if (npc.active && npc.CanBeChasedBy(Projectile) && npc.Hitbox.Intersects(zone))
+                    return true;
+            }
+            return false;
+        }
+
+        // Where the javelin is this tick: visible, wobble, dir, tip.
+        void Pose()
         {
             float planted = GladiusTuning.PlantedFraction;
             float peak = planted + GladiusTuning.Overshoot;
             float buried = -GladiusTuning.StartBuried;
             wobble = 0f;
 
-            if (a < FlareEnd)
-                visible = buried;
-            else if (a < RiseEnd)
+            if (sinkAge >= 0)
             {
-                float t = (a - FlareEnd + 1f) / Math.Max(1, GladiusTuning.RiseTicks);
+                float s = (sinkAge + 1f) / Math.Max(1, GladiusTuning.SinkTicks);
+                visible = MathHelper.Lerp(planted, buried, s * s);
+            }
+            else if (cycleAge < RiseStart)
+            {
+                float r = cycle == 0 ? 1f : MathHelper.Clamp((cycleAge + 1f) / Math.Max(1, GladiusTuning.RetractTicks), 0f, 1f);
+                visible = MathHelper.Lerp(planted, buried, r * r);
+            }
+            else if (cycleAge < RiseEnd)
+            {
+                float t = (cycleAge - RiseStart + 1f) / Math.Max(1, GladiusTuning.RiseTicks);
                 float eased = 1f - (float)Math.Pow(1f - t, Math.Max(1f, GladiusTuning.RisePower));
                 visible = MathHelper.Lerp(buried, peak, eased);
             }
-            else if (a < SettleEnd)
+            else if (cycleAge < SettleEnd)
             {
-                float u = (a - RiseEnd + 1f) / Math.Max(1, GladiusTuning.SettleTicks);
+                float u = (cycleAge - RiseEnd + 1f) / Math.Max(1, GladiusTuning.SettleTicks);
                 float damp = (1f - u) * (1f - u);
                 visible = planted + GladiusTuning.Overshoot * damp * (float)Math.Cos(u * MathHelper.Pi * 1.5f);
                 wobble = MathHelper.ToRadians(GladiusTuning.WobbleDeg) * damp * (float)Math.Sin(u * MathHelper.TwoPi * GladiusTuning.WobbleCycles);
             }
-            else if (a < PlantedEnd)
-                visible = planted;
             else
-            {
-                float s = (a - PlantedEnd + 1f) / Math.Max(1, GladiusTuning.SinkTicks);
-                visible = MathHelper.Lerp(planted, buried, s * s);
-            }
+                visible = planted;
 
             float angle = tilt + wobble;
             dir = new Vector2((float)Math.Sin(angle), -(float)Math.Cos(angle));
@@ -180,7 +227,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         {
             if (Main.dedServ)
                 return;
-            GladiusFx.HitFlare(point);
+            if (GladiusTuning.JavelinHitFlare)
+                GladiusFx.HitFlare(point);
             OreSwordFx.PlayHit(point, 0.5f, 0.6f, 0.2f);
         }
 
@@ -198,6 +246,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             }
 
             float length = GladiusTuning.JavelinLength;
+            lightColor = Lighting.GetColor((tip - dir * (length * 0.3f)).ToTileCoordinates());   // the Center is on the ground tile, which can be dark
             float diagonal = (float)Math.Sqrt(sprite.Width * sprite.Width + sprite.Height * sprite.Height);
             float scale = length / Math.Max(1f, diagonal);
             Vector2 butt = tip - dir * length;
@@ -205,7 +254,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             Main.EntitySpriteDraw(sprite, (tip + butt) * 0.5f - Main.screenPosition, null, lightColor, rotation, sprite.Size() * 0.5f, scale, SpriteEffects.None, 0);
 
             DrawCloth(art.Cloth(), lightColor, length);
-            GladiusFx.DrawTipHighlight(art.JavelinHighlight(), tip, dir, scale, age - FlareEnd);
+            GladiusFx.DrawTipHighlight(art.JavelinHighlight(), tip, dir, scale, cycleAge - 1 - RiseStart);
             return false;
         }
 
@@ -221,7 +270,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             Vector2 far = near + new Vector2(side * size, 0f);                 // the top edge is level, reaching out from the shaft
 
             // Strong while the javelin shoots up and just after, then it calms to a small flutter.
-            float activity = age < RiseEnd ? 1f : MathHelper.Clamp(1f - (age - RiseEnd) / (float)Math.Max(1, GladiusTuning.SettleTicks * 2), 0f, 1f);
+            float activity = cycleAge < RiseEnd ? 1f : MathHelper.Clamp(1f - (cycleAge - RiseEnd) / (float)Math.Max(1, GladiusTuning.SettleTicks * 2), 0f, 1f);
             float amplitude = MathHelper.Lerp(GladiusTuning.ClothIdleAmplitude, GladiusTuning.ClothStabAmplitude, activity);
             float drag = Math.Max(0f, prevTip.Y - tip.Y) * GladiusTuning.ClothDrag;   // the cloth lags below the shaft while it rises
 

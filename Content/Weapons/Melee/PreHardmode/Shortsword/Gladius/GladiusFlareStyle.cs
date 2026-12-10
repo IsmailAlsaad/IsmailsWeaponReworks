@@ -15,4 +15,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         public override float Light => GladiusTuning.FlareLight;
         public override int MaxParticles => GladiusTuning.FlareMax;
     }
+
+    /// <summary>The flare on the javelin's tip: grows from zero over its whole life and fades out at the end while still expanding.</summary>
+    public class GladiusTipFlareStyle : GladiusFlareStyle
+    {
+        public override float PeakScale => GladiusTuning.TipFlarePeakScale;
+        public override float FadeStart => GladiusTuning.TipFlareFadeStart;
+        public override float GrowPower => GladiusTuning.TipFlareGrowPower;
+        public override float SpinMin => GladiusTuning.TipFlareSpinMin;
+        public override float SpinMax => GladiusTuning.TipFlareSpinMax;
+    }
 }

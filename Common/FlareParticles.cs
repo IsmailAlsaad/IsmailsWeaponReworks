@@ -25,6 +25,8 @@ namespace IsmailsWeaponReworks.Common
         public virtual float Opacity => 1f;
         public virtual float Light => 0.3f;                     // light it gives while it is big (0 = none)
         public virtual int MaxParticles => 24;                  // per set: one more removes the oldest
+        public virtual float FadeStart => 1f;                   // below 1: grows the whole life and fades out from this fraction on (no shrinking; GrowFraction is unused)
+        public virtual float GrowPower => 2f;                   // only with FadeStart below 1: the ease-out of that growth
     }
 
     /// <summary>
@@ -57,6 +59,13 @@ namespace IsmailsWeaponReworks.Common
 
         public bool IsEmpty => flares.Count == 0;
 
+        // For flares that ride a moving point: call every tick.
+        public void MoveTo(Vector2 position)
+        {
+            for (int i = 0; i < flares.Count; i++)
+                flares[i].Position = position;
+        }
+
         public void Add(Vector2 position, Color color)
         {
             if (Main.dedServ)
@@ -80,6 +89,8 @@ namespace IsmailsWeaponReworks.Common
         float Size(Flare flare)
         {
             float t = flare.Age / (float)flare.Life;
+            if (Style.FadeStart < 1f)
+                return 1f - (float)Math.Pow(1f - t, Math.Max(1f, Style.GrowPower));
             float grow = MathHelper.Clamp(Style.GrowFraction, 0.01f, 0.99f);
             if (t < grow)
             {
@@ -87,6 +98,16 @@ namespace IsmailsWeaponReworks.Common
                 return 1f - (1f - x) * (1f - x);
             }
             return MathHelper.SmoothStep(1f, 0f, (t - grow) / (1f - grow));
+        }
+
+        // 1 until FadeStart, then down to 0 at the end of the life.
+        float Fade(Flare flare)
+        {
+            if (Style.FadeStart >= 1f)
+                return 1f;
+            float t = flare.Age / (float)flare.Life;
+            float start = MathHelper.Clamp(Style.FadeStart, 0f, 0.99f);
+            return 1f - MathHelper.Clamp((t - start) / (1f - start), 0f, 1f);
         }
 
         public void Tick()
@@ -103,7 +124,7 @@ namespace IsmailsWeaponReworks.Common
                 }
                 float size = Size(flare);
                 if (Style.Light > 0f && size > 0.05f)
-                    Lighting.AddLight(flare.Position, flare.Color.ToVector3() * (Style.Light * size));
+                    Lighting.AddLight(flare.Position, flare.Color.ToVector3() * (Style.Light * size * Fade(flare)));
             }
         }
 
@@ -128,7 +149,7 @@ namespace IsmailsWeaponReworks.Common
 
                 Color color = flare.Color;
                 color.A = 0; // alpha 0 = additive: black adds nothing
-                color = color * Style.Opacity;
+                color = color * (Style.Opacity * Fade(flare));
                 Vector2 position = flare.Position - Main.screenPosition;
                 if (texture != null)
                     Main.EntitySpriteDraw(texture, position, null, color, flare.Rotation, new Vector2(texture.Width, texture.Height) * 0.5f, scale, SpriteEffects.None, 0);

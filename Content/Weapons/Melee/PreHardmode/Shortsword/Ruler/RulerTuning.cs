@@ -111,7 +111,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Rule
 
         // ---- highlight (RulerHighlight.png, drawn at the tip on every stab) ----
         public static float HighlightArtAngleDeg => 90f;   // where the art points: 90 = straight up like the ruler sheet, 45 = up-right like ShortswordHighlight.png
-        public static float HighlightOffset => -10f;       // its middle sits this many pixels past the tip along the ruler (-3 = the middle of the cap)
+        public static float HighlightOffset => -8f;       // its middle sits this many pixels past the tip along the ruler (-3 = the middle of the cap)
         public static int HighlightTicks => 4;            // from the tick the ruler shoots out to nothing
         public static float HighlightFadePower => 1f;
         public static float HighlightScaleStart => 1f;

@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-09 | 462 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-10 | 462 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -20,6 +20,7 @@ Project bases -> derived:
 - FlailTuning: BallOHurtTuning, BlueMoonTuning, FlamingMaceTuning, MaceTuning, MeatballTuning, SunfuryFlailTuning
 - FlareParticleStyle: GladiusFlareStyle, OreSwordFlareStyle
 - ForwardPassTrick: AmazonTrick, Code1Trick, ManOnTrapezeTrick, PopTheClutchTrick, RallyTrick
+- GladiusFlareStyle: GladiusTipFlareStyle
 - HeldIdleSwordProjectile: BeeKeeperIdleProjectile, IceBladeIdleProjectile, PhasebladeIdleProjectile, StarfuryIdleProjectile
 - HeldSpearProjectile: GladiusThrustProjectile, OreShortswordThrustProjectile, RulerThrustProjectile, SpearThrustProjectile, StormSpearThrustProjectile, SwordfishThrustProjectile, TridentThrustProjectile
 - IAroundTheWorldTuning: AroundTheWorldDefaults, HiveFiveTuning, ValorTuning
@@ -135,9 +136,9 @@ tModLoader/other bases -> project types:
     +Axis:Vector2 +Bulge:Vector2 +HalfReach:float +Prepare(Vector2,int,int) +Offset(float,float,float)
 **FlareParticles.cs**
   abstract class FlareParticleStyle
-    +AssetPath:string[ab] +LifeTicks:int[v] +PeakScale:float[v] +GrowFraction:float[v] +SpinMin:float[v] +SpinMax:float[v] +Opacity:float[v] +Light:float[v] +MaxParticles:int[v]
+    +AssetPath:string[ab] +LifeTicks:int[v] +PeakScale:float[v] +GrowFraction:float[v] +SpinMin:float[v] +SpinMax:float[v] +Opacity:float[v] +Light:float[v] +MaxParticles:int[v] +FadeStart:float[v] +GrowPower:float[v]
   class FlareParticleSet
-    +Style:FlareParticleStyle +IsEmpty:bool +Add(Vector2,Color) +Tick() +Draw()
+    +Style:FlareParticleStyle +IsEmpty:bool +MoveTo(Vector2) +Add(Vector2,Color) +Tick() +Draw()
     class Flare
       +Position:Vector2 +Rotation:float +Spin:float +Age:int +Life:int +Color:Color
   class DetachedFlares : ModSystem
@@ -1290,13 +1291,15 @@ tModLoader/other bases -> project types:
 **GladiusFlareStyle.cs** uses: FlareParticleStyle, GladiusTuning
   class GladiusFlareStyle : FlareParticleStyle
     +AssetPath:string[ov] +LifeTicks:int[ov] +PeakScale:float[ov] +GrowFraction:float[ov] +SpinMin:float[ov] +SpinMax:float[ov] +Opacity:float[ov] +Light:float[ov] +MaxParticles:int[ov]
-**GladiusFx.cs** uses: CameraShake, DetachedFlares, FlareParticleSet, GladiusFlareStyle, GladiusTuning, ThrustFx, TileSound
+  class GladiusTipFlareStyle : GladiusFlareStyle
+    +PeakScale:float[ov] +FadeStart:float[ov] +GrowPower:float[ov] +SpinMin:float[ov] +SpinMax:float[ov]
+**GladiusFx.cs** uses: CameraShake, DetachedFlares, FlareParticleSet, GladiusFlareStyle, GladiusTipFlareStyle, GladiusTuning, ThrustFx, TileSound
   static class GladiusFx
-    +FlareStart(Vector2)[s] +FlareTick(Vector2,int)[s] +StabStart(Vector2,Vector2)[s] +RiseTick(Vector2,Vector2)[s] +HitFlare(Vector2)[s] +DrawTipHighlight(Texture2D,Vector2,Vector2,float,int)[s]
+    +SpawnSound(Vector2)[s] +TipFlare(Vector2)[s] +FlareTick(Vector2,int)[s] +StabStart(Vector2,Vector2,float)[s] +RiseTick(Vector2,Vector2)[s] +HitFlare(Vector2)[s] +DrawTipHighlight(Texture2D,Vector2,Vector2,float,int)[s]
 **GladiusGlobalItem.cs** uses: GladiusThrustProjectile, HeldAim, OreShortswordTuning, ReworkToggle, ThrustPlayer
   class GladiusGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov]
-**GladiusJavelinProjectile.cs** uses: ClothQuad, Contact, GladiusArt, GladiusFx, GladiusTuning, OreSwordFx, RemoteHitTracker, SegmentHit
+**GladiusJavelinProjectile.cs** uses: ClothQuad, Contact, FlareParticleSet, GladiusArt, GladiusFx, GladiusTuning, OreSwordFx, RemoteHitTracker, SegmentHit
   class GladiusJavelinProjectile : ModProjectile
     +Texture:string[ov] +DrawBehind(int,List<int>,List<int>,List<int>,List<int>,List<int>)[ov] +AI()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +PreDraw(ref Color)[ov]
 **GladiusPlayer.cs** uses: GladiusJavelinProjectile, GladiusTuning, TileProbe
@@ -1304,10 +1307,10 @@ tModLoader/other bases -> project types:
     +Stabs:int +CountStab(NPC,Projectile)
 **GladiusThrustProjectile.cs** uses: Contact, DetachedFlares, FlareParticleSet, GladiusArt, GladiusPlayer, GladiusTuning, HeldSpearProjectile, OreShortswordFx, OreShortswordTuning, OreSwordFlareStyle, OreSwordFx, OreSwordTuning, ThrustChain, ThrustPalette
   class GladiusThrustProjectile : HeldSpearProjectile
-    +Texture:string[ov] #ItemType:int[ov] #Chain:ThrustChain[ov] #Reach:float[ov] #Palette:ThrustPalette[ov] #SpearScale:float[ov] #GripFraction:float[ov] #HitWidth:float[ov] #TrailLifeTicks:int[ov] #TrailRails:int[ov] #TrailOpacity:float[ov] #PixelSize:float[ov] #HitStartFraction:float[ov] #HitLengthFraction:float[ov] #DebugHitbox:bool[ov] #SpriteAsset:Asset<Texture2D>[ov] +AI()[ov] #OnTipHit(NPC,HitInfo,int)[ov] #FxHit(Vector2,NPC)[ov] #DrawOverSprite(Color)[ov] +OnKill(int)[ov]
-**GladiusTuning.cs** uses: OreShortswordTuning, ThrustChain, ThrustTimeline
+    +Texture:string[ov] #ItemType:int[ov] #Chain:ThrustChain[ov] #Reach:float[ov] #Palette:ThrustPalette[ov] #SpearScale:float[ov] #GripFraction:float[ov] #HitWidth:float[ov] #TrailLifeTicks:int[ov] #TrailRails:int[ov] #TrailOpacity:float[ov] #PixelSize:float[ov] #HitStartFraction:float[ov] #HitLengthFraction:float[ov] #DebugHitbox:bool[ov] #SpriteAsset:Asset<Texture2D>[ov] +AI()[ov] #ShouldContinue(int)[ov] #OnTipHit(NPC,HitInfo,int)[ov] #FxHit(Vector2,NPC)[ov] #DrawOverSprite(Color)[ov] +OnKill(int)[ov]
+**GladiusTuning.cs** uses: ThrustChain, ThrustTimeline
   static class GladiusTuning
-    +Stabs:int[s] +Tint:Color[s] +Chain:ThrustChain[s] +StabsPerJavelin:int[s] +MaxGroundDistance:float[s] +JavelinDamageMultiplier:float[s] +JavelinKnockback:float[s] +JavelinHitWidth:float[s] +FlareTicks:int[s] +RiseTicks:int[s] +SettleTicks:int[s] +PlantedTicks:int[s] +SinkTicks:int[s] +JavelinLength:float[s] +PlantedFraction:float[s] +Overshoot:float[s] +StartBuried:float[s] +RisePower:float[s] +TiltDeg:float[s] +WobbleDeg:float[s] +WobbleCycles:float[s] +DrawBehindTiles:bool[s] +HighlightTicks:int[s] +HighlightFadePower:float[s] +HighlightScaleStart:float[s] +HighlightScaleEnd:float[s] +HighlightOpacity:float[s] +HighlightTint:float[s] +HighlightAdditive:bool[s] +FlareLifeTicks:int[s] +FlarePeakScale:float[s] +FlareGrowFraction:float[s] +FlareSpinMin:float[s] +FlareSpinMax:float[s] +FlareOpacity:float[s] +FlareLight:float[s] +FlareMax:int[s] +ClothSize:float[s] +ClothAnchor:float[s] +ClothSide:int[s] +ClothSpeed:float[s] +ClothFarSpeed:float[s] +ClothFarPhase:float[s] +ClothNearAmplitude:float[s] +ClothWindBias:float[s] +ClothIdleAmplitude:float[s] +ClothStabAmplitude:float[s] +ClothDrag:float[s] +ShakeStrength:float[s] +ShakeFrames:int[s] +DebrisDust:int[s]
+    +Stabs:int[s] +WindupTicks:int[s] +ThrustTicks:int[s] +HoldTicks:int[s] +RecoverTicks:int[s] +StabDistance:float[s] +RetractDistance:float[s] +PullBack:float[s] +EasePower:float[s] +GapTicks:int[s] +SpreadDeg:float[s] +CooldownTicks:int[s] +HitWidth:float[s] +HitStart:float[s] +HitEnd:float[s] +ShowHitbox:bool[s] +Tint:Color[s] +Chain:ThrustChain[s] +StabsPerJavelin:int[s] +MaxGroundDistance:float[s] +JavelinDamageMultiplier:float[s] +JavelinKnockback:float[s] +JavelinHitWidth:float[s] +FirstStabDelayTicks:int[s] +RiseTicks:int[s] +SettleTicks:int[s] +LifeTicks:int[s] +SinkTicks:int[s] +NearbyRange:float[s] +NearbyHeight:float[s] +RestabDelayTicks:int[s] +RetractTicks:int[s] +BuriedTicks:int[s] +RestabShakeStrength:float[s] +JavelinLength:float[s] +PlantedFraction:float[s] +Overshoot:float[s] +StartBuried:float[s] +RisePower:float[s] +TiltDeg:float[s] +WobbleDeg:float[s] +WobbleCycles:float[s] +DrawBehindTiles:bool[s] +HighlightTicks:int[s] +HighlightFadePower:float[s] +HighlightScaleStart:float[s] +HighlightScaleEnd:float[s] +HighlightOpacity:float[s] +HighlightTint:float[s] +HighlightAdditive:bool[s] +FlareLifeTicks:int[s] +FlarePeakScale:float[s] +FlareGrowFraction:float[s] +FlareSpinMin:float[s] +FlareSpinMax:float[s] +FlareOpacity:float[s] +FlareLight:float[s] +FlareMax:int[s] +JavelinHitFlare:bool[s] +TipFlarePeakScale:float[s] +TipFlareGrowPower:float[s] +TipFlareFadeStart:float[s] +TipFlareSpinMin:float[s] +TipFlareSpinMax:float[s] +ClothSize:float[s] +ClothAnchor:float[s] +ClothSide:int[s] +ClothSpeed:float[s] +ClothFarSpeed:float[s] +ClothFarPhase:float[s] +ClothNearAmplitude:float[s] +ClothWindBias:float[s] +ClothIdleAmplitude:float[s] +ClothStabAmplitude:float[s] +ClothDrag:float[s] +ShakeStrength:float[s] +ShakeFrames:int[s] +DebrisDust:int[s]
 
 ### Content/Weapons/Melee/PreHardmode/Shortsword/OreShortswords/
 **OreShortswordFx.cs** uses: OreShortswordMetals, OreShortswordTuning, SpearPose

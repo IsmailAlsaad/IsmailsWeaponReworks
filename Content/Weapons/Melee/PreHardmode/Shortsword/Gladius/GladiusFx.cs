@@ -11,19 +11,26 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
     /// <summary>The visuals and sounds of the Gladius's ground javelin (vanilla dust and sounds only). Every machine calls these for the same event; nothing here is synced.</summary>
     public static class GladiusFx
     {
-        // The flare on the ground before the stab: one flare that grows through the whole wait. Handed to DetachedFlares at once (it draws after
-        // the tiles, over the ground, and keeps going by itself).
-        public static void FlareStart(Vector2 ground)
+        // The cue when a javelin is called up.
+        public static void SpawnSound(Vector2 ground)
         {
             if (Main.dedServ)
                 return;
-            FlareParticleSet set = new FlareParticleSet(new GladiusFlareStyle());
-            set.Add(ground + new Vector2(0f, -2f), Color.Lerp(Color.White, GladiusTuning.Tint, 0.6f));
-            DetachedFlares.Hand(set);
             SoundEngine.PlaySound(SoundID.MaxMana with { Volume = 0.4f, Pitch = 0.5f, PitchVariance = 0.1f }, ground);
         }
 
-        // A few glints rising off the ground while the flare shines.
+        // The flare on the tip as it stabs. DetachedFlares ticks and draws it; the javelin moves it with MoveTo.
+        public static FlareParticleSet TipFlare(Vector2 tip)
+        {
+            if (Main.dedServ)
+                return null;
+            FlareParticleSet set = new FlareParticleSet(new GladiusTipFlareStyle());
+            set.Add(tip, Color.Lerp(Color.White, GladiusTuning.Tint, 0.6f));
+            DetachedFlares.Hand(set);
+            return set;
+        }
+
+        // A few glints rising off the ground while the javelin waits buried.
         public static void FlareTick(Vector2 ground, int age)
         {
             if (Main.dedServ || age % 2 != 0)
@@ -33,7 +40,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         }
 
         // The tick the javelin shoots out of the ground: the stab sound, the tile's own thud, rubble and a shake.
-        public static void StabStart(Vector2 ground, Vector2 tip)
+        public static void StabStart(Vector2 ground, Vector2 tip, float shake)
         {
             if (Main.dedServ)
                 return;
@@ -45,7 +52,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
                 Dust dust = Dust.NewDustPerfect(ground + new Vector2(Main.rand.NextFloat(-10f, 10f), -2f), DustID.Stone, new Vector2(Main.rand.NextFloat(-2.5f, 2.5f), Main.rand.NextFloat(-4.5f, -1f)), 0, default, Main.rand.NextFloat(0.8f, 1.3f));
                 dust.noGravity = false;
             }
-            CameraShake.Punch(ground, GladiusTuning.ShakeStrength, GladiusTuning.ShakeFrames, "GladiusJavelin");
+            CameraShake.Punch(ground, shake, GladiusTuning.ShakeFrames, "GladiusJavelin");
         }
 
         // Sparks off the tip while it shoots up.

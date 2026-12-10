@@ -28,18 +28,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
 
         protected override int ItemType => ItemID.Gladius;
         protected override ThrustChain Chain => GladiusTuning.Chain;
-        protected override float Reach => OreShortswordTuning.Reach;
+        protected override float Reach => GladiusTuning.StabDistance;
         protected override ThrustPalette Palette => OreShortswordTuning.Palette;
         protected override float SpearScale => OreShortswordTuning.SwordScale;
         protected override float GripFraction => OreShortswordTuning.GripFraction;
-        protected override float HitWidth => OreShortswordTuning.HitWidth;
+        protected override float HitWidth => GladiusTuning.HitWidth;
         protected override int TrailLifeTicks => 0;
         protected override int TrailRails => 0;
         protected override float TrailOpacity => 0f;
         protected override float PixelSize => OreShortswordTuning.PixelSize;
-        protected override float HitStartFraction => OreShortswordTuning.HitStartScale;
-        protected override float HitLengthFraction => OreShortswordTuning.HitLengthScale;
-        protected override bool DebugHitbox => OreShortswordTuning.ShowHitbox;
+        protected override float HitStartFraction => GladiusTuning.HitStart;
+        protected override float HitLengthFraction => GladiusTuning.HitEnd;
+        protected override bool DebugHitbox => GladiusTuning.ShowHitbox;
 
         protected override Asset<Texture2D> SpriteAsset
         {
@@ -57,6 +57,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             if (!Projectile.active)
                 return;
             flares?.Tick();
+        }
+
+        // Endless burst (GladiusTuning.Stabs = 0): the owner keeps stabbing while the button is held.
+        protected override bool ShouldContinue(int index)
+        {
+            return Owner.controlUseItem;
         }
 
         // Owner only (OnHitNPC): the first hit of each stab counts toward the javelin.

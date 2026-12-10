@@ -5,13 +5,31 @@ using Microsoft.Xna.Framework;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Gladius
 {
     /// <summary>
-    /// Every tunable number of the Gladius. The stab itself reads the ore shortswords' numbers (OreShortswordTuning) so it behaves exactly
-    /// like them; only the stab count and the tint are its own. Everything else is the ground javelin that every 10th stab calls up.
+    /// Every tunable number of the Gladius. The stab works like the ore shortswords' and shares their sword
+    /// numbers (reach, scale, damage, highlight); its burst timing and the tint are its own. Everything else is the ground javelin that every 10th stab calls up.
     /// </summary>
     public static class GladiusTuning
     {
-        // ---- the stab ----
-        public static int Stabs => OreShortswordTuning.GoldPlatinumStabs;   // stabs per burst (follows the gold/platinum shortswords)
+        // ---- the burst ----
+        public static int Stabs => 0;                   // 0 = endless: the stabs flow into each other for as long as the attack button is held
+        public static int WindupTicks => 2;
+        public static int ThrustTicks => 4;
+        public static int HoldTicks => 1;               // the thrust and the hold are the only damaging ticks
+        public static int RecoverTicks => 0;
+        public static float StabDistance => 12f;        // pixels the sword is pushed forward at full stab (the hit line goes with it)
+        public static float RetractDistance => 3f;      // pixels it is pulled back behind its rest position before each stab
+        public static float PullBack => RetractDistance / System.Math.Max(0.01f, StabDistance);   // what the stab timeline reads
+        public static float EasePower => 2.2f;
+        public static int GapTicks => 0;
+        public static float SpreadDeg => 8f;           // each stab points up to this far off the cursor, leaning the other way each time
+        public static int CooldownTicks => 0;          // after the burst
+
+        // ---- the sword's hitbox (a line along the blade; changes nothing you see) ----
+        public static float HitWidth => 16f;            // thickness in pixels (at scale 1)
+        public static float HitStart => 0f;             // where it starts along the blade: 0 = the hilt, 0.5 = the middle
+        public static float HitEnd => 0.9f;             // where it ends: 1 = the tip, 1.5 = half a blade past it
+        public static bool ShowHitbox => false;         // DEBUG: draws the line (red while it can hit)
+
         public static Color Tint => new Color(255, 232, 160);                // the metal color the flare and highlight lean toward
 
         public static ThrustChain Chain
@@ -19,8 +37,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             get
             {
                 return new ThrustChain(
-                    new ThrustTimeline(OreShortswordTuning.WindupTicks, OreShortswordTuning.ThrustTicks, OreShortswordTuning.HoldTicks, OreShortswordTuning.RecoverTicks, OreShortswordTuning.PullBack, OreShortswordTuning.EasePower),
-                    Stabs, OreShortswordTuning.GapTicks, OreShortswordTuning.SpreadDeg, OreShortswordTuning.CooldownTicks);
+                    new ThrustTimeline(WindupTicks, ThrustTicks, HoldTicks, RecoverTicks, PullBack, EasePower),
+                    Stabs, GapTicks, SpreadDeg, CooldownTicks);
             }
         }
 
@@ -32,11 +50,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         public static float JavelinHitWidth => 22f;          // thickness of the hit line (pixels)
 
         // ---- the javelin's timeline (ticks) ----
-        public static int FlareTicks => 14;                  // the flare shines on the ground, the javelin waits buried
+        public static int FirstStabDelayTicks => 8;          // it waits buried this long before the first stab
         public static int RiseTicks => 5;                    // it shoots up out of the ground (the only damaging ticks)
         public static int SettleTicks => 24;                 // it overshoots, bounces and wobbles to a stop
-        public static int PlantedTicks => 240;               // it stands in the ground
+        public static int LifeTicks => 300;                  // after this it stops re-stabbing and sinks away
         public static int SinkTicks => 24;                   // it sinks back and is gone
+
+        // ---- stabbing again while an enemy is near ----
+        public static float NearbyRange => 40f;              // pixels left and right of the javelin
+        public static float NearbyHeight => 80f;             // pixels above the ground
+        public static int RestabDelayTicks => 20;            // it stands at least this long between stabs
+        public static int RetractTicks => 8;                 // going back into the ground
+        public static int BuriedTicks => 6;                  // the pause underground
+        public static float RestabShakeStrength => 1f;       // the first stab uses ShakeStrength
 
         // ---- the javelin's shape ----
         public static float JavelinLength => 88f;            // pixels, whatever size the sprite is
@@ -58,15 +84,23 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
         public static float HighlightTint => 0.5f;           // 0 = plain white, 1 = fully the Tint
         public static bool HighlightAdditive => false;
 
-        // ---- the flare on the ground before the stab ----
-        public static int FlareLifeTicks => 20;              // a little longer than FlareTicks, so it shrinks away as the javelin shoots up
+        // ---- the flares (the hit flare uses these too; the tip flare has its own motion below) ----
+        public static int FlareLifeTicks => 20;
         public static float FlarePeakScale => 1.1f;
-        public static float FlareGrowFraction => 0.7f;
-        public static float FlareSpinMin => 0.03f;
-        public static float FlareSpinMax => 0.08f;
+        public static float FlareGrowFraction => 0.7f;       // hit flare only
+        public static float FlareSpinMin => 0.03f;           // hit flare only
+        public static float FlareSpinMax => 0.08f;           // hit flare only
         public static float FlareOpacity => 1f;
         public static float FlareLight => 0.5f;
         public static int FlareMax => 8;
+        public static bool JavelinHitFlare => false;         // a second flare where the javelin hits an enemy
+
+        // ---- the tip flare (rides the javelin's tip on every stab): grows from nothing, turns a little, fades while still growing ----
+        public static float TipFlarePeakScale => 1.4f;       // its size on the last tick
+        public static float TipFlareGrowPower => 1.3f;       // 1 = steady growth; higher = faster at the start, slower at the end
+        public static float TipFlareFadeStart => 0.8f;       // fraction of the life where the fade begins
+        public static float TipFlareSpinMin => 0.015f;       // radians per tick
+        public static float TipFlareSpinMax => 0.025f;
 
         // ---- the cloth (GladiusJavelinCloth.png, 10x10) ----
         public static float ClothSize => 20f;                // pixels (width and height): 2x the PNG
