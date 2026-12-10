@@ -3,6 +3,7 @@ using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BreathingReed
 {
@@ -20,9 +21,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             for (int i = 0; i < BreathingReedTuning.AirDustPerTick; i++)
             {
                 Vector2 velocity = direction.RotatedBy(Main.rand.NextFloat(-spread, spread)) * BreathingReedTuning.AirDustSpeed * Main.rand.NextFloat(0.6f, 1.1f);
-                float offset = Main.rand.NextFloat(3f, 6f);
-                Dust dust = Dust.NewDustPerfect(tip - Vector2.Normalize(velocity) * offset, DustID.Cloud, velocity, 120, default, Main.rand.NextFloat(0.7f, 1.7f));
-                dust.noGravity = true;
+                float offset = Main.rand.NextFloat(5f, 7f);
+                Dust.NewDustPerfect(tip - Vector2.Normalize(velocity) * offset, ModContent.DustType<BreathingReedAirDust>(), velocity, 120, default, Main.rand.NextFloat(0.7f, 1.7f));
             }
         }
 
@@ -43,7 +43,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             for (int i = 0; i < 10; i++)
             {
                 Vector2 velocity = direction.RotatedBy(Main.rand.NextFloat(-0.9f, 0.9f)) * Main.rand.NextFloat(1f, 3.5f);
-                Dust.NewDustPerfect(mouth, DustID.Cloud, velocity, 100, default, Main.rand.NextFloat(0.9f, 1.4f)).noGravity = true;
+                Dust.NewDustPerfect(mouth, ModContent.DustType<BreathingReedAirDust>(), velocity, 100, default, Main.rand.NextFloat(0.9f, 1.4f));
             }
         }
     }

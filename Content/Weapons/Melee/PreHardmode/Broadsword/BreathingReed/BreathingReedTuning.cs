@@ -7,14 +7,16 @@
 
         // ---- pose ----
         public static float ReedLength => 68;          // mouth to tip in pixels (the sprite is stretched to match)
-        public static float MouthX => 6f;               // mouth, forward from the player's center
-        public static float MouthY => -6f;              // mouth, down from the player's center (negative = up)
+        public static float MouthX => 4f;               // mouth, forward from the player's center
+        public static float MouthY => -4f;              // mouth, down from the player's center (negative = up)
         public static float GripFraction => 0.45f;      // where along the reed the front hand holds it
         public static float SpriteTurnDeg => 0f;        // extra rotation if the sprite sits crooked (180 = swap the ends)
-        public static float AimEase => 0.4f;            // how fast other players' view follows the synced aim
+        public static float AimEase => 0.4f;           // how fast the reed follows the aim (per tick, 0..1; 1 = instant), like the idle swords
+        public static float IdleBobDeg => 0f;           // slow breathing sway while standing still and not blowing
+        public static int IdleBobTicks => 90;
 
         // ---- breath ----
-        public static float BlowSeconds => 5f;          // a full breath meter lasts this long while blowing
+        public static float BlowSeconds => 7.8f;          // a full breath meter lasts this long while blowing
         public static int CoughTicks => 40;
 
         // ---- push hitbox: a cone starting at the tip (does not change what you see) ----
@@ -32,6 +34,9 @@
         public static float AirDustSpeed => 9f;
         public static float AirDustSpreadDeg => 12f;
         public static int BlowSoundTicks => 9;
+        public static float DustDrag => 0.92f;          // speed kept per tick
+        public static float DustShrink => 0.05f;        // scale lost per tick
+        public static float DustDeflect => 0f;        // speed kept along a block it hits (0 = stops there)
 
         // ---- debug ----
         public static bool ShowHitboxDebug => false;    // magenta outline of the push cone

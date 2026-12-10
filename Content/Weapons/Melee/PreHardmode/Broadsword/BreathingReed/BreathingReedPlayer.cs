@@ -15,6 +15,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
     public class BreathingReedPlayer : ModPlayer
     {
         // Owner's client only.
+        public bool BlowHeld;     // set by the GlobalItem on a click, cleared when the button is let go
         float reedBreath = -1f;   // the breath while blowing (-1 = not blowing); vanilla's own refill and drain are overwritten with it
         bool winded;              // ran out: no blowing until the meter is full again
         int coughTicks;
@@ -26,6 +27,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             reedBreath = -1f;
             winded = false;
             coughTicks = 0;
+            BlowHeld = false;
         }
 
         public override void HideDrawLayers(PlayerDrawSet drawInfo)
@@ -40,6 +42,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             if (Player.whoAmI != Main.myPlayer)
                 return;
 
+            if (!Player.controlUseItem)
+                BlowHeld = false;
             if (winded && Player.breath >= Player.breathMax)
                 winded = false;
             if (coughTicks > 0)
@@ -48,6 +52,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             if (!ReworkToggle.Holds(Player, ItemID.BreathingReed) || Player.dead || Player.CCed || Player.noItems)
             {
                 reedBreath = -1f;
+                BlowHeld = false;
                 return;
             }
 
@@ -64,13 +69,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             int facing = Main.MouseWorld.X >= Player.MountedCenter.X ? 1 : -1;
             Vector2 mouth = BreathingReedProjectile.Mouth(Player, facing);
             Vector2 toMouse = Main.MouseWorld - mouth;
+            if (toMouse.X * facing < 0.5f)
+                toMouse.X = 0.5f * facing; // near straight up or down the mouth's offset would flip the side every tick
             float aim = toMouse.LengthSquared() > 1f ? toMouse.ToRotation() : (facing > 0 ? 0f : MathHelper.Pi);
             Vector2 tip = mouth + aim.ToRotationVector2() * BreathingReedTuning.ReedLength * Player.GetAdjustedItemScale(Player.HeldItem);
 
             int state = BreathingReedProjectile.Idle;
             if (coughTicks > 0)
                 state = BreathingReedProjectile.Coughing;
-            else if (Player.channel && !winded)
+            else if (BlowHeld && !winded)
                 state = TipBlocked(mouth, tip) ? BreathingReedProjectile.Blocked : BreathingReedProjectile.Blowing;
 
             if (state == BreathingReedProjectile.Blowing)

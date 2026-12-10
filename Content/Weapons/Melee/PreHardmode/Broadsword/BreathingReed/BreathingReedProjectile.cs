@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -15,7 +16,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
     /// MULTIPLAYER: spawned by the owner; ai[0] = state, ai[1] = aim (world angle), both written by BreathingReedPlayer. The push runs on
     /// every machine from those two values; the server's copy of the enemy is the authority and it re-syncs it. No packets.
     /// </summary>
-    public class BreathingReedProjectile : ModProjectile
+    public class BreathingReedProjectile : ModProjectile, IBehindHandDrawer
     {
         public const int Idle = 0;
         public const int Blowing = 1;
@@ -26,7 +27,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
         public override string Texture => "Terraria/Images/Item_" + ItemID.BreathingReed;
 
         // Per-machine state, never synced.
-        float shownAim;
+        float aimLocal;           // the shown aim, facing-local (HeldSwordIdle eases and sways it)
+        float tiltUnused;
+        float sway = 1f;
+        float walkBob;
+        int ticks;
         int shownState;
         int stateTicks;
         bool posed;
@@ -76,19 +81,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             }
             Projectile.timeLeft = 2;
 
-            if (!posed || Projectile.owner == Main.myPlayer)
-                shownAim = Projectile.ai[1];
-            else
-                shownAim += MathHelper.WrapAngle(Projectile.ai[1] - shownAim) * BreathingReedTuning.AimEase;
-            posed = true;
-
-            int facing = Math.Cos(shownAim) >= 0.0 ? 1 : -1;
+            // The same pose helper as the idle swords: eased toward the aim, a slow sway when standing still, the walking bob.
+            float aim = Projectile.ai[1];
+            int facing = Math.Cos(aim) >= 0.0 ? 1 : -1;
             owner.direction = facing;
+            float target = MathHelper.WrapAngle(HeldSwordPose.ToWorld(facing, aim)); // the mirroring is its own inverse
+            if (!posed)
+                aimLocal = target;
+            posed = true;
+            float bob = State == Blowing ? 0f : MathHelper.ToRadians(BreathingReedTuning.IdleBobDeg);
+            HeldSwordIdle.Step(owner, ticks++, target, 0f, BreathingReedTuning.IdleBobTicks, bob, BreathingReedTuning.AimEase, ref aimLocal, ref tiltUnused, ref sway);
+            float shownAim = HeldSwordPose.ToWorld(facing, aimLocal);
 
             Vector2 direction = shownAim.ToRotationVector2();
             Projectile.scale = owner.GetAdjustedItemScale(owner.HeldItem);
             float length = BreathingReedTuning.ReedLength * Projectile.scale;
-            Projectile.Center = Mouth(owner, facing);
+            Projectile.Center = Mouth(owner, facing) + HeldSwordIdle.WalkShift(owner, ref walkBob);
             Projectile.rotation = shownAim;
             Projectile.spriteDirection = facing;
             Vector2 tip = Projectile.Center + direction * length;
@@ -158,6 +166,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
 
         public override bool PreDraw(ref Color lightColor)
         {
+            // The reed itself is drawn by BehindHandLayer (AddBehindHandDrawData), over the body and under the hand.
+            if (posed && BreathingReedTuning.ShowHitboxDebug)
+                DrawCone(Projectile.Center + Projectile.rotation.ToRotationVector2() * BreathingReedTuning.ReedLength * Projectile.scale, Projectile.rotation);
+            return false;
+        }
+
+        // Called by BehindHandLayer on every machine.
+        public void AddBehindHandDrawData(ref PlayerDrawSet drawInfo)
+        {
+            if (!posed)
+                return;
             Texture2D texture = TextureAssets.Projectile[Type].Value;
 
             // Which way the sprite lies: upright, flat, or diagonal like the sword sprites. The mouth end is the bottom / left.
@@ -183,11 +202,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
             Vector2 origin = new Vector2(texture.Width, texture.Height) * 0.5f - axis.ToRotationVector2() * spriteLength * 0.5f;
             float scale = Projectile.scale * BreathingReedTuning.ReedLength / spriteLength;
             Color light = Lighting.GetColor(Projectile.Center.ToTileCoordinates());
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, light, Projectile.rotation - axis, origin, scale, SpriteEffects.None);
-
-            if (BreathingReedTuning.ShowHitboxDebug)
-                DrawCone(Projectile.Center + Projectile.rotation.ToRotationVector2() * BreathingReedTuning.ReedLength * Projectile.scale, Projectile.rotation);
-            return false;
+            // Floored like the player's own sprite, so the reed does not shake against the body while moving.
+            Vector2 position = (Projectile.Center - Main.screenPosition).Floor();
+            drawInfo.DrawDataCache.Add(new DrawData(texture, position, null, light, Projectile.rotation - axis, origin, scale, SpriteEffects.None, 0));
         }
 
         static void DrawCone(Vector2 tip, float aim)

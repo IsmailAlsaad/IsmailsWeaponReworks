@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-10 | 467 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-10 | 468 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(58) DetachedTrails(43) CameraShake(43) YoyoTuning(39) RemoteHitTracker(35) ThrustPalette(30) HeldSwordPose(29) HeldAim(24) YoyoProjectile(23) AfterimageTrail(22) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) ThrustPlayer(15) ThrustChain(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14)
+ReworkToggle(58) DetachedTrails(43) CameraShake(43) YoyoTuning(39) RemoteHitTracker(35) ThrustPalette(30) HeldSwordPose(30) HeldAim(24) YoyoProjectile(23) AfterimageTrail(22) YoyoFx(18) SweepFade(17) PixelTrail(17) SweepTrail(16) PixelTrailStyle(16) ThrustPlayer(15) ThrustChain(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14)
 
 ## Inheritance
 Project bases -> derived:
@@ -24,7 +24,7 @@ Project bases -> derived:
 - HeldIdleSwordProjectile: BeeKeeperIdleProjectile, IceBladeIdleProjectile, PhasebladeIdleProjectile, StarfuryIdleProjectile
 - HeldSpearProjectile: GladiusThrustProjectile, OreShortswordThrustProjectile, RulerThrustProjectile, SpearThrustProjectile, StormSpearThrustProjectile, SwordfishThrustProjectile, TridentThrustProjectile
 - IAroundTheWorldTuning: AroundTheWorldDefaults, HiveFiveTuning, ValorTuning
-- IBehindHandDrawer: CombatWrenchProjectile, CombatWrenchSwingProjectile, RottedForkSpinProjectile
+- IBehindHandDrawer: BreathingReedProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, RottedForkSpinProjectile
 - IChakramTuning: FruitcakeChakramTune, ThornChakramTune
 - IChargeOutlineTuning: CascadeTuning, HiveFiveTuning
 - IChargedBladeTuning: BladeOfGrassBladeTune, CandyCaneSwordBladeTune, LightsBaneBladeTune, NightsEdgeBladeTune, OreSwordBladeTune, WoodenSwordBladeTune
@@ -66,6 +66,7 @@ tModLoader/other bases -> project types:
 - Mod (1): IsmailsWeaponReworks
 - ModCommand (1): GiveWeaponsCommand
 - ModConfig (1): ReworksToggleConfig
+- ModDust (1): BreathingReedAirDust
 - byte (1): IwrPacket
 
 ## Files
@@ -712,21 +713,24 @@ tModLoader/other bases -> project types:
     +BladeLength:float[s] +HandleLength:float[s] +SwordScale:float[s] +WindupTicks:int[s] +ThrustTicks:int[s] +OpenTicks:int[s] +GapeTicks:int[s] +BiteTicks:int[s] +ChompCount:int[s] +ChompTicks:int[s] +ChompOpenAmount:float[s] +ChompDamageMultiplier:float[s] +ChompShake:float[s] +RecoverTicks:int[s] +DecideWaitTicks:int[s] +HandoffWaitTicks:int[s] +AttackSpeedInfluence:float[s] +SpeedScaleMin:float[s] +SpeedScaleMax:float[s] +PullTicks:int[s] +SpinTicks:int[s] +LockTicks:int[s] +SpinTopSpeed:float[s] +ChompTurnSpeed:float[s] +WindDownTicks:int[s] +WindDownRecoverTicks:int[s] +ReleaseHoldTicks:int[s] +ReleaseOpenTicks:int[s] +SpinOffset:float[s] +PinRatio:float[s] +LaunchSpeed:float[s] +LaunchAiOffTicks:int[s] +LaunchGravity:float[s] +LaunchMaxFall:float[s] +GripTickDamageMultiplier:float[s] +GripTickInterval:int[s] +LaunchDamageMultiplier:float[s] +MaxGrabSize:float[s] +LaunchShake:float[s] +SpinWhooshPitchLow:float[s] +SpinWhooshPitchHigh:float[s] +JawTrailCutTicks:int[s] +SpinSweepDamageMultiplier:float[s] +SpinSweepHitInterval:int[s] +SpinSweepMinSpeed:float[s] +SpinSweepWidth:float[s] +ImpactMinSpeed:float[s] +ImpactDamageMultiplier:float[s] +ImpactMaxMultiplier:float[s] +ImpactShake:float[s] +ImpactCooldownTicks:int[s] +CollisionMinSpeed:float[s] +CollisionPadding:float[s] +CollisionThrownDamageMultiplier:float[s] +CollisionVictimDamageMultiplier:float[s] +CollisionKnockback:float[s] +TrailFullSpeed:float[s] +TrailFillTo:float[s] +SpinTrailLifeTicks:int[s] +SpinTrailRails:int[s] +SpinTrailOpacity:float[s] +SpinTrailSamplesPerTick:int[s] +TrailOuter:float[s] +TrailLagTicks:float[s] +TetherRestLength:float[s] +TetherWidth:float[s] +TetherThinWidth:float[s] +TetherSag:float[s] +TetherMaxSag:float[s] +TetherTrailing:float[s] +TetherMaxTrailing:float[s] +TetherWobble:float[s] +TetherSegments:int[s] +TetherDarkColor:Color[s] +TetherMidColor:Color[s] +TetherGlowColor:Color[s] +WindupPullback:float[s] +ThrustDistance:float[s] +BiteLungeDistance:float[s] +JawOpenDeg:float[s] +CatchPadding:float[s] +BiteBodyWidth:float[s] +BiteDamageMultiplier:float[s] +OtherDamageMultiplier:float[s] +ClampShake:float[s] +PixelSize:float[s] +TeethCount:int[s] +ToothLength:float[s] +FlashTicks:int[s] +TrailLifeTicks:int[s] +TrailWidth:float[s] +TrailSamplesPerTick:int[s] +CrimsonColor:Color[s] +BrightColor:Color[s] +BoneColor:Color[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/BreathingReed/
-**BreathingReedFx.cs** uses: BreathingReedTuning
+**BreathingReedAirDust.cs** uses: BreathingReedTuning
+  class BreathingReedAirDust : ModDust
+    +Texture:string[ov] +OnSpawn(Dust)[ov] +Update(Dust)[ov]
+**BreathingReedFx.cs** uses: BreathingReedAirDust, BreathingReedTuning
   static class BreathingReedFx
     +Blow(Vector2,Vector2,int)[s] +Muffled(Vector2,int)[s] +Cough(Vector2,Vector2)[s]
-**BreathingReedGlobalItem.cs** uses: ReworkToggle
+**BreathingReedGlobalItem.cs** uses: BreathingReedPlayer, ReworkToggle
   class BreathingReedGlobalItem : GlobalItem
-    +AppliesToEntity(Item,bool)[ov]
+    +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
 **BreathingReedPlayer.cs** uses: BreathingReedProjectile, BreathingReedTuning, ReworkToggle
   class BreathingReedPlayer : ModPlayer
-    +UpdateDead()[ov] +HideDrawLayers(PlayerDrawSet)[ov] +PostUpdate()[ov]
-**BreathingReedProjectile.cs** uses: BreathingReedFx, BreathingReedTuning, PixelLine, ReworkToggle
-  class BreathingReedProjectile : ModProjectile
-    +Idle:int[c] +Blowing:int[c] +Blocked:int[c] +Coughing:int[c] +Texture:string[ov] +Mouth(Player,int)[s] +ShouldUpdatePosition()[ov] +CanDamage()[ov] +AI()[ov] +PreDraw(ref Color)[ov]
+    +BlowHeld:bool +UpdateDead()[ov] +HideDrawLayers(PlayerDrawSet)[ov] +PostUpdate()[ov]
+**BreathingReedProjectile.cs** uses: BreathingReedFx, BreathingReedTuning, HeldSwordIdle, HeldSwordPose, IBehindHandDrawer, PixelLine, ReworkToggle
+  class BreathingReedProjectile : ModProjectile, IBehindHandDrawer
+    +Idle:int[c] +Blowing:int[c] +Blocked:int[c] +Coughing:int[c] +Texture:string[ov] +Mouth(Player,int)[s] +ShouldUpdatePosition()[ov] +CanDamage()[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
 **BreathingReedTuning.cs**
   static class BreathingReedTuning
-    +ReedLength:float[s] +MouthX:float[s] +MouthY:float[s] +GripFraction:float[s] +SpriteTurnDeg:float[s] +AimEase:float[s] +BlowSeconds:float[s] +CoughTicks:int[s] +PushRange:float[s] +PushHalfAngleDeg:float[s] +PushStartWidth:float[s] +PushAccel:float[s] +PushMaxSpeed:float[s] +PushFarStrength:float[s] +PushNeedsLineOfSight:bool[s] +NetUpdateTicks:int[s] +AirDustPerTick:int[s] +AirDustSpeed:float[s] +AirDustSpreadDeg:float[s] +BlowSoundTicks:int[s] +ShowHitboxDebug:bool[s]
+    +ReedLength:float[s] +MouthX:float[s] +MouthY:float[s] +GripFraction:float[s] +SpriteTurnDeg:float[s] +AimEase:float[s] +IdleBobDeg:float[s] +IdleBobTicks:int[s] +BlowSeconds:float[s] +CoughTicks:int[s] +PushRange:float[s] +PushHalfAngleDeg:float[s] +PushStartWidth:float[s] +PushAccel:float[s] +PushMaxSpeed:float[s] +PushFarStrength:float[s] +PushNeedsLineOfSight:bool[s] +NetUpdateTicks:int[s] +AirDustPerTick:int[s] +AirDustSpeed:float[s] +AirDustSpreadDeg:float[s] +BlowSoundTicks:int[s] +DustDrag:float[s] +DustShrink:float[s] +DustDeflect:float[s] +ShowHitboxDebug:bool[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/CandyCaneSword/
 **CandyBlastProjectile.cs** uses: CandyCaneSwordTuning
@@ -1763,6 +1767,7 @@ tModLoader/other bases -> project types:
 - (root)/: .gitattributes, .gitignore, LICENSE; IsmailsWeaponReworks.csproj; README.md; build.txt, description.txt, description_workshop.txt
 - Assets/Sounds/: BloodSpill.wav, ElectricEel.wav, Stab.wav, WrenchReel.wav
 - Assets/Sounds/Candy/: CandyBreak1.wav, CandyBreak2.wav, CandyBreak3.wav, CandyExplode.wav, CandyPickup.wav
+- Assets/Sounds/Cough/: FemaleCough1.wav, FemaleCough2.wav, MaleCough1.wav, MaleCough2.wav
 - Assets/Sounds/MetalBonk/: MetalBonk1.wav, MetalBonk2.wav
 - Assets/Sounds/MetalHit/: MetalHit1.wav, MetalHit2.wav, MetalHit3.wav
 - Assets/Sounds/MetalSword/: MetalSword1.wav, MetalSword2.wav, MetalSword3.wav
