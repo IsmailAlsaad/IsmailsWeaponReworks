@@ -1920,7 +1920,10 @@ Test: hold open after a hit for longer than 2 s, then one more hit adds to the o
 No healing (replaces the repair delay of U3 and U5, `RepairDelayTicks` removed). Wear stays until the umbrella tears; capacity returns when the 3 s broken time ends. Death and re-entering the world still reset it.
 Test: damage it, wait, swap items, then take the rest: it tears at the total.
 
-Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U6 test results: <paste>."
+### Patch U7 (2026-12-11, applied, untested)
+Bug: an archer's next arrow sometimes never appeared. Projectile `identity` is the slot number and slots are reused at once, so the "already deflected" list (owner + identity, 120 ticks) deleted the next arrow that took the freed slot. Entries now also hold the projectile type and contact point, match only the same type within 160 px, and last 20 ticks. The packet gained the type (`UmbrellaDeflect`: owner, identity, type, player, contact).
+
+Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U7 test results: <paste>."
 
 ## 38. Mandible Blade (vanilla `ItemID.AntlionClaw`, Broadsword) [planned and patch MB1 applied 2026-12-11, untested]
 `Content/Weapons/Melee/PreHardmode/Broadsword/MandibleBlade/`. No melee swing.

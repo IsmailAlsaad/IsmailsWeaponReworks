@@ -426,6 +426,8 @@ tModLoader/other bases -> project types:
     +OpenHeld:bool +Find(Player)[s] +SlowStrength(Player,UmbrellaTuning,float)[s] +PreUpdateMovement()[ov] +PostUpdate()[ov] +CanBeHitByProjectile(Projectile)[ov] +ReadDeflect(BinaryReader,int)[s] +UpdateDead()[ov] +OnEnterWorld()[ov] +HideDrawLayers(PlayerDrawSet)[ov]
     class Wear
       +Taken:int +Broken:int
+    struct Gone
+      +Until:uint +Type:int +Position:Vector2
 **UmbrellaProjectile.cs** uses: HeldAim, HeldSwordPose, IBehindHandDrawer, PixelLine, ReworkToggle, SegmentHit, UmbrellaFx, UmbrellaPlayer, UmbrellaTuning
   abstract class UmbrellaProjectile : ModProjectile, IBehindHandDrawer
     +Closed:int[c] +Opening:int[c] +Open:int[c] +Closing:int[c] +Broken:int[c] +Tune:UmbrellaTuning[ab] +ItemType:int[ab] #ClosedHeadPath:string[ab] #OpenHeadPath:string[ab] #ClosedStickPath:string[ab] #OpenStickPath:string[ab] #BrokenHeadPath:string[ab] +Texture:string[ov] +State:int +Aim:float +OpeningTicks:int +ClosingTicks:int +Kick(float) +HitLines(Player,float,float,out Vector2,out Vector2,out Vector2,out Vector2) +Touches(Rectangle,Player,float,float) +ShouldUpdatePosition()[ov] +CanDamage()[ov] +CanCutTiles()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
@@ -1030,7 +1032,7 @@ tModLoader/other bases -> project types:
 **NightsEdgeBlastProjectile.cs** uses: CameraShake, NightsEdgeFx, NightsEdgeTuning
   class NightsEdgeBlastProjectile : ModProjectile
     +Texture:string[ov] +AI()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +PreDraw(ref Color)[ov]
-**NightsEdgeDropProjectile.cs** uses: MetaballLayer, MetaballLayers, NightsEdgeBurstStyle, NightsEdgeFlameStyle, NightsEdgeFx, NightsEdgeTuning
+**NightsEdgeDropProjectile.cs** uses: Gone, MetaballLayer, MetaballLayers, NightsEdgeBurstStyle, NightsEdgeFlameStyle, NightsEdgeFx, NightsEdgeTuning
   class NightsEdgeDropProjectile : ModProjectile
     +Texture:string[ov] +Throw(Player,int)[s] +AI()[ov] +CanDamage()[ov] +PreDraw(ref Color)[ov]
     enum Phase
@@ -1184,7 +1186,7 @@ tModLoader/other bases -> project types:
 **VolcanoGlobalItem.cs** uses: ReworkToggle
   class VolcanoGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +ModifyTooltips(Item,List<TooltipLine>)[ov]
-**VolcanoLavaDropProjectile.cs** uses: MetaballLayer, MetaballLayers, VolcanoBlobStyle, VolcanoDripStyle, VolcanoFx, VolcanoTuning
+**VolcanoLavaDropProjectile.cs** uses: Gone, MetaballLayer, MetaballLayers, VolcanoBlobStyle, VolcanoDripStyle, VolcanoFx, VolcanoTuning
   class VolcanoLavaDropProjectile : ModProjectile
     +Texture:string[ov] +Rain(Projectile,Vector2,Vector2)[s] +FreeSpot(Vector2,Vector2)[s] +FanAxis(Vector2,Vector2)[s] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +PreDraw(ref Color)[ov]
     enum Phase

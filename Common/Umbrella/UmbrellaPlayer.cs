@@ -54,7 +54,12 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                     wear.Taken = 0;
             }
         }
-        readonly Dictionary<(int owner, int identity), uint> gone = new Dictionary<(int, int), uint>();
+        // Projectile slots are reused at once (identity IS the slot number), so an entry also remembers what the arrow was and where, and only
+        // ever matches that: the next arrow of the same shooter lands in the same slot and must never be taken for the old one.
+        struct Gone { public uint Until; public int Type; public Vector2 Position; }
+        const float GoneRange = 160f;
+        const uint GoneTicks = 20;
+        readonly Dictionary<(int owner, int identity), Gone> gone = new Dictionary<(int, int), Gone>();
 
         static int HeldType(int itemType)
         {
@@ -285,9 +290,9 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             umbrella.Kick(tune.DeflectKick);
             UmbrellaFx.Deflect(tune, contact, Player.Center);
 
-            gone[(p.owner, p.identity)] = Main.GameUpdateCount + 120;
+            gone[(p.owner, p.identity)] = new Gone { Until = Main.GameUpdateCount + GoneTicks, Type = p.type, Position = contact };
             if (Main.netMode == NetmodeID.MultiplayerClient)
-                Send(p.owner, p.identity, Player.whoAmI, contact, -1);
+                Send(p.owner, p.identity, p.type, Player.whoAmI, contact, -1);
             p.active = false;
         }
 
@@ -321,35 +326,44 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             if (gone.Count == 0)
                 return;
             List<(int, int)> expired = null;
-            foreach (KeyValuePair<(int owner, int identity), uint> entry in gone)
+            foreach (KeyValuePair<(int owner, int identity), Gone> entry in gone)
             {
-                if (Main.GameUpdateCount > entry.Value)
+                if (Main.GameUpdateCount > entry.Value.Until)
                     (expired ??= new List<(int, int)>()).Add(entry.Key);
                 else
-                    Remove(entry.Key.owner, entry.Key.identity);
+                    Remove(entry.Key.owner, entry.Key.identity, entry.Value.Type, entry.Value.Position);
             }
             if (expired != null)
                 foreach ((int, int) key in expired)
                     gone.Remove(key);
         }
 
-        public override bool CanBeHitByProjectile(Projectile proj) => !gone.ContainsKey((proj.owner, proj.identity));
+        public override bool CanBeHitByProjectile(Projectile proj)
+        {
+            return !(gone.TryGetValue((proj.owner, proj.identity), out Gone entry) && Matches(proj, entry.Type, entry.Position));
+        }
 
-        static void Remove(int owner, int identity)
+        static bool Matches(Projectile p, int type, Vector2 position)
+        {
+            return p.hostile && p.type == type && p.Center.Distance(position) <= GoneRange;
+        }
+
+        static void Remove(int owner, int identity, int type, Vector2 position)
         {
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p.active && p.owner == owner && p.identity == identity && p.hostile)
+                if (p.active && p.owner == owner && p.identity == identity && Matches(p, type, position))
                     p.active = false; // no Kill: it must not explode or drop anything
             }
         }
 
-        static void Send(int owner, int identity, int player, Vector2 contact, int ignoreClient)
+        static void Send(int owner, int identity, int type, int player, Vector2 contact, int ignoreClient)
         {
             ModPacket packet = IwrNet.Start(IwrPacket.UmbrellaDeflect);
             packet.Write((byte)owner);
             packet.Write((short)identity);
+            packet.Write((short)type);
             packet.Write((byte)player);
             packet.WriteVector2(contact);
             packet.Send(-1, ignoreClient);
@@ -360,13 +374,14 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         {
             int owner = reader.ReadByte();
             int identity = reader.ReadInt16();
+            int type = reader.ReadInt16();
             int player = reader.ReadByte();
             Vector2 contact = reader.ReadVector2();
 
-            Remove(owner, identity);
+            Remove(owner, identity, type, contact);
             if (Main.netMode == NetmodeID.Server)
             {
-                Send(owner, identity, whoAmI, contact, whoAmI);
+                Send(owner, identity, type, whoAmI, contact, whoAmI);
                 return;
             }
 
