@@ -32,6 +32,9 @@ namespace IsmailsWeaponReworks.Common.Net
                 case IwrPacket.CandyNext:
                     CandyCaneSwordPlayer.ReadNext(reader, whoAmI);
                     break;
+                case IwrPacket.UmbrellaDeflect:
+                    Umbrella.UmbrellaPlayer.ReadDeflect(reader, whoAmI);
+                    break;
             }
         }
     }

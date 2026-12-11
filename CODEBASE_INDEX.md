@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-11 | 480 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-11 | 492 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(59) DetachedTrails(44) CameraShake(44) YoyoTuning(39) RemoteHitTracker(36) HeldSwordPose(32) ThrustPalette(30) HeldAim(24) YoyoProjectile(23) AfterimageTrail(23) YoyoFx(18) PixelTrail(18) SweepFade(17) PixelTrailStyle(17) SweepTrail(16) ThrustPlayer(15) ThrustChain(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15) YoyoTrick(14)
+ReworkToggle(63) DetachedTrails(46) CameraShake(45) YoyoTuning(39) RemoteHitTracker(36) HeldSwordPose(33) ThrustPalette(30) HeldAim(26) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(20) YoyoFx(18) PixelTrailStyle(18) SweepFade(17) SweepTrail(16) ThrustPlayer(15) ThrustChain(15) PixelLine(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15)
 
 ## Inheritance
 Project bases -> derived:
@@ -24,7 +24,7 @@ Project bases -> derived:
 - HeldIdleSwordProjectile: BeeKeeperIdleProjectile, IceBladeIdleProjectile, PhasebladeIdleProjectile, StarfuryIdleProjectile
 - HeldSpearProjectile: GladiusThrustProjectile, OreShortswordThrustProjectile, RulerThrustProjectile, SpearThrustProjectile, StormSpearThrustProjectile, SwordfishThrustProjectile, TridentThrustProjectile
 - IAroundTheWorldTuning: AroundTheWorldDefaults, HiveFiveTuning, ValorTuning
-- IBehindHandDrawer: BreathingReedProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, RottedForkSpinProjectile
+- IBehindHandDrawer: BreathingReedProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, RottedForkSpinProjectile, UmbrellaProjectile
 - IChakramTuning: FruitcakeChakramTune, ThornChakramTune
 - IChargeOutlineTuning: CascadeTuning, HiveFiveTuning
 - IChargedBladeTuning: BladeOfGrassBladeTune, CandyCaneSwordBladeTune, LightsBaneBladeTune, NightsEdgeBladeTune, OreSwordBladeTune, WoodenSwordBladeTune
@@ -45,10 +45,12 @@ Project bases -> derived:
 - MetaballStyle: DarkLanceBlobStyle, MeatballBloodStyle, NightsEdgeBlobStyle, SunfuryBurstStyle, VolcanoBlobStyle, VolcanoDripStyle
 - MetalSparkStyle: BloodyMacheteSparkStyle
 - NightsEdgeBlobStyle: NightsEdgeBurstStyle, NightsEdgeEdgeStyle, NightsEdgeFlameStyle
-- PixelTrailStyle: ArcBoltStyle, BloodButchererJawTrailStyle, BloodyMacheteTrailStyle, CombatWrenchTrailStyle, DarkLanceOrbTrailStyle, DarkLanceStrikeTrailStyle, EtherealBeamTrailStyle, FlailTrailStyle, FlamingMaceTrailStyle, HiveFiveTrailStyle, MaceShardTrailStyle, MoltenTrailStyle, NightsEdgeWaveTipTrailStyle, SunfuryTrailStyle
+- PixelTrailStyle: ArcBoltStyle, BloodButchererJawTrailStyle, BloodyMacheteTrailStyle, CombatWrenchTrailStyle, DarkLanceOrbTrailStyle, DarkLanceStrikeTrailStyle, EtherealBeamTrailStyle, FlailTrailStyle, FlamingMaceTrailStyle, HiveFiveTrailStyle, MaceShardTrailStyle, MoltenTrailStyle, NightsEdgeWaveTipTrailStyle, SunfuryTrailStyle, UmbrellaTrailStyle
 - PopTheClutchTrick: CascadeTrick, ValorTrick
 - SparkStyle: MetalSparkStyle
 - SweepTrailStyle: BeeKeeperSweepTrailStyle, BloodButchererSpinTrailStyle, ChargedBladeTrailStyle, CombatWrenchSweepTrailStyle, EnchantedSwordSweepTrailStyle, IceBladeTrailStyle, KatanaSweepTrailStyle, MuramasaSweepTrailStyle, PhasebladeSweepTrailStyle, RottedForkJavelinTrailStyle, StarfurySweepTrailStyle, ThrustTrailStyle, VolcanoSweepTrailStyle
+- UmbrellaProjectile: TragicUmbrellaHeldProjectile, UmbrellaHeldProjectile
+- UmbrellaTuning: TragicUmbrellaTuning
 - VolcanoDripStyle: VolcanoBurstStyle
 - WalkTheDogTrick: AmazonWalkTheDogTrick, WoodenYoyoTrick
 - YoyoFx: AmazonFx, CascadeFx, Code1Fx, HiveFiveFx, LoopYoyoFx, RallyFx, ValorFx, WoodenYoyoFx
@@ -57,9 +59,9 @@ Project bases -> derived:
 - YoyoTrick: AroundTheWorldTrick, ForwardPassTrick, SleeperHoldTrick, WalkTheDogTrick
 - YoyoTuning: AmazonTuning, ArteryTuning, CascadeTuning, Code1Tuning, HiveFiveTuning, MalaiseTuning, RallyTuning, ValorTuning, WoodenYoyoTuning
 tModLoader/other bases -> project types:
-- ModProjectile (84): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BloodyMacheteProjectile, BloodyMacheteThrowProjectile, BlueMoonBlastProjectile, BreathingReedBubbleProjectile, BreathingReedProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, GladiusJavelinProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, RulerFragmentProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TrimarangEtherealProjectile, TrimarangProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile, ZombieArmGrabProjectile
-- GlobalItem (38): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, BloodyMacheteGlobalItem, BreathingReedGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, GladiusGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreShortswordGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, RulerGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TridentGlobalItem, TrimarangGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
-- ModPlayer (28): BeeKeeperPlayer, BladeOfGrassPlayer, BreathingReedPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, GladiusPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, PlayerPullPlayer, RottedForkPlayer, RulerPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
+- ModProjectile (87): AmazonBarbedCoilProjectile, AmazonBarbedVineProjectile, BallOHurtBallProjectile, BeeKeeperBeeProjectile, BeeKeeperSwingProjectile, BladeOfGrassPlantSwingProjectile, BladeOfGrassPlantedVinesProjectile, BladeOfGrassSpineProjectile, BloodButchererSwingProjectile, BloodyMacheteProjectile, BloodyMacheteThrowProjectile, BlueMoonBlastProjectile, BreathingReedBubbleProjectile, BreathingReedProjectile, CandyBlastProjectile, CandyProjectile, CascadeBlastProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, DarkLanceBlastProjectile, DarkLanceChargeProjectile, DarkLanceFlameEmberProjectile, DarkLanceOrbProjectile, DarkLanceStrikeProjectile, EnchantedBoomerangBase, EnchantedSwordBladeProjectile, EtherealBeamProjectile, EtherealSwordProjectile, FlailProjectile, FlamerangBlastProjectile, FlamerangProjectile, FlamingMaceBlastProjectile, GladiusJavelinProjectile, HeldIdleSwordProjectile, HeldSpearProjectile, IceBladeSwingProjectile, IceBladeWaveProjectile, IceBoomerangProjectile, IceCrystalBlastProjectile, IceCrystalProjectile, KatanaBladeProjectile, KatanaSlashProjectile, KatanaStanceProjectile, KatanaSwingProjectile, LatchingChakramProjectile, LightsBaneImbueProjectile, MaceShrapnelProjectile, MeatballHeadProjectile, MoltenBoomerangProjectile, MuramasaIaidoProjectile, MuramasaSlashProjectile, MuramasaStanceProjectile, MuramasaSwingProjectile, NightsEdgeBlastProjectile, NightsEdgeDropProjectile, NightsEdgeWaveProjectile, ObsidianShardProjectile, PhasebladePlantedProjectile, PhasebladeSwingProjectile, RallyShellShardProjectile, RottedForkJavelinProjectile, RottedForkSpinProjectile, RulerFragmentProjectile, ShroomerangBurstProjectile, ShroomerangMushroomProjectile, ShroomerangProjectile, SplinterProjectile, StardustBurstProjectile, StarfuryBlastProjectile, StarfuryStarProjectile, StarfurySwingProjectile, SunfuryBlastProjectile, ThornChakramStingerProjectile, TragicUmbrellaTombProjectile, TrimarangEtherealProjectile, TrimarangProjectile, UmbrellaDeflectedProjectile, UmbrellaProjectile, VolcanoBladeProjectile, VolcanoBlastProjectile, VolcanoLavaDropProjectile, VolcanoThrownProjectile, WoodenBoomerangProjectile, WoodenBoomerangShardProjectile, YoyoProjectile, ZombieArmGrabProjectile
+- GlobalItem (40): BeeKeeperGlobalItem, BladeOfGrassGlobalItem, BloodButchererGlobalItem, BloodyMacheteGlobalItem, BreathingReedGlobalItem, CandyCaneSwordGlobalItem, CombatWrenchGlobalItem, DarkLanceGlobalItem, EnchantedBoomerangGlobalItem, EnchantedSwordGlobalItem, FlailGlobalItem, FlamerangGlobalItem, FruitcakeChakramGlobalItem, GladiusGlobalItem, IceBladeGlobalItem, IceBoomerangGlobalItem, KatanaGlobalItem, LightsBaneGlobalItem, MuramasaGlobalItem, NightsEdgeGlobalItem, OreShortswordGlobalItem, OreSwordGlobalItem, PhasebladeGlobalItem, RottedForkGlobalItem, RulerGlobalItem, ShroomerangGlobalItem, SpearGlobalItem, StarfuryGlobalItem, StormSpearGlobalItem, SwordfishGlobalItem, ThornChakramGlobalItem, TragicUmbrellaGlobalItem, TridentGlobalItem, TrimarangGlobalItem, UmbrellaGlobalItem, VolcanoGlobalItem, WoodenBoomerangGlobalItem, WoodenSwordGlobalItem, YoyoGlobalItem, ZombieArmGlobalItem
+- ModPlayer (29): BeeKeeperPlayer, BladeOfGrassPlayer, BreathingReedPlayer, CandyCaneSwordPlayer, CombatWrenchDrawPlayer, DarkLancePlayer, DashPlayer, EnchantedSwordPlayer, GladiusPlayer, HeldIdleSwordPlayer, ImmunityPlayer, KatanaPlayer, LightsBanePlayer, MeatballPlayer, MuramasaPlayer, NightsEdgePlayer, OreSwordPlayer, PhasebladePlayer, PlayerPullPlayer, RottedForkPlayer, RulerPlayer, StarfuryPlayer, ThrustPlayer, TridentPlayer, UmbrellaPlayer, VolcanoPlayer, WoodenSwordPlayer, YoyoPlayer, ZombieArmPlayer
 - ModSystem (10): DetachedFlares, DetachedTrails, GladiusArt, HeldIdleSwordSystem, MetaballLayers, OreShortswordHighlightArt, ReworkRegistry, RulerArt, Sparks, YoyoRegistry
 - GlobalNPC (7): AmazonSnareNPC, BleedNPC, BloodButchererGripNPC, CarriedNPC, KatanaHitStopNPC, NpcHold, ThrownNPC
 - ModBuff (4): GrapeBuff, LightsBaneImbueBuff, NightsEdgeShadowArmorBuff, SugarRushBuff
@@ -369,12 +371,12 @@ tModLoader/other bases -> project types:
     +ChargeTicks(int)[v] +MinReach:float[v] +MaxReach:float[v] +EllipseWidthRatio:float[v] +ThrowSpeed(int)[v] +ReleaseBlendTicks:int[v] +MinHalfTicks:int[v] +TierDamageMultiplier(int)[v] +HitCooldownTicks:int[v] +SpinWhooshAngle:float[v] +SpinHitPeriodFraction:float[v] +SpinDamageMultiplier(int)[v] +HeadSize:float[v] +SpinRadiusMin:float[v] +SpinRadiusMax:float[v] +SpinRadiusSmoothing:float[v] +SpinOmegaStart(int)[v] +SpinOmegaEnd(int)[v] +SpecialMinReach:float[v] +SpecialMaxReach:float[v] +SpecialPathDamageMultiplier:float[v] +SpecialHangTicks:int[v] +RetractSpeed:float[v] +CatchDistance:float[v] +FailRetractSpeed:float[v] +PixelSize:float[v] +TrailLifeTicks:int[v] +TrailWidth(int)[v] +TrailJitter:float[v] +AfterimageTicks:int[v] +FlashTicks:int[v] +GlowColor(int)[ab] +HotColor(int)[ab] +TintLight(Vector3)[v] +ChainName:string[ab] #Pick<T>(int,T,T,T)[s]
 
 ### Common/Net/
-**IwrNet.cs** uses: CandyCaneSwordPlayer, CandyPickup, IwrPacket
+**IwrNet.cs** uses: CandyCaneSwordPlayer, CandyPickup, IwrPacket, UmbrellaPlayer
   static class IwrNet
     +Start(IwrPacket)[s] +Handle(BinaryReader,int)[s]
 **IwrPacket.cs**
   enum IwrPacket : byte
-    {CandyPickupRequest, CandyPickupGrant, CandyNext}
+    {CandyPickupRequest, CandyPickupGrant, CandyNext, UmbrellaDeflect}
 
 ### Common/Rework/
 **GiveWeaponsCommand.cs** uses: ReworkRegistry, ReworkToggle
@@ -407,6 +409,26 @@ tModLoader/other bases -> project types:
 **VerletRope.cs** uses: IRopeLook
   class VerletRope
     +MainOverride:Color? +AltOverride:Color? +OutlineOverride:Color? +Straight(Vector2,Vector2) +Update(Vector2,Vector2,float,float,float) +Tighten(Vector2,Vector2,float) +TightenAlong(Vector2,IReadOnlyList<Vector2>,Vector2,float) +Draw(Texture2D) +DrawPolyline(Texture2D,IReadOnlyList<Vector2>)
+
+### Common/Umbrella/
+**UmbrellaDeflectedProjectile.cs** uses: DetachedTrails, PixelTrail, UmbrellaHeldProjectile, UmbrellaTrailStyle, UmbrellaTuning
+  class UmbrellaDeflectedProjectile : ModProjectile
+    +Texture:string[ov] +AI()[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
+**UmbrellaFx.cs** uses: CameraShake, MetalSparks, UmbrellaTuning
+  static class UmbrellaFx
+    +Windup(Vector2)[s] +Pop(UmbrellaTuning,Vector2,Vector2,float)[s] +Fold(UmbrellaTuning,Vector2)[s] +Glide(UmbrellaTuning,Vector2,Vector2,float)[s] +Deflect(UmbrellaTuning,Vector2,Vector2)[s] +TombThud(Vector2,float)[s] +TombShatter(Vector2)[s]
+**UmbrellaPlayer.cs** uses: HeldAim, IwrNet, IwrPacket, ReworkToggle, TragicUmbrellaHeldProjectile, TragicUmbrellaTombProjectile, UmbrellaDeflectedProjectile, UmbrellaFx, UmbrellaHeldProjectile, UmbrellaProjectile, UmbrellaTuning
+  class UmbrellaPlayer : ModPlayer
+    +OpenHeld:bool +Find(Player)[s] +SlowStrength(Player,UmbrellaTuning,float)[s] +PreUpdateMovement()[ov] +PostUpdate()[ov] +CanBeHitByProjectile(Projectile)[ov] +ReadDeflect(BinaryReader,int)[s] +UpdateDead()[ov] +OnEnterWorld()[ov] +HideDrawLayers(PlayerDrawSet)[ov]
+**UmbrellaProjectile.cs** uses: HeldAim, HeldSwordPose, IBehindHandDrawer, PixelLine, ReworkToggle, SegmentHit, UmbrellaFx, UmbrellaPlayer, UmbrellaTuning
+  abstract class UmbrellaProjectile : ModProjectile, IBehindHandDrawer
+    +Closed:int[c] +Opening:int[c] +Open:int[c] +Closing:int[c] +Tune:UmbrellaTuning[ab] +ItemType:int[ab] #ClosedHeadPath:string[ab] #OpenHeadPath:string[ab] #ClosedStickPath:string[ab] #OpenStickPath:string[ab] +Texture:string[ov] +State:int +Aim:float +OpeningTicks:int +ClosingTicks:int +Kick(float) +HitLines(Player,float,float,out Vector2,out Vector2,out Vector2,out Vector2) +Touches(Rectangle,Player,float,float) +ShouldUpdatePosition()[ov] +CanDamage()[ov] +CanCutTiles()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
+**UmbrellaTrailStyle.cs** uses: PixelTrailStyle, UmbrellaTuning
+  class UmbrellaTrailStyle : PixelTrailStyle
+    +LifeTicks:int[ov] +GetWidth(int,float)[ov] +GetColor(int,float)[ov]
+**UmbrellaTuning.cs**
+  class UmbrellaTuning
+    +OpenDamageMult:float[v] +OpenKnockbackMult:float[v] +DeflectDamageMult:float[v] +DeflectMinDamageMult:float[v] +CanopyDistance:float[v] +CanopyHalfWidth:float[v] +CanopyThickness:float[v] +ShaftThickness:float[v] +HitStartGrow:float[v] +ShowHitboxDebug:bool[v] +AnticipationTicks:int[v] +ExpandTicks:int[v] +ExpandLingerTicks:int[v] +CloseFlareTicks:int[v] +CloseFoldTicks:int[v] +ReopenUseTimeMult:float[v] +DeflectDuringAnticipation:bool[v] +SlowestFallSpeed:float[v] +NoSlowAngleDeg:float[v] +BrakePerTick:float[v] +DeflectSpeedMult:float[v] +DeflectMinSpeed:float[v] +DeflectMaxSpeed:float[v] +DeflectMaxSize:int[v] +DeflectedLifeTicks:int[v] +DeflectShake:float[v] +GripPoint:Vector2[v] +HeadPivot:Vector2[v] +DrawScale:float[v] +AnticAcross:float[v] +AnticAlong:float[v] +AnticPullPx:float[v] +PopStartAcross:float[v] +PopStartAlong:float[v] +PopOvershoot:float[v] +PopThrustPx:float[v] +FlareAcross:float[v] +FlareAlong:float[v] +FoldStartAcross:float[v] +FoldStartAlong:float[v] +SpringStiffness:float[v] +SpringDamping:float[v] +EquipKick:float[v] +ClosedKick:float[v] +OpenedKick:float[v] +DeflectKick:float[v] +JumpKick:float[v] +LandKickPerSpeed:float[v] +FlutterAmount:float[v] +FlutterRate:float[v] +AimStiffness:float[v] +AimDamping:float[v] +OpenDust:int[v] +OpenDustCount:int[v] +SparkColor:Color[v] +TrailColor:Color[v] +TrailWidth:float[v] +TrailLifeTicks:int[v]
 
 ### Content/Buffs/
 **GrapeBuff.cs**
@@ -1428,6 +1450,28 @@ tModLoader/other bases -> project types:
 **RulerTuning.cs** uses: ThrustChain, ThrustPalette, ThrustTimeline
   static class RulerTuning
     +DamageMultiplier:float[s] +HitWidth:float[s] +HitStartScale:float[s] +HitLengthScale:float[s] +ShowHitbox:bool[s] +Stabs:int[s] +WindupTicks:int[s] +ThrustTicks:int[s] +HoldTicks:int[s] +RecoverTicks:int[s] +PullBack:float[s] +EasePower:float[s] +GapTicks:int[s] +SpreadDeg:float[s] +CooldownTicks:int[s] +Reach:float[s] +RulerScale:float[s] +GripPixels:float[s] +ArtWidth:int[s] +CapHeight:int[s] +BodyHeight:int[s] +BottomHeight:int[s] +FallbackEnd:Color[s] +FallbackBody:Color[s] +StartSections:int[s] +MinSections:int[s] +MaxSections:int[s] +HitsPerSection:int[s] +ResetOnDeath:bool[s] +GrowFlashTicks:int[s] +GrowFlashOpacity:float[s] +GrowSoundVolume:float[s] +GrowPitchStart:float[s] +GrowPitchStep:float[s] +GrowSparkles:int[s] +GrowChips:int[s] +BreakSections:int[s] +BreakOnlyWhileHeld:bool[s] +BreakChips:int[s] +BreakSoundVolume:float[s] +BreakSoundPitch:float[s] +FragmentDamageMultiplier:float[s] +FragmentKnockback:float[s] +FragmentHitCooldownTicks:int[s] +FragmentHurtsWhileFalling:bool[s] +FragmentLifeTicks:int[s] +FragmentLifeVariance:int[s] +FragmentBlinkTicks:int[s] +FragmentMaxPerPlayer:int[s] +FragmentStyles:int[s] +FragmentCellSize:int[s] +FragmentBoxPx:int[s] +FragmentLaunchSideMin:float[s] +FragmentLaunchSideMax:float[s] +FragmentLaunchUpMin:float[s] +FragmentLaunchUpMax:float[s] +FragmentGravity:float[s] +FragmentMaxFallSpeed:float[s] +FragmentAirDrag:float[s] +FragmentSpin:float[s] +FragmentBounceDamp:float[s] +FragmentRestSpeed:float[s] +FragmentGroundFriction:float[s] +FragmentSettle:float[s] +FragmentHitChips:int[s] +FragmentBreakChips:int[s] +FallbackFragment:Color[s] +ChipDust:int[s] +SparkleDust:int[s] +GrowSound:SoundStyle[s] +BreakSound:SoundStyle[s] +FragmentBreakSound:SoundStyle[s] +FragmentBreakSoundVolume:float[s] +FragmentBreakSoundPitch:float[s] +Palette:ThrustPalette[s] +FlareColor:Color[s] +HighlightArtAngleDeg:float[s] +HighlightOffset:float[s] +HighlightTicks:int[s] +HighlightFadePower:float[s] +HighlightScaleStart:float[s] +HighlightScaleEnd:float[s] +HighlightColor:Color[s] +HighlightOpacity:float[s] +HighlightAdditive:bool[s] +Chain()[s]
+
+### Content/Weapons/Melee/PreHardmode/Shortsword/TragicUmbrella/
+**TragicUmbrellaGlobalItem.cs** uses: ReworkToggle, UmbrellaPlayer
+  class TragicUmbrellaGlobalItem : GlobalItem
+    +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +ModifyTooltips(Item,List<TooltipLine>)[ov]
+**TragicUmbrellaHeldProjectile.cs** uses: TragicUmbrellaTuning, UmbrellaProjectile, UmbrellaTuning
+  class TragicUmbrellaHeldProjectile : UmbrellaProjectile
+    +SharedTune:TragicUmbrellaTuning[s] +Tune:UmbrellaTuning[ov] +ItemType:int[ov] #ClosedHeadPath:string[ov] #OpenHeadPath:string[ov] #ClosedStickPath:string[ov] #OpenStickPath:string[ov]
+**TragicUmbrellaTombProjectile.cs** uses: DetachedTrails, PixelTrail, TragicUmbrellaHeldProjectile, TragicUmbrellaTuning, UmbrellaFx, UmbrellaTrailStyle
+  class TragicUmbrellaTombProjectile : ModProjectile
+    +Styles:int[s] +Texture:string[ov] +AI()[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnTileCollide(Vector2)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
+**TragicUmbrellaTuning.cs** uses: UmbrellaTuning
+  class TragicUmbrellaTuning : UmbrellaTuning
+    +TombDamageMult:float[v] +TombPierce:int[v] +TombHitCooldown:int[v] +GripPoint:Vector2[ov] +HeadPivot:Vector2[ov] +TombSize:int[v] +TombSpeedMult:float[v] +TombLift:float[v] +TombGravity:float[v] +TombMaxFall:float[v] +TombBounce:float[v] +TombWallBounce:float[v] +TombRollFriction:float[v] +TombLifeTicks:int[v] +OpenDust:int[ov] +SparkColor:Color[ov] +TrailColor:Color[ov] +TrailWidth:float[ov]
+
+### Content/Weapons/Melee/PreHardmode/Shortsword/Umbrella/
+**UmbrellaGlobalItem.cs** uses: ReworkToggle, UmbrellaPlayer
+  class UmbrellaGlobalItem : GlobalItem
+    +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +ModifyTooltips(Item,List<TooltipLine>)[ov]
+**UmbrellaHeldProjectile.cs** uses: UmbrellaProjectile, UmbrellaTuning
+  class UmbrellaHeldProjectile : UmbrellaProjectile
+    +SharedTune:UmbrellaTuning[s] +Tune:UmbrellaTuning[ov] +ItemType:int[ov] #ClosedHeadPath:string[ov] #OpenHeadPath:string[ov] #ClosedStickPath:string[ov] #OpenStickPath:string[ov]
 
 ### Content/Weapons/Melee/PreHardmode/Spears/DarkLance/
 **DarkLanceBlastProjectile.cs** uses: AreaEffect, DarkLanceFx, DarkLanceTuning, IceFx, RemoteHitTracker, ThrustFx, ThrustPalette

@@ -31,6 +31,7 @@ when i say normal particles i mean the vanilla particles
 
 ## Progress
 
+- [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patch U1 applied, untested)
 - [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) tested 2026-12-11, passed; patch M1b (sparks on impact, platforms above the cursor passed through, wall bounce; the last two also on the Phaseblades) tested, passed; patch M2 (latch, frenzy, snap, bleed, trail) tested, passed; patch M2b (tip points away from the player, in-and-out shake) applied, untested.
 - [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius; patch 3 applied, untested: sparks take the hit flare's color)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
@@ -1881,3 +1882,20 @@ States 2 (latched) and 4 (snap return). Only a hit from the outbound flight latc
 M1b and M2 passed testing. While latched the tip now points from the player's center toward the contact point, taken once at the hit (synced as `velocity`; `ShouldUpdatePosition` is false while latched). The frenzy shake slides along the blade only (`FrenzyShakePx`; `FrenzyShakeDeg` removed). The ground implant shake is unchanged.
 
 Next prompt for a new chat: "Bloody Machete (docs/ROADMAP.md section 36): M2b test results: <paste>. Then write the tooltip."
+
+## 37. Umbrella and Tragic Umbrella (vanilla `ItemID.Umbrella`, `ItemID.TragicUmbrella`, Shortsword) [patch U1 applied 2026-12-11, untested]
+### Design
+- Head + stick. Held = closed, pointing at the cursor. Holding left click opens it and keeps it open. No stab.
+- Slow fall by aim: slowest straight up, none sideways or below. Any slowing = no fall damage.
+- While it pops open it damages and knocks back enemies and deflects enemy projectiles coming at the player. Held open it does neither.
+- A short wait (item use time) after closing before it can reopen.
+- Tragic: separate open/closed stick sprites; a deflected projectile is replaced by a tombstone that is thrown back, rolls like a boulder and shatters (no grave placed).
+- Squash, stretch and anticipation on every movement.
+### Multiplayer design
+Owner decides. Held projectile: ai[0] state (0 closed, 1 opening, 2 open, 3 closing), ai[1] aim. Every machine animates from those. Deflect: the owner removes the enemy projectile locally, spawns the returned one (player-owned), sends `UmbrellaDeflect`; the server removes the original and relays it.
+### As built
+Shared code in `Common/Umbrella/`; per weapon folders under `Shortsword/`. Vanilla slow fall only runs for `holdStyle` 2, so setting `ItemHoldStyleID.None` removes it. Deflecting also works during the anticipation squash (`DeflectDuringAnticipation`). Art: all PNGs on one canvas, upright (46x54, Tragic 50x54), in each weapon's folder; `GripPoint` and `HeadPivot` are tuning values.
+### Test checklist
+Closed pose all angles, both facings, flipped gravity; open/close/tap/hold; spam clicking; fall at up, 45 degrees, sideways, down (damage only the last two); no slow fall while closed; enemies knocked away once per opening; arrows, lasers, water bolts deflected; tombstones bounce, roll, shatter; sprite alignment; rework toggle off = vanilla; two players on a server see states, deflects and one set of damage numbers.
+
+Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U1 test results: <paste>."

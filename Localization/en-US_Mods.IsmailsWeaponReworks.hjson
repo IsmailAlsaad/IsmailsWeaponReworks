@@ -117,6 +117,10 @@ Projectiles: {
 	CombatWrenchProjectile.DisplayName: Combat Wrench Projectile
 	CombatWrenchSwingProjectile.DisplayName: Combat Wrench Swing Projectile
 	BreathingReedBubbleProjectile.DisplayName: Breathing Reed Bubble Projectile
+	UmbrellaDeflectedProjectile.DisplayName: Umbrella Deflected Projectile
+	TragicUmbrellaHeldProjectile.DisplayName: Tragic Umbrella Held Projectile
+	TragicUmbrellaTombProjectile.DisplayName: Tragic Umbrella Tomb Projectile
+	UmbrellaHeldProjectile.DisplayName: Umbrella Held Projectile
 }
 
 Configs: {
