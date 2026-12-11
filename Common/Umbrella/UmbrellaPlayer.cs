@@ -156,6 +156,10 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                 sinceSync = 0;
             }
 
+            // Once per opening, on the tick the canopy pops.
+            if (next == UmbrellaProjectile.Opening && clock == tune.AnticipationTicks && tune is TragicUmbrellaTuning tragic)
+                TombShot(umbrella, tragic, aim);
+
             if (next == UmbrellaProjectile.Opening && (tune.DeflectDuringAnticipation || clock >= tune.AnticipationTicks))
                 Deflect(umbrella, aim);
         }
@@ -200,22 +204,22 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         {
             UmbrellaTuning tune = umbrella.Tune;
             Vector2 contact = p.Center;
-            float speed = MathHelper.Clamp(p.velocity.Length() * p.MaxUpdates * tune.DeflectSpeedMult, tune.DeflectMinSpeed, tune.DeflectMaxSpeed);
-            Vector2 back = -p.velocity.SafeNormalize(Vector2.UnitX) * speed;
+            Vector2 back = Bounce(p.velocity, HeldAim.ToWorldDirection(Player, umbrella.Aim), tune);
             int weapon = Player.GetWeaponDamage(Player.HeldItem);
             int damage = (int)Math.Max(weapon * tune.DeflectMinDamageMult, p.damage * tune.DeflectDamageMult);
             float knockback = Player.GetWeaponKnockback(Player.HeldItem);
-            IEntitySource source = Player.GetSource_ItemUse(Player.HeldItem);
 
             if (umbrella.ItemType == ItemID.TragicUmbrella)
             {
-                Projectile.NewProjectile(source, contact, back, ModContent.ProjectileType<TragicUmbrellaTombProjectile>(), damage, knockback,
-                    Player.whoAmI, Main.rand.Next(TragicUmbrellaTombProjectile.Styles));
+                float speed = MathHelper.Clamp(back.Length() * p.MaxUpdates * tune.DeflectSpeedMult, tune.DeflectMinSpeed, tune.DeflectMaxSpeed);
+                Projectile.NewProjectile(Player.GetSource_ItemUse(Player.HeldItem), contact, back.SafeNormalize(Vector2.UnitX) * speed,
+                    ModContent.ProjectileType<TragicUmbrellaTombProjectile>(), damage, knockback, Player.whoAmI, Main.rand.Next(TragicUmbrellaTombProjectile.Styles));
             }
             else
             {
-                Projectile.NewProjectile(source, contact, back, ModContent.ProjectileType<UmbrellaDeflectedProjectile>(), damage, knockback,
-                    Player.whoAmI, p.type, p.rotation - p.velocity.ToRotation(), p.frame);
+                // The same projectile type with the same state, so it keeps its own physics (UmbrellaDeflectedGlobalProjectile).
+                Projectile.NewProjectile(new UmbrellaDeflectSource(Player, Player.HeldItem, p), contact, back, p.type, damage, knockback,
+                    Player.whoAmI, p.ai[0], p.ai[1], p.ai[2]);
             }
 
             umbrella.Kick(tune.DeflectKick);
@@ -225,6 +229,30 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             if (Main.netMode == NetmodeID.MultiplayerClient)
                 Send(p.owner, p.identity, Player.whoAmI, contact, -1);
             p.active = false;
+        }
+
+        // Mirrors the velocity off the canopy, which faces along the aim; the speed stays the same. A hit from the side or
+        // behind the canopy's face is sent straight back.
+        static Vector2 Bounce(Vector2 velocity, Vector2 facing, UmbrellaTuning tune)
+        {
+            float into = Vector2.Dot(velocity, facing);
+            if (!tune.DeflectMirrorBounce || into >= 0f)
+                return -velocity;
+            return velocity - 2f * into * facing;
+        }
+
+        // The Tragic Umbrella sometimes spits a tombstone just by opening.
+        void TombShot(UmbrellaProjectile umbrella, TragicUmbrellaTuning tune, float aim)
+        {
+            if (Main.rand.NextFloat() >= tune.TombShotChance)
+                return;
+            umbrella.HitLines(Player, aim, 1f, out _, out Vector2 center, out _, out _);
+            if (!Collision.CanHitLine(Player.Center, 1, 1, center, 1, 1))
+                center = Player.Center; // not inside a wall
+            int damage = Math.Max(1, (int)(Player.GetWeaponDamage(Player.HeldItem) * tune.TombShotDamageMult));
+            Projectile.NewProjectile(Player.GetSource_ItemUse(Player.HeldItem), center, HeldAim.ToWorldDirection(Player, aim) * tune.TombShotSpeed,
+                ModContent.ProjectileType<TragicUmbrellaTombProjectile>(), damage, Player.GetWeaponKnockback(Player.HeldItem),
+                Player.whoAmI, Main.rand.Next(TragicUmbrellaTombProjectile.Styles));
         }
 
         // A late sync from the server can bring a deflected projectile back for a moment.

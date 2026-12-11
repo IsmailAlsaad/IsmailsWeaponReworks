@@ -59,7 +59,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(SoundID.NPCHit4 with { Pitch = 0.35f }, contact);
+            //SoundEngine.PlaySound(SoundID.NPCHit4 with { Pitch = 0.35f }, contact);
             SoundEngine.PlaySound(SoundID.Item56 with { Volume = 0.5f }, contact);
             MetalSparks.Burst(contact, holder, tune.SparkColor);
             CameraShake.Punch(contact, tune.DeflectShake, 12, "UmbrellaDeflect");

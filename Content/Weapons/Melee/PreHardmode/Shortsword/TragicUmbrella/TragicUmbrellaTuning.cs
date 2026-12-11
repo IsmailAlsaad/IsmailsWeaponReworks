@@ -11,6 +11,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Trag
         public virtual float TombDamageMult => 1.25f;       // on top of the deflect damage
         public virtual int TombPierce => 5;                 // enemy hits before it breaks
         public virtual int TombHitCooldown => 20;
+        public virtual float TombShotDamageMult => 1f;      // the tombstone spat on opening, times the item's damage (TombDamageMult applies too)
+        public virtual float TombShotChance => 1f / 3f;     // per opening
+        public virtual float TombShotSpeed => 14f;
+        public override float OpenKnockbackMult => 4f;
 
         // ---------------- HITBOX ----------------
         public override Vector2 GripPoint => new Vector2(28f, 53f);

@@ -12,7 +12,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
     {
         // ---------------- DAMAGE ----------------
         public virtual float OpenDamageMult => 1f;          // the opening burst, times the item's damage
-        public virtual float OpenKnockbackMult => 2.4f;     // times the item's knockback
+        public virtual float OpenKnockbackMult => 2.5f;     // times the item's knockback
         public virtual float DeflectDamageMult => 2f;       // a deflected projectile: times the enemy projectile's own damage number
         public virtual float DeflectMinDamageMult => 1f;    // but never below this times the item's damage
 
@@ -39,11 +39,12 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         public virtual float BrakePerTick => 0.9f;          // how fast a fast fall is braked
 
         // ---------------- DEFLECT ----------------
-        public virtual float DeflectSpeedMult => 1.3f;
+        public virtual bool DeflectMirrorBounce => true;    // true = angled off the canopy, false = straight back
+        public virtual float DeflectSpeedMult => 1.3f;      // these three: only the Tragic tombstone; other projectiles keep their speed
         public virtual float DeflectMinSpeed => 8f;
         public virtual float DeflectMaxSpeed => 22f;
         public virtual int DeflectMaxSize => 160;            // bigger enemy projectiles go through
-        public virtual int DeflectedLifeTicks => 240;
+        public virtual int DeflectedLifeTicks => 240;       // a bounced projectile lives at least this long
         public virtual float DeflectShake => 4f;
 
         // ---------------- SPRITE ----------------

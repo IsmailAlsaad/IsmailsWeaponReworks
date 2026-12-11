@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-11 | 492 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-11 | 493 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(63) DetachedTrails(46) CameraShake(45) YoyoTuning(39) RemoteHitTracker(36) HeldSwordPose(33) ThrustPalette(30) HeldAim(26) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(20) YoyoFx(18) PixelTrailStyle(18) SweepFade(17) SweepTrail(16) ThrustPlayer(15) ThrustChain(15) PixelLine(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15)
+ReworkToggle(63) DetachedTrails(47) CameraShake(45) YoyoTuning(39) RemoteHitTracker(36) HeldSwordPose(33) ThrustPalette(30) HeldAim(26) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(21) YoyoFx(18) PixelTrailStyle(18) SweepFade(17) SweepTrail(16) ThrustPlayer(15) ThrustChain(15) PixelLine(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15)
 
 ## Inheritance
 Project bases -> derived:
@@ -67,6 +67,8 @@ tModLoader/other bases -> project types:
 - ModBuff (4): GrapeBuff, LightsBaneImbueBuff, NightsEdgeShadowArmorBuff, SugarRushBuff
 - PlayerDrawLayer (2): BehindHandLayer, BladeOfGrassVineLayer
 - ConfigElement (1): ReworkGridElement
+- EntitySource_ItemUse (1): UmbrellaDeflectSource
+- GlobalProjectile (1): UmbrellaDeflectedGlobalProjectile
 - Mod (1): IsmailsWeaponReworks
 - ModCommand (1): GiveWeaponsCommand
 - ModConfig (1): ReworksToggleConfig
@@ -411,13 +413,18 @@ tModLoader/other bases -> project types:
     +MainOverride:Color? +AltOverride:Color? +OutlineOverride:Color? +Straight(Vector2,Vector2) +Update(Vector2,Vector2,float,float,float) +Tighten(Vector2,Vector2,float) +TightenAlong(Vector2,IReadOnlyList<Vector2>,Vector2,float) +Draw(Texture2D) +DrawPolyline(Texture2D,IReadOnlyList<Vector2>)
 
 ### Common/Umbrella/
+**UmbrellaDeflectedGlobalProjectile.cs** uses: DetachedTrails, PixelTrail, UmbrellaHeldProjectile, UmbrellaTrailStyle, UmbrellaTuning
+  class UmbrellaDeflectSource : EntitySource_ItemUse
+    +Original:Projectile
+  class UmbrellaDeflectedGlobalProjectile : GlobalProjectile
+    +InstancePerEntity:bool[ov] +Deflected:bool +OnSpawn(Projectile,IEntitySource)[ov] +PreAI(Projectile)[ov] +PostAI(Projectile)[ov] +PreDraw(Projectile,ref Color)[ov] +OnKill(Projectile,int)[ov] +SendExtraAI(Projectile,BitWriter,BinaryWriter)[ov] +ReceiveExtraAI(Projectile,BitReader,BinaryReader)[ov]
 **UmbrellaDeflectedProjectile.cs** uses: DetachedTrails, PixelTrail, UmbrellaHeldProjectile, UmbrellaTrailStyle, UmbrellaTuning
   class UmbrellaDeflectedProjectile : ModProjectile
     +Texture:string[ov] +AI()[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
 **UmbrellaFx.cs** uses: CameraShake, MetalSparks, UmbrellaTuning
   static class UmbrellaFx
     +Windup(Vector2)[s] +Pop(UmbrellaTuning,Vector2,Vector2,float)[s] +Fold(UmbrellaTuning,Vector2)[s] +Glide(UmbrellaTuning,Vector2,Vector2,float)[s] +Deflect(UmbrellaTuning,Vector2,Vector2)[s] +TombThud(Vector2,float)[s] +TombShatter(Vector2)[s]
-**UmbrellaPlayer.cs** uses: HeldAim, IwrNet, IwrPacket, ReworkToggle, TragicUmbrellaHeldProjectile, TragicUmbrellaTombProjectile, UmbrellaDeflectedProjectile, UmbrellaFx, UmbrellaHeldProjectile, UmbrellaProjectile, UmbrellaTuning
+**UmbrellaPlayer.cs** uses: HeldAim, IwrNet, IwrPacket, ReworkToggle, TragicUmbrellaHeldProjectile, TragicUmbrellaTombProjectile, TragicUmbrellaTuning, UmbrellaDeflectSource, UmbrellaFx, UmbrellaHeldProjectile, UmbrellaProjectile, UmbrellaTuning
   class UmbrellaPlayer : ModPlayer
     +OpenHeld:bool +Find(Player)[s] +SlowStrength(Player,UmbrellaTuning,float)[s] +PreUpdateMovement()[ov] +PostUpdate()[ov] +CanBeHitByProjectile(Projectile)[ov] +ReadDeflect(BinaryReader,int)[s] +UpdateDead()[ov] +OnEnterWorld()[ov] +HideDrawLayers(PlayerDrawSet)[ov]
 **UmbrellaProjectile.cs** uses: HeldAim, HeldSwordPose, IBehindHandDrawer, PixelLine, ReworkToggle, SegmentHit, UmbrellaFx, UmbrellaPlayer, UmbrellaTuning
@@ -428,7 +435,7 @@ tModLoader/other bases -> project types:
     +LifeTicks:int[ov] +GetWidth(int,float)[ov] +GetColor(int,float)[ov]
 **UmbrellaTuning.cs**
   class UmbrellaTuning
-    +OpenDamageMult:float[v] +OpenKnockbackMult:float[v] +DeflectDamageMult:float[v] +DeflectMinDamageMult:float[v] +CanopyDistance:float[v] +CanopyHalfWidth:float[v] +CanopyThickness:float[v] +ShaftThickness:float[v] +HitStartGrow:float[v] +ShowHitboxDebug:bool[v] +AnticipationTicks:int[v] +ExpandTicks:int[v] +ExpandLingerTicks:int[v] +CloseFlareTicks:int[v] +CloseFoldTicks:int[v] +ReopenUseTimeMult:float[v] +DeflectDuringAnticipation:bool[v] +SlowestFallSpeed:float[v] +NoSlowAngleDeg:float[v] +BrakePerTick:float[v] +DeflectSpeedMult:float[v] +DeflectMinSpeed:float[v] +DeflectMaxSpeed:float[v] +DeflectMaxSize:int[v] +DeflectedLifeTicks:int[v] +DeflectShake:float[v] +GripPoint:Vector2[v] +HeadPivot:Vector2[v] +DrawScale:float[v] +AnticAcross:float[v] +AnticAlong:float[v] +AnticPullPx:float[v] +PopStartAcross:float[v] +PopStartAlong:float[v] +PopOvershoot:float[v] +PopThrustPx:float[v] +FlareAcross:float[v] +FlareAlong:float[v] +FoldStartAcross:float[v] +FoldStartAlong:float[v] +SpringStiffness:float[v] +SpringDamping:float[v] +EquipKick:float[v] +ClosedKick:float[v] +OpenedKick:float[v] +DeflectKick:float[v] +JumpKick:float[v] +LandKickPerSpeed:float[v] +FlutterAmount:float[v] +FlutterRate:float[v] +AimStiffness:float[v] +AimDamping:float[v] +OpenDust:int[v] +OpenDustCount:int[v] +SparkColor:Color[v] +TrailColor:Color[v] +TrailWidth:float[v] +TrailLifeTicks:int[v]
+    +OpenDamageMult:float[v] +OpenKnockbackMult:float[v] +DeflectDamageMult:float[v] +DeflectMinDamageMult:float[v] +CanopyDistance:float[v] +CanopyHalfWidth:float[v] +CanopyThickness:float[v] +ShaftThickness:float[v] +HitStartGrow:float[v] +ShowHitboxDebug:bool[v] +AnticipationTicks:int[v] +ExpandTicks:int[v] +ExpandLingerTicks:int[v] +CloseFlareTicks:int[v] +CloseFoldTicks:int[v] +ReopenUseTimeMult:float[v] +DeflectDuringAnticipation:bool[v] +SlowestFallSpeed:float[v] +NoSlowAngleDeg:float[v] +BrakePerTick:float[v] +DeflectMirrorBounce:bool[v] +DeflectSpeedMult:float[v] +DeflectMinSpeed:float[v] +DeflectMaxSpeed:float[v] +DeflectMaxSize:int[v] +DeflectedLifeTicks:int[v] +DeflectShake:float[v] +GripPoint:Vector2[v] +HeadPivot:Vector2[v] +DrawScale:float[v] +AnticAcross:float[v] +AnticAlong:float[v] +AnticPullPx:float[v] +PopStartAcross:float[v] +PopStartAlong:float[v] +PopOvershoot:float[v] +PopThrustPx:float[v] +FlareAcross:float[v] +FlareAlong:float[v] +FoldStartAcross:float[v] +FoldStartAlong:float[v] +SpringStiffness:float[v] +SpringDamping:float[v] +EquipKick:float[v] +ClosedKick:float[v] +OpenedKick:float[v] +DeflectKick:float[v] +JumpKick:float[v] +LandKickPerSpeed:float[v] +FlutterAmount:float[v] +FlutterRate:float[v] +AimStiffness:float[v] +AimDamping:float[v] +OpenDust:int[v] +OpenDustCount:int[v] +SparkColor:Color[v] +TrailColor:Color[v] +TrailWidth:float[v] +TrailLifeTicks:int[v]
 
 ### Content/Buffs/
 **GrapeBuff.cs**
@@ -1463,7 +1470,7 @@ tModLoader/other bases -> project types:
     +Styles:int[s] +Texture:string[ov] +AI()[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnTileCollide(Vector2)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
 **TragicUmbrellaTuning.cs** uses: UmbrellaTuning
   class TragicUmbrellaTuning : UmbrellaTuning
-    +TombDamageMult:float[v] +TombPierce:int[v] +TombHitCooldown:int[v] +GripPoint:Vector2[ov] +HeadPivot:Vector2[ov] +TombSize:int[v] +TombSpeedMult:float[v] +TombLift:float[v] +TombGravity:float[v] +TombMaxFall:float[v] +TombBounce:float[v] +TombWallBounce:float[v] +TombRollFriction:float[v] +TombLifeTicks:int[v] +OpenDust:int[ov] +SparkColor:Color[ov] +TrailColor:Color[ov] +TrailWidth:float[ov]
+    +TombDamageMult:float[v] +TombPierce:int[v] +TombHitCooldown:int[v] +TombShotDamageMult:float[v] +TombShotChance:float[v] +TombShotSpeed:float[v] +OpenKnockbackMult:float[ov] +GripPoint:Vector2[ov] +HeadPivot:Vector2[ov] +TombSize:int[v] +TombSpeedMult:float[v] +TombLift:float[v] +TombGravity:float[v] +TombMaxFall:float[v] +TombBounce:float[v] +TombWallBounce:float[v] +TombRollFriction:float[v] +TombLifeTicks:int[v] +OpenDust:int[ov] +SparkColor:Color[ov] +TrailColor:Color[ov] +TrailWidth:float[ov]
 
 ### Content/Weapons/Melee/PreHardmode/Shortsword/Umbrella/
 **UmbrellaGlobalItem.cs** uses: ReworkToggle, UmbrellaPlayer
