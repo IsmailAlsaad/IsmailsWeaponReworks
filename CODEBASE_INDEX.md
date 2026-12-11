@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-11 | 472 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-11 | 473 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -46,7 +46,7 @@ Project bases -> derived:
 - NightsEdgeBlobStyle: NightsEdgeBurstStyle, NightsEdgeEdgeStyle, NightsEdgeFlameStyle
 - PixelTrailStyle: ArcBoltStyle, BloodButchererJawTrailStyle, CombatWrenchTrailStyle, DarkLanceOrbTrailStyle, DarkLanceStrikeTrailStyle, EtherealBeamTrailStyle, FlailTrailStyle, FlamingMaceTrailStyle, HiveFiveTrailStyle, MaceShardTrailStyle, MoltenTrailStyle, NightsEdgeWaveTipTrailStyle, SunfuryTrailStyle
 - PopTheClutchTrick: CascadeTrick, ValorTrick
-- SparkStyle: OreSwordSparkStyle
+- SparkStyle: MetalSparkStyle, OreSwordSparkStyle
 - SweepTrailStyle: BeeKeeperSweepTrailStyle, BloodButchererSpinTrailStyle, ChargedBladeTrailStyle, CombatWrenchSweepTrailStyle, EnchantedSwordSweepTrailStyle, IceBladeTrailStyle, KatanaSweepTrailStyle, MuramasaSweepTrailStyle, PhasebladeSweepTrailStyle, RottedForkJavelinTrailStyle, StarfurySweepTrailStyle, ThrustTrailStyle, VolcanoSweepTrailStyle
 - VolcanoDripStyle: VolcanoBurstStyle
 - WalkTheDogTrick: AmazonWalkTheDogTrick, WoodenYoyoTrick
@@ -206,6 +206,13 @@ tModLoader/other bases -> project types:
     +Position:Vector2 +Velocity:Vector2 +Age:int +Life:int +Size:float +Wobble:float
   abstract class MetaballStyle
     +Grid:float[v] +Merge:float[v] +OutlineWidth:float[v] +Bands:int[v] +GlowStrength:float[v] +EdgeCool:float[v] +MaxParticles:int[v] +DrawInProjectile:bool[v] +Rise:float[v] +Drag:float[v] +Wobble:float[v] +SizeOverLife(float)[v] +HeatOverLife(float)[v] +GetFill(float)[ab] +GetOutline()[ab] +GetGlow()[v] +Step(MetaballParticle)[v]
+**MetalSparks.cs** uses: SparkStyle, SparkTileMode, Sparks
+  static class MetalSparkTuning
+    +SparkCount:int[s] +SparkMinSpeed:float[s] +SparkMaxSpeed:float[s] +SparkSpreadDegrees:float[s] +SparkUpBias:float[s] +SparkLength:float[s] +SparkThickness:float[s] +SparkLifeTicks:int[s] +SparkGravity:float[s] +SparkDrag:float[s] +SparkStretchPerSpeed:float[s] +SparkBounciness:float[s] +SparkLight:float[s] +SparkStartColor:Color[s] +SparkHotColor:Color[s] +SparkEndColor:Color[s] +SparkMetalTint:float[s]
+  class MetalSparkStyle : SparkStyle
+    +Length:float[ov] +Thickness:float[ov] +LifeTicks:int[ov] +Gravity:float[ov] +Drag:float[ov] +Stretch:bool[ov] +StretchPerSpeed:float[ov] +TileMode:SparkTileMode[ov] +Bounciness:float[ov] +Light:float[ov] +ColorOverLife(Color,float)[ov]
+  static class MetalSparks
+    +Burst(Vector2,Vector2,Color)[s]
 **NpcHold.cs**
   class NpcHold : GlobalNPC
     +InstancePerEntity:bool[ov] +HoldTick:long +Held:bool +Hold(NPC)[s] +PreAI(NPC)[ov] +PostAI(NPC)[ov]
@@ -995,7 +1002,7 @@ tModLoader/other bases -> project types:
     +Grid:float[ov] +LifeTicks:int[ov] +Layers:int[ov] +GetWidth(int,float)[ov] +GetColor(int,float)[ov]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/OreSwords/
-**OreSwordBladeProjectile.cs** uses: ChargedBladePose, ChargedBladeProjectile, ChargedBladeTrailStyle, Contact, DetachedFlares, FlareParticleSet, IChargedBladeTuning, OreSpec, OreSwordBladeTune, OreSwordFlareStyle, OreSwordFx, OreSwordMetals, OreSwordSparkStyle, OreSwordSweepTrailStyle, OreSwordTuning, Sparks, WoodenSwordFx
+**OreSwordBladeProjectile.cs** uses: ChargedBladePose, ChargedBladeProjectile, ChargedBladeTrailStyle, Contact, DetachedFlares, FlareParticleSet, IChargedBladeTuning, MetalSparks, OreSpec, OreSwordBladeTune, OreSwordFlareStyle, OreSwordFx, OreSwordMetals, OreSwordSweepTrailStyle, OreSwordTuning, WoodenSwordFx
   class OreSwordBladeProjectile : ChargedBladeProjectile
     +Texture:string[ov] #Tune:IChargedBladeTuning[ov] #ItemType:int[ov] #SpriteAsset:Asset<Texture2D>[ov] +OnSpawn(IEntitySource)[ov] #OwnerCharge(Player)[ov] #AddOwnerCharge(Player,float)[ov] #DrawsTrail:bool[ov] #CreateTrailStyle()[ov] #StabAvailable(Player)[ov] #OnStabImpacted(Player)[ov] #FxPlaySwing(Vector2,float)[ov] #FxSwingDust(Vector2,Vector2,float)[ov] #FxChargeHit(Vector2)[ov] #FxCharged(Vector2,Vector2)[ov] #FxPlayStabWindup(Vector2)[ov] #FxStabImpact(Vector2)[ov] #FxSparkle(Vector2,Vector2)[ov] #SwingLight(float)[ov] #FxHitSpark(Vector2,float)[ov] #TickVisuals(ChargedBladePose)[ov] #DrawAfterBlade(ChargedBladePose)[ov] +OnKill(int)[ov]
 **OreSwordBladeTune.cs** uses: IChargedBladeTuning, OreSwordTuning, WoodenSwordBladeTune
@@ -1026,7 +1033,7 @@ tModLoader/other bases -> project types:
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +Fade:SweepFade[ov] +TailLifeScale:float[ov] +GetColor(float,float)[ov]
 **OreSwordTuning.cs**
   static class OreSwordTuning
-    +TrailSamplesPerTick:int[s] +TrailLagTicks:float[s] +TrailOuter:float[s] +TrailInnerLow:float[s] +TrailInnerHigh:float[s] +TrailExpandBy:float[s] +PixelSize:float[s] +TrailLifeTicks:int[s] +TailLifeScale:float[s] +TrailRails:int[s] +TrailOpacity:float[s] +FlareLifeTicks:int[s] +FlarePeakScale:float[s] +FlareGrowFraction:float[s] +FlareSpinMin:float[s] +FlareSpinMax:float[s] +FlareTint:float[s] +FlareOpacity:float[s] +FlareLight:float[s] +SwingLight:float[s] +FlareMax:int[s] +SparkCount:int[s] +SparkMinSpeed:float[s] +SparkMaxSpeed:float[s] +SparkSpreadDegrees:float[s] +SparkUpBias:float[s] +SparkLength:float[s] +SparkThickness:float[s] +SparkLifeTicks:int[s] +SparkGravity:float[s] +SparkDrag:float[s] +SparkStretchPerSpeed:float[s] +SparkBounciness:float[s] +SparkLight:float[s] +SparkStartColor:Color[s] +SparkHotColor:Color[s] +SparkEndColor:Color[s] +SparkMetalTint:float[s] +HitShake:float[s] +HitSoundCount:int[s] +HitSoundVolume:float[s] +HitSoundPitch:float[s] +HitSoundPitchVariance:float[s] +HitSoundMaxInstances:int[s]
+    +TrailSamplesPerTick:int[s] +TrailLagTicks:float[s] +TrailOuter:float[s] +TrailInnerLow:float[s] +TrailInnerHigh:float[s] +TrailExpandBy:float[s] +PixelSize:float[s] +TrailLifeTicks:int[s] +TailLifeScale:float[s] +TrailRails:int[s] +TrailOpacity:float[s] +FlareLifeTicks:int[s] +FlarePeakScale:float[s] +FlareGrowFraction:float[s] +FlareSpinMin:float[s] +FlareSpinMax:float[s] +FlareTint:float[s] +FlareOpacity:float[s] +FlareLight:float[s] +SwingLight:float[s] +FlareMax:int[s] +HitShake:float[s] +HitSoundCount:int[s] +HitSoundVolume:float[s] +HitSoundPitch:float[s] +HitSoundPitchVariance:float[s] +HitSoundMaxInstances:int[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/Phaseblade/
 **PhasebladeFx.cs** uses: CameraShake, PhasebladeTuning, Spark, TileSound
@@ -1345,7 +1352,7 @@ tModLoader/other bases -> project types:
 **GladiusPlayer.cs** uses: GladiusJavelinProjectile, GladiusTuning, TileProbe
   class GladiusPlayer : ModPlayer
     +Stabs:int +CountStab(NPC,Projectile)
-**GladiusThrustProjectile.cs** uses: Contact, DetachedFlares, FlareParticleSet, GladiusArt, GladiusPlayer, GladiusTuning, HeldSpearProjectile, OreShortswordFx, OreShortswordTuning, OreSwordFlareStyle, OreSwordFx, OreSwordTuning, ThrustChain, ThrustPalette
+**GladiusThrustProjectile.cs** uses: Contact, DetachedFlares, FlareParticleSet, GladiusArt, GladiusPlayer, GladiusTuning, HeldSpearProjectile, MetalSparks, OreShortswordFx, OreShortswordTuning, OreSwordFlareStyle, OreSwordFx, OreSwordTuning, ThrustChain, ThrustPalette
   class GladiusThrustProjectile : HeldSpearProjectile
     +Texture:string[ov] #ItemType:int[ov] #Chain:ThrustChain[ov] #Reach:float[ov] #Palette:ThrustPalette[ov] #SpearScale:float[ov] #GripFraction:float[ov] #HitWidth:float[ov] #TrailLifeTicks:int[ov] #TrailRails:int[ov] #TrailOpacity:float[ov] #PixelSize:float[ov] #HitStartFraction:float[ov] #HitLengthFraction:float[ov] #DebugHitbox:bool[ov] #SpriteAsset:Asset<Texture2D>[ov] +AI()[ov] #ShouldContinue(int)[ov] #OnTipHit(NPC,HitInfo,int)[ov] #FxHit(Vector2,NPC)[ov] #DrawOverSprite(Color)[ov] +OnKill(int)[ov]
 **GladiusTuning.cs** uses: ThrustChain, ThrustTimeline
@@ -1365,7 +1372,7 @@ tModLoader/other bases -> project types:
 **OreShortswordMetals.cs** uses: OreSpec, OreSwordMetals
   static class OreShortswordMetals
     +MetalCount:int[c] +ColumnOf(int)[s] +ItemOf(int)[s] +Spec(int)[s]
-**OreShortswordThrustProjectile.cs** uses: AfterimageTrail, Contact, DetachedFlares, DetachedTrails, FlareParticleSet, HeldSpearProjectile, Mode, OreShortswordFx, OreShortswordHighlightArt, OreShortswordMetals, OreShortswordTuning, OreSpec, OreSwordFlareStyle, OreSwordFx, OreSwordTuning, SpearPose, ThrustChain, ThrustPalette
+**OreShortswordThrustProjectile.cs** uses: AfterimageTrail, Contact, DetachedFlares, DetachedTrails, FlareParticleSet, HeldSpearProjectile, MetalSparks, Mode, OreShortswordFx, OreShortswordHighlightArt, OreShortswordMetals, OreShortswordTuning, OreSpec, OreSwordFlareStyle, OreSwordFx, OreSwordTuning, SpearPose, ThrustChain, ThrustPalette
   class OreShortswordThrustProjectile : HeldSpearProjectile
     +Texture:string[ov] #ItemType:int[ov] #Chain:ThrustChain[ov] #Reach:float[ov] #Palette:ThrustPalette[ov] #SpearScale:float[ov] #GripFraction:float[ov] #HitWidth:float[ov] #TrailLifeTicks:int[ov] #TrailRails:int[ov] #TrailOpacity:float[ov] #PixelSize:float[ov] #HitStartFraction:float[ov] #HitLengthFraction:float[ov] #DebugHitbox:bool[ov] #SpriteAsset:Asset<Texture2D>[ov] +AI()[ov] +PreDraw(ref Color)[ov] #FxHit(Vector2,NPC)[ov] #DrawOverSprite(Color)[ov] +OnKill(int)[ov]
 **OreShortswordTuning.cs** uses: ThrustChain, ThrustPalette, ThrustTimeline

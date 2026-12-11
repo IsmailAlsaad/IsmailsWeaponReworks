@@ -31,7 +31,7 @@ when i say normal particles i mean the vanilla particles
 
 ## Progress
 
-- [~] Spark particles (2026-12-11, section 35, patch 1 applied, untested: shared `Common/Sparks.cs`, first user: ore broadsword hit sparks)
+- [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
 - [~] Gladius (2026-12-09, section 33, patch G1 applied, untested: ore-shortsword stab, every 10th stab a ground javelin with flare, tip highlight and a flapping cloth quad; G2: own burst timing, endless while held, new ground flare, untested; G3: own hitbox and stab distances, flare on the javelin tip, javelin re-stabs near enemies, untested; G4: retract depth, upright javelin art, side-mirrored lean, cloth turns with it, dummies, fade on sink, untested)
 - [~] Ruler (2026-12-09, section 32, patches 1-4 applied, untested; patch 4: endless stabbing while the button is held; patch 3: no grow glow, fragments' end sound is vanilla again, one count per stab; patch 2: no light, no hit flare or sound, custom grow/break sounds, varied fragment life): the vanilla Ruler (`ItemID.Ruler`, Shortsword) stabs in bursts of 4 like the ore shortswords (`HeldSpearProjectile`); the ruler is drawn from `RulerSections.png` (cap / body / bottom) as 1 bottom + X body + 1 cap (X 1..10, starts at 1), one section longer every 5 enemy hits (flash, click, sparkles) with its reach and hit line growing with it; taking damage while holding it breaks 3 sections off into `RulerFragmentProjectile`s (6 styles from `RulerFragment.png`) that fall, settle and hurt enemies touching them (0.5x, every 20 ticks) for 6 s, then break; `RulerHighlight.png` flashes at the tip on every stab. Adds the `DrawSpearSprite` hook to `HeldSpearProjectile` and extracts `Common/PremultipliedTexture` (the ore shortswords' highlight uses it). Art not made yet: plain bars until the PNGs exist
@@ -1804,7 +1804,7 @@ Patches 2b and 2c tested, all passed.
 
 Next (for a new chat): "Breathing Reed (docs/ROADMAP.md section 34)" with the test results of patch 3.
 
-## 35. Spark particles (shared, `Common/Sparks.cs`) [patch 1 applied 2026-12-11, untested]
+## 35. Spark particles (shared, `Common/Sparks.cs`) [patch 1 tested 2026-12-11; patch 2 applied, untested]
 
 Ismail's request: reusable, very customizable straight line particles / particles with trails. They face their velocity, can stretch along it (true/false), use the default texture `Assets/Effects/LineParticle.png` (pointing up) and any call can pass another texture.
 
@@ -1816,4 +1816,10 @@ Patch 1: the system, plus ore broadsword hit sparks (`OreSwordSparkStyle`, `OreS
 
 Test checklist: sparks spray out of the flare away from the player, with and without the PNG; they face their path, shorten as they slow and bounce off blocks; a second client sees them; no errors after reload or leaving the world.
 
-Next (for a new chat): "Spark particles (docs/ROADMAP.md section 35)" with the test results of patch 1.
+Patch 1 tested by Ismail (looks great).
+
+Patch 2: the metal spark style and numbers are now `MetalSparkStyle` / `MetalSparkTuning` in `Common/MetalSparks.cs`; call `MetalSparks.Burst(contact, attackerCenter, metalTint)`. Users: ore broadswords, ore shortswords, Gladius stabs (not the ground javelin). `OreSwordSparkStyle.cs` is deleted by hand.
+
+Test checklist, patch 2: broadsword sparks unchanged; each ore shortsword and the Gladius spray sparks on hit; the Gladius's fast stabbing stays readable; a second client sees them.
+
+Next (for a new chat): "Spark particles (docs/ROADMAP.md section 35)" with the test results of patch 2.

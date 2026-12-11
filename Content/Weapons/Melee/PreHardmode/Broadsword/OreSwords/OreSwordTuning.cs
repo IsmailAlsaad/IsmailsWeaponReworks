@@ -1,6 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-
-namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreSwords
+﻿namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreSwords
 {
     /// <summary>
     /// The tunable numbers that belong to the ore broadswords alone (ticks: 60 = 1 second, lengths in pixels). The SWING itself (the arm, the
@@ -36,25 +34,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreS
         public static float FlareLight => 0.3f;
         public static float SwingLight => 0.6f;         // how bright the light at the blade tip is while the sword swings (the metal's color times this)
         public static int FlareMax => 24;               // flares alive at once per player (one more removes the oldest)
-
-        // ---- hit sparks (Assets/Effects/LineParticle.png, pointing up) ----
-        public static int SparkCount => 4;
-        public static float SparkMinSpeed => 3f;
-        public static float SparkMaxSpeed => 9f;
-        public static float SparkSpreadDegrees => 120f;
-        public static float SparkUpBias => 0.35f;       // tips the spray upward
-        public static float SparkLength => 10f;         // world pixels, before stretching
-        public static float SparkThickness => 1f;
-        public static int SparkLifeTicks => 22;
-        public static float SparkGravity => 0.3f;
-        public static float SparkDrag => 0.96f;
-        public static float SparkStretchPerSpeed => 0.22f;
-        public static float SparkBounciness => 0.5f;
-        public static float SparkLight => 0.15f;
-        public static Color SparkStartColor => new Color(255, 250, 220);
-        public static Color SparkHotColor => new Color(255, 170, 50);
-        public static Color SparkEndColor => new Color(170, 40, 10);
-        public static float SparkMetalTint => 0.2f;     // 0 = pure orange, 1 = the metal's color
 
         // ---- hit camera shake ----
         public static float HitShake => 2f;             // camera punch on every hit (the blade scales it by 0.6 without a charge, so 2 is a punch of 1.2); 0 = none
