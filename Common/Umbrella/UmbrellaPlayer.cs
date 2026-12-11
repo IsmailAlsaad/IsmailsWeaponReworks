@@ -199,7 +199,8 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             if (next == UmbrellaProjectile.Opening && clock == tune.AnticipationTicks && tune is TragicUmbrellaTuning tragic)
                 TombShot(umbrella, tragic, aim);
 
-            if (next == UmbrellaProjectile.Opening && (tune.DeflectDuringAnticipation || clock >= tune.AnticipationTicks))
+            bool parry = next == UmbrellaProjectile.Opening && (tune.DeflectDuringAnticipation || clock >= tune.AnticipationTicks);
+            if (parry || next == UmbrellaProjectile.Open)
                 Deflect(umbrella, aim);
         }
 
@@ -212,7 +213,8 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                 if (!CanDeflect(p, tune) || !Reaches(umbrella, p, aim))
                     continue;
                 Return(umbrella, p);
-                if (Damage(umbrella, p.damage))
+                // The opening is the parry window: no wear. Only a held-open umbrella takes damage.
+                if (umbrella.State == UmbrellaProjectile.Open && Damage(umbrella, p.damage))
                     break; // broke: the rest get through
             }
         }

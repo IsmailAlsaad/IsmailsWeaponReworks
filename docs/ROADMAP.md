@@ -31,7 +31,7 @@ when i say normal particles i mean the vanilla particles
 
 ## Progress
 
-- [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patches U1 to U3 applied, untested)
+- [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patches U1 to U4 applied, untested)
 - [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) tested 2026-12-11, passed; patch M1b (sparks on impact, platforms above the cursor passed through, wall bounce; the last two also on the Phaseblades) tested, passed; patch M2 (latch, frenzy, snap, bleed, trail) tested, passed; patch M2b (tip points away from the player, in-and-out shake) applied, untested.
 - [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius; patch 3 applied, untested: sparks take the hit flare's color)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
@@ -1887,7 +1887,7 @@ Next prompt for a new chat: "Bloody Machete (docs/ROADMAP.md section 36): M2b te
 ### Design
 - Head + stick. Held = closed, pointing at the cursor. Holding left click opens it and keeps it open. No stab.
 - Slow fall by aim: slowest straight up, none sideways or below. Any slowing = no fall damage.
-- While it pops open it damages and knocks back enemies and deflects enemy projectiles coming at the player. Held open it does neither.
+- While it pops open it damages and knocks back enemies and deflects enemy projectiles coming at the player. Held open it also deflects (U4), but does no damage.
 - A short wait (item use time) after closing before it can reopen.
 - Tragic: separate open/closed stick sprites; a deflected projectile is replaced by a tombstone that is thrown back, rolls like a boulder and shatters (no grave placed).
 - Squash, stretch and anticipation on every movement.
@@ -1907,4 +1907,8 @@ Deflected damage (the hit before defense: projectile damage x2 x difficulty) wea
 Art: `BrokenUmbrellaHead.png` (46x54), `BrokenTragicUmbrellaHead.png` (50x54) in each weapon folder; closed head until then.
 Test: break both; partial damage clears after 2 s; swap items while broken; die while broken; slow fall ends on break; two players see sprite, smoke and repair.
 
-Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 and U3 test results: <paste>."
+### Patch U4 (applied, untested)
+Held open now deflects too. The opening (parry window) deflects for free; only held-open deflects add wear. Broken, break and repair particles use `OpenDust` (Cloud regular, Smoke Tragic) and spawn on random solid pixels of the head. Own sounds: `Assets/Sounds/Umbrella/UmbrellaOpen` and `UmbrellaClose`, `FabricTear1-5` on break. MP unchanged.
+Test: parry never breaks it; holding open does; particles cover the head in both facings; sounds play for other players.
+
+Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U4 test results: <paste>."

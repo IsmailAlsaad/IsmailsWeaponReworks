@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using IsmailsWeaponReworks.Common.Rework;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -46,6 +47,8 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         float lastFall;
         Asset<Texture2D> closedHead, openHead, closedStick, openStick, brokenHead;
         bool requested;
+        Texture2D sampledHead;
+        readonly List<Vector2> headPixels = new List<Vector2>();
 
         Player Owner => Main.player[Projectile.owner];
         public int State => (int)Projectile.ai[0];
@@ -145,12 +148,12 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             {
                 if (State == Broken)
                 {
-                    UmbrellaFx.Break(Tune, owner.Center + direction * Tune.CanopyDistance * Projectile.scale, owner.Center);
+                    UmbrellaFx.Break(Tune, owner.Center + direction * Tune.CanopyDistance * Projectile.scale, owner.Center, HeadPoint);
                     Kick(Tune.DeflectKick);
                 }
                 else if (shownState == Broken)
                 {
-                    UmbrellaFx.Repair(Tune, owner.Center + direction * Tune.CanopyDistance * Projectile.scale);
+                    UmbrellaFx.Repair(Tune, owner.Center + direction * Tune.CanopyDistance * Projectile.scale, HeadPoint);
                     Kick(Tune.EquipKick);
                 }
                 shownState = State;
@@ -158,7 +161,6 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                 if (State == Opening)
                 {
                     SegmentHit.ClearLocalImmunity(Projectile);
-                    UmbrellaFx.Windup(owner.Center);
                 }
                 else if (State == Open)
                     Kick(Tune.OpenedKick);
@@ -177,7 +179,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             if (State == Broken)
             {
                 if (ticks % Math.Max(1, Tune.SmokeEveryTicks) == 0)
-                    UmbrellaFx.Smoulder(center, owner.gravDir);
+                    UmbrellaFx.Smoulder(Tune, owner.gravDir, HeadPoint);
                 if (ticks % Math.Max(1, Tune.SputterEveryTicks) == 0)
                     Kick(Tune.SputterKick);
             }
@@ -205,6 +207,36 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             Projectile.spriteDirection = owner.direction;
 
             stateTicks++;
+        }
+
+        // A random world point on a solid pixel of the closed or broken head, placed like the sprite is drawn.
+        Vector2 HeadPoint()
+        {
+            Request();
+            Player owner = Owner;
+            Vector2 direction = HeldAim.ToWorldDirection(owner, shownAim);
+            Vector2 hand = HeldSwordPose.HandWorld(owner, shownAim);
+            float size = Projectile.scale * Tune.DrawScale;
+            Texture2D texture = (State == Broken ? brokenHead ?? closedHead : closedHead)?.Value;
+
+            if (texture != null && texture != sampledHead)
+            {
+                sampledHead = texture;
+                headPixels.Clear();
+                Color[] data = new Color[texture.Width * texture.Height];
+                texture.GetData(data);
+                for (int i = 0; i < data.Length; i++)
+                    if (data[i].A > 0)
+                        headPixels.Add(new Vector2(i % texture.Width + 0.5f, i / texture.Width + 0.5f));
+            }
+
+            if (headPixels.Count == 0)
+                return hand + direction * Tune.CanopyDistance * size + Main.rand.NextVector2Circular(14f, 14f) * size;
+
+            Vector2 offset = headPixels[Main.rand.Next(headPixels.Count)] - Tune.GripPoint;
+            if (owner.direction * owner.gravDir < 0f)
+                offset.X = -offset.X;
+            return hand + (offset * size).RotatedBy(direction.ToRotation() + MathHelper.PiOver2);
         }
 
         static float Progress(int tick, int length) => MathHelper.Clamp(tick / (float)Math.Max(1, length), 0f, 1f);

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using Terraria.Audio;
 using Terraria.ID;
 
 namespace IsmailsWeaponReworks.Common.Umbrella
@@ -40,7 +41,8 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         public virtual int BrokenTicks => 180;              // broken: can't be used for this long
         public virtual float BreakShake => 6f;
         public virtual int BreakDustCount => 18;
-        public virtual int SmokeEveryTicks => 3;            // smoke and cloud puffs while broken
+        public virtual int SmokeEveryTicks => 3;            // puffs (OpenDust) from the broken head
+        public virtual int SmokePerPuff => 2;
         public virtual int SputterEveryTicks => 30;         // a twitch of the broken umbrella
         public virtual float SputterKick => 0.14f;
 
@@ -90,6 +92,9 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         public virtual float AimDamping => 0.45f;
 
         // ---------------- LOOK AND SOUND ----------------
+        public virtual SoundStyle OpenSound => new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Umbrella/UmbrellaOpen");
+        public virtual SoundStyle CloseSound => new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Umbrella/UmbrellaClose");
+        public virtual SoundStyle TearSound => new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/FabricTear/FabricTear", 1, 5); // FabricTear1..5
         public virtual int OpenDust => DustID.Cloud;
         public virtual int OpenDustCount => 14;
         public virtual Color SparkColor => new Color(150, 200, 255);

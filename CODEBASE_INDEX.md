@@ -420,7 +420,7 @@ tModLoader/other bases -> project types:
     +InstancePerEntity:bool[ov] +Deflected:bool +OnSpawn(Projectile,IEntitySource)[ov] +PreAI(Projectile)[ov] +PostAI(Projectile)[ov] +PreDraw(Projectile,ref Color)[ov] +OnKill(Projectile,int)[ov] +SendExtraAI(Projectile,BitWriter,BinaryWriter)[ov] +ReceiveExtraAI(Projectile,BitReader,BinaryReader)[ov]
 **UmbrellaFx.cs** uses: CameraShake, MetalSparks, UmbrellaTuning
   static class UmbrellaFx
-    +Windup(Vector2)[s] +Pop(UmbrellaTuning,Vector2,Vector2,float)[s] +Fold(UmbrellaTuning,Vector2)[s] +Glide(UmbrellaTuning,Vector2,Vector2,float)[s] +Deflect(UmbrellaTuning,Vector2,Vector2)[s] +Break(UmbrellaTuning,Vector2,Vector2)[s] +Smoulder(Vector2,float)[s] +Repair(UmbrellaTuning,Vector2)[s] +TombThud(Vector2,float)[s] +TombShatter(Vector2)[s]
+    +Pop(UmbrellaTuning,Vector2,Vector2,float)[s] +Fold(UmbrellaTuning,Vector2)[s] +Glide(UmbrellaTuning,Vector2,Vector2,float)[s] +Deflect(UmbrellaTuning,Vector2,Vector2)[s] +Break(UmbrellaTuning,Vector2,Vector2,Func<Vector2>)[s] +Smoulder(UmbrellaTuning,float,Func<Vector2>)[s] +Repair(UmbrellaTuning,Vector2,Func<Vector2>)[s] +TombThud(Vector2,float)[s] +TombShatter(Vector2)[s]
 **UmbrellaPlayer.cs** uses: HeldAim, IwrNet, IwrPacket, ReworkToggle, TragicUmbrellaHeldProjectile, TragicUmbrellaTombProjectile, TragicUmbrellaTuning, UmbrellaDeflectSource, UmbrellaFx, UmbrellaHeldProjectile, UmbrellaProjectile, UmbrellaTuning
   class UmbrellaPlayer : ModPlayer
     +OpenHeld:bool +Find(Player)[s] +SlowStrength(Player,UmbrellaTuning,float)[s] +PreUpdateMovement()[ov] +PostUpdate()[ov] +CanBeHitByProjectile(Projectile)[ov] +ReadDeflect(BinaryReader,int)[s] +UpdateDead()[ov] +OnEnterWorld()[ov] +HideDrawLayers(PlayerDrawSet)[ov]
@@ -434,7 +434,7 @@ tModLoader/other bases -> project types:
     +LifeTicks:int[ov] +GetWidth(int,float)[ov] +GetColor(int,float)[ov]
 **UmbrellaTuning.cs**
   class UmbrellaTuning
-    +OpenDamageMult:float[v] +OpenKnockbackMult:float[v] +DeflectDamageMult:float[v] +DeflectMinDamageMult:float[v] +CanopyDistance:float[v] +CanopyHalfWidth:float[v] +CanopyThickness:float[v] +ShaftThickness:float[v] +HitStartGrow:float[v] +ShowHitboxDebug:bool[v] +AnticipationTicks:int[v] +ExpandTicks:int[v] +ExpandLingerTicks:int[v] +CloseFlareTicks:int[v] +CloseFoldTicks:int[v] +ReopenUseTimeMult:float[v] +DeflectDuringAnticipation:bool[v] +DeflectCapacity:int[v] +RepairDelayTicks:int[v] +BrokenTicks:int[v] +BreakShake:float[v] +BreakDustCount:int[v] +SmokeEveryTicks:int[v] +SputterEveryTicks:int[v] +SputterKick:float[v] +SlowestFallSpeed:float[v] +NoSlowAngleDeg:float[v] +BrakePerTick:float[v] +DeflectMirrorBounce:bool[v] +DeflectSpeedMult:float[v] +DeflectMinSpeed:float[v] +DeflectMaxSpeed:float[v] +DeflectMaxSize:int[v] +DeflectedLifeTicks:int[v] +DeflectShake:float[v] +GripPoint:Vector2[v] +HeadPivot:Vector2[v] +DrawScale:float[v] +AnticAcross:float[v] +AnticAlong:float[v] +AnticPullPx:float[v] +PopStartAcross:float[v] +PopStartAlong:float[v] +PopOvershoot:float[v] +PopThrustPx:float[v] +FlareAcross:float[v] +FlareAlong:float[v] +FoldStartAcross:float[v] +FoldStartAlong:float[v] +SpringStiffness:float[v] +SpringDamping:float[v] +EquipKick:float[v] +ClosedKick:float[v] +OpenedKick:float[v] +DeflectKick:float[v] +JumpKick:float[v] +LandKickPerSpeed:float[v] +FlutterAmount:float[v] +FlutterRate:float[v] +AimStiffness:float[v] +AimDamping:float[v] +OpenDust:int[v] +OpenDustCount:int[v] +SparkColor:Color[v] +TrailColor:Color[v] +TrailWidth:float[v] +TrailLifeTicks:int[v]
+    +OpenDamageMult:float[v] +OpenKnockbackMult:float[v] +DeflectDamageMult:float[v] +DeflectMinDamageMult:float[v] +CanopyDistance:float[v] +CanopyHalfWidth:float[v] +CanopyThickness:float[v] +ShaftThickness:float[v] +HitStartGrow:float[v] +ShowHitboxDebug:bool[v] +AnticipationTicks:int[v] +ExpandTicks:int[v] +ExpandLingerTicks:int[v] +CloseFlareTicks:int[v] +CloseFoldTicks:int[v] +ReopenUseTimeMult:float[v] +DeflectDuringAnticipation:bool[v] +DeflectCapacity:int[v] +RepairDelayTicks:int[v] +BrokenTicks:int[v] +BreakShake:float[v] +BreakDustCount:int[v] +SmokeEveryTicks:int[v] +SmokePerPuff:int[v] +SputterEveryTicks:int[v] +SputterKick:float[v] +SlowestFallSpeed:float[v] +NoSlowAngleDeg:float[v] +BrakePerTick:float[v] +DeflectMirrorBounce:bool[v] +DeflectSpeedMult:float[v] +DeflectMinSpeed:float[v] +DeflectMaxSpeed:float[v] +DeflectMaxSize:int[v] +DeflectedLifeTicks:int[v] +DeflectShake:float[v] +GripPoint:Vector2[v] +HeadPivot:Vector2[v] +DrawScale:float[v] +AnticAcross:float[v] +AnticAlong:float[v] +AnticPullPx:float[v] +PopStartAcross:float[v] +PopStartAlong:float[v] +PopOvershoot:float[v] +PopThrustPx:float[v] +FlareAcross:float[v] +FlareAlong:float[v] +FoldStartAcross:float[v] +FoldStartAlong:float[v] +SpringStiffness:float[v] +SpringDamping:float[v] +EquipKick:float[v] +ClosedKick:float[v] +OpenedKick:float[v] +DeflectKick:float[v] +JumpKick:float[v] +LandKickPerSpeed:float[v] +FlutterAmount:float[v] +FlutterRate:float[v] +AimStiffness:float[v] +AimDamping:float[v] +OpenSound:SoundStyle[v] +CloseSound:SoundStyle[v] +TearSound:SoundStyle[v] +OpenDust:int[v] +OpenDustCount:int[v] +SparkColor:Color[v] +TrailColor:Color[v] +TrailWidth:float[v] +TrailLifeTicks:int[v]
 
 ### Content/Buffs/
 **GrapeBuff.cs**
@@ -1868,6 +1868,7 @@ tModLoader/other bases -> project types:
 - Assets/Sounds/: BloodSpill.wav, BlowingAir.wav, BubblingWater.wav, ElectricEel.wav, Stab.wav, WrenchReel.wav
 - Assets/Sounds/Candy/: CandyBreak1.wav, CandyBreak2.wav, CandyBreak3.wav, CandyExplode.wav, CandyPickup.wav
 - Assets/Sounds/Cough/: FemaleCough1.wav, FemaleCough2.wav, MaleCough1.wav, MaleCough2.wav
+- Assets/Sounds/FabricTear/: FabricTear1.wav, FabricTear2.wav, FabricTear3.wav, FabricTear4.wav, FabricTear5.wav
 - Assets/Sounds/Inhale/: FemaleInhale1.wav, FemaleInhale2.wav, MaleInhale1.wav, MaleInhale2.wav
 - Assets/Sounds/MetalBonk/: MetalBonk1.wav, MetalBonk2.wav
 - Assets/Sounds/MetalHit/: MetalHit1.wav, MetalHit2.wav, MetalHit3.wav
@@ -1875,6 +1876,7 @@ tModLoader/other bases -> project types:
 - Assets/Sounds/RulerBreak/: RulerBreak1.wav, RulerBreak2.wav, RulerBreak3.wav, RulerBreak4.wav, RulerBreak5.wav, RulerBreak6.wav
 - Assets/Sounds/RulerGrow/: RulerGrow1.wav, RulerGrow2.wav, RulerGrow3.wav, RulerGrow4.wav, RulerGrow5.wav
 - Assets/Sounds/Slap/: Slap1.wav, Slap2.wav
+- Assets/Sounds/Umbrella/: UmbrellaClose.wav, UmbrellaOpen.wav
 - Assets/Sounds/WoodSplit/: WoodSplit1.wav, WoodSplit2.wav, WoodSplit3.wav, WoodSplit4.wav
 - Effects/: DarkFlameOrb.fx, PixelGlow.fx; PixelShared.fxh; DarkFlameOrb.xnb, PixelGlow.xnb
 - Localization/: en-US_Mods.IsmailsWeaponReworks.hjson

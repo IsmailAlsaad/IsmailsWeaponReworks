@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -8,19 +9,14 @@ namespace IsmailsWeaponReworks.Common.Umbrella
     /// <summary>The umbrellas' dust, sparks and sounds. Client only, never synced.</summary>
     public static class UmbrellaFx
     {
-        public static void Windup(Vector2 center)
-        {
-            if (Main.dedServ)
-                return;
-            SoundEngine.PlaySound(SoundID.Item1 with { Pitch = -0.3f, Volume = 0.6f }, center);
-        }
+
 
         // The canopy pops: a ring of air along the rim, thrown forward.
         public static void Pop(UmbrellaTuning tune, Vector2 center, Vector2 direction, float halfWidth)
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(SoundID.Item32 with { Pitch = 0.2f }, center);
+            SoundEngine.PlaySound(tune.OpenSound, center);
             Vector2 side = direction.RotatedBy(MathHelper.PiOver2);
             for (int i = 0; i < tune.OpenDustCount; i++)
             {
@@ -36,7 +32,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(SoundID.Item7 with { Pitch = 0.4f, Volume = 0.7f }, center);
+            SoundEngine.PlaySound(tune.CloseSound, center);
             for (int i = 0; i < 5; i++)
             {
                 Dust dust = Dust.NewDustPerfect(center, tune.OpenDust, Main.rand.NextVector2Circular(2f, 2f), 120);
@@ -65,44 +61,44 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             CameraShake.Punch(contact, tune.DeflectShake, 12, "UmbrellaDeflect");
         }
 
-        public static void Break(UmbrellaTuning tune, Vector2 center, Vector2 holder)
+        public static void Break(UmbrellaTuning tune, Vector2 center, Vector2 holder, Func<Vector2> headPoint)
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(SoundID.Shatter with { Pitch = -0.2f }, center);
-            SoundEngine.PlaySound(SoundID.Item37 with { Pitch = -0.4f, Volume = 0.6f }, center);
+            SoundEngine.PlaySound(tune.TearSound, center);
             MetalSparks.Burst(center, holder, tune.SparkColor);
             CameraShake.Punch(center, tune.BreakShake, 16, "UmbrellaBreak");
             for (int i = 0; i < tune.BreakDustCount; i++)
             {
-                int type = i % 2 == 0 ? DustID.Smoke : DustID.Cloud;
-                Dust dust = Dust.NewDustPerfect(center, type, Main.rand.NextVector2Circular(4f, 4f), 100, default, 1.5f);
+                Dust dust = Dust.NewDustPerfect(headPoint(), tune.OpenDust, Main.rand.NextVector2Circular(4f, 4f), 100, default, 1.5f);
                 dust.noGravity = true;
             }
         }
 
-        public static void Smoulder(Vector2 center, float gravDir)
+        public static void Smoulder(UmbrellaTuning tune, float gravDir, Func<Vector2> headPoint)
         {
             if (Main.dedServ)
                 return;
-            int type = Main.rand.NextBool(3) ? DustID.Cloud : DustID.Smoke;
-            Vector2 velocity = new Vector2(Main.rand.NextFloat(-0.5f, 0.5f), -Main.rand.NextFloat(0.8f, 2f) * gravDir);
-            Dust dust = Dust.NewDustPerfect(center + Main.rand.NextVector2Circular(7f, 7f), type, velocity, 120, default, Main.rand.NextFloat(1f, 1.5f));
-            dust.noGravity = true;
+            for (int i = 0; i < tune.SmokePerPuff; i++)
+            {
+                Vector2 velocity = new Vector2(Main.rand.NextFloat(-0.5f, 0.5f), -Main.rand.NextFloat(0.8f, 2f) * gravDir);
+                Dust dust = Dust.NewDustPerfect(headPoint(), tune.OpenDust, velocity, 120, default, Main.rand.NextFloat(1f, 1.5f));
+                dust.noGravity = true;
+            }
         }
 
-        public static void Repair(UmbrellaTuning tune, Vector2 center)
+        public static void Repair(UmbrellaTuning tune, Vector2 center, Func<Vector2> headPoint)
         {
             if (Main.dedServ)
                 return;
             SoundEngine.PlaySound(SoundID.Item32 with { Pitch = 0.6f }, center);
-            SoundEngine.PlaySound(SoundID.MaxMana with { Volume = 0.6f }, center);
-            for (int i = 0; i < 12; i++)
-            {
-                Vector2 around = (MathHelper.TwoPi * i / 12f).ToRotationVector2();
-                Dust dust = Dust.NewDustPerfect(center + around * 22f, tune.OpenDust, -around * 2f, 100, default, 1.1f);
-                dust.noGravity = true;
-            }
+            //SoundEngine.PlaySound(SoundID.MaxMana with { Volume = 0.6f }, center);
+            //for (int i = 0; i < 12; i++)
+            //{
+            //    Vector2 around = (MathHelper.TwoPi * i / 12f).ToRotationVector2();
+            //    Dust dust = Dust.NewDustPerfect(headPoint(), tune.OpenDust, -around, 100, default, 1.1f);
+            //    dust.noGravity = true;
+            //}
         }
 
         public static void TombThud(Vector2 bottom, float speed)
