@@ -127,6 +127,5 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.Artery
         public float ExplosionKnockback => 6f;                    // the explosion's knockback (away from its center)
         public float ExplosionShake => 5f;                        // camera punch of the explosion, every machine (falls off with distance)
         public int BleedingTicks => 240;                          // how long the Bleeding debuff lasts on enemies the explosion hit
-        public float BleedDamagePerSecond => 10f;                 // what Bleeding does to an enemy every second (vanilla Bleeding does nothing to enemies, ArteryBleedNPC adds it)
     }
 }

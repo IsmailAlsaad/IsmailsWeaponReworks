@@ -31,7 +31,7 @@ when i say normal particles i mean the vanilla particles
 
 ## Progress
 
-- [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) tested 2026-12-11, passed; patch M1b (sparks on impact, platforms above the cursor passed through, wall bounce; the last two also on the Phaseblades) applied, untested; patch M2 (latch, frenzy, snap, bleed, trail) not started.
+- [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) tested 2026-12-11, passed; patch M1b (sparks on impact, platforms above the cursor passed through, wall bounce; the last two also on the Phaseblades) applied, untested; patch M2 (latch, frenzy, snap, bleed, trail) applied, untested.
 - [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
 - [~] Gladius (2026-12-09, section 33, patch G1 applied, untested: ore-shortsword stab, every 10th stab a ground javelin with flare, tip highlight and a flapping cloth quad; G2: own burst timing, endless while held, new ground flare, untested; G3: own hitbox and stab distances, flare on the javelin tip, javelin re-stabs near enemies, untested; G4: retract depth, upright javelin art, side-mirrored lean, cloth turns with it, dummies, fade on sink, untested)
@@ -1825,7 +1825,7 @@ Test checklist, patch 2: broadsword sparks unchanged; each ore shortsword and th
 
 Next (for a new chat): "Spark particles (docs/ROADMAP.md section 35)" with the test results of patch 2.
 
-## 36. Bloody Machete (vanilla `ItemID.BloodyMachete`, Boomerangs) [planned 2026-12-11; patch M1 tested 2026-12-11; patch M1b applied, untested]
+## 36. Bloody Machete (vanilla `ItemID.BloodyMachete`, Boomerangs) [planned 2026-12-11; patch M1 tested 2026-12-11; patches M1b and M2 applied, untested]
 
 ### Design (Ismail's words, filled in with defaults)
 LEFT CLICK throws it like the Phaseblade's throw: arm winds back, whips toward the cursor, the blade flies a parabolic arc through the cursor. Spin speed follows its velocity. One machete out at a time; holding the button throws again after the catch. Right click does nothing.
@@ -1872,4 +1872,7 @@ M1: arc passes through the cursor near and far; spin slows at the top of the arc
 M2: latch holds on moving, small, huge and worm enemies; the pause, then the ramp; one snap; Bleeding lasts 5 s and damages; enemy dies mid latch; Artery and Meatball bleeding unchanged.
 Both, TWO PLAYERS: the other player sees the same states and effects; damage numbers appear once.
 
-Next prompt for a new chat: "Bloody Machete (docs/ROADMAP.md section 36): do patch M2. M1 test results: <paste what passed and what failed>".
+### Patch M2 as built (2026-12-11, applied, untested)
+States 2 (latched) and 4 (snap return). Only a hit from the outbound flight latches; an enemy the throw itself kills is flown through. While latched the owner's hits are gated by `CanHitNPC` + a tick timer every machine runs (still `StillTicks`, then intervals `FrenzyFirstInterval` -> `FrenzyLastInterval`, snap at `StillTicks + FrenzyTicks`), so frenzy effects need no sync. The return after a latch never hits that enemy again. New `BloodyMacheteTrailStyle` (snap return only), `Common/BleedNPC.cs` (replaces `ArteryBleedNPC`, deleted by hand; the 10 per second now lives there, not in `ArteryTuning`). The tip is drawn behind the enemy (`LatchBehindEnemy`). Also fixed the machete's metal spark sound path. Tooltip not written.
+
+Next prompt for a new chat: "Bloody Machete (docs/ROADMAP.md section 36): M2 test results: <paste what passed and what failed, M1b included>. Fix failures, or write the tooltip."

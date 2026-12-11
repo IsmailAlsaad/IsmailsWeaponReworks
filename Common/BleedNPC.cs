@@ -4,24 +4,25 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
-namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.Artery
+namespace IsmailsWeaponReworks.Common
 {
     /// <summary>
-    /// Vanilla Bleeding does nothing to an enemy (it only stops a player's regeneration), so the Artery's blood explosion needs this:
-    /// an enemy with the Bleeding buff loses life every second (ArteryTuning.BleedDamagePerSecond) and drips blood. The buff itself is
-    /// put on by the owner's client (NPC.AddBuff syncs it); the life loss runs where an enemy's life is decided (the server and
-    /// singleplayer) like every other damage over time, and the drip is visual on every machine.
+    /// Vanilla Bleeding does nothing to an enemy (it only stops a player's regeneration), so any weapon that puts it on an enemy
+    /// (Artery, Meatball, Bloody Machete) gets its damage from here: the enemy loses life every second and drips blood. The buff
+    /// itself is put on by the owner's client (NPC.AddBuff syncs it); the life loss runs where an enemy's life is decided (the
+    /// server and singleplayer) like every other damage over time, and the drip is visual on every machine.
     /// </summary>
-    public class ArteryBleedNPC : GlobalNPC
+    public class BleedNPC : GlobalNPC
     {
+        public float DamagePerSecond => 10f;
+
         public override void UpdateLifeRegen(NPC npc, ref int damage)
         {
             if (!npc.HasBuff(BuffID.Bleeding))
                 return;
             if (npc.lifeRegen > 0)
                 npc.lifeRegen = 0;
-            ArteryTuning tuning = new ArteryTuning();   // only built while an enemy bleeds (a GlobalNPC is shared by every enemy, so it cannot hold fields)
-            int perSecond = Math.Max(1, (int)tuning.BleedDamagePerSecond);
+            int perSecond = Math.Max(1, (int)DamagePerSecond);
             npc.lifeRegen -= perSecond * 2;   // lifeRegen counts half-life per second
             if (damage < perSecond)
                 damage = perSecond;

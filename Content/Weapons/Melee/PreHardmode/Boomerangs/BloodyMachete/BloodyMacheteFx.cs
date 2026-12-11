@@ -82,7 +82,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
             Common.Sparks.Burst<BloodyMacheteSparkStyle>(position, direction, MathHelper.ToRadians(BloodyMacheteTuning.SparkSpreadDeg),
                 BloodyMacheteTuning.SparkCount, BloodyMacheteTuning.SparkMinSpeed, BloodyMacheteTuning.SparkMaxSpeed, BloodyMacheteTuning.SparkColor);
 
-            SoundEngine.PlaySound(new SoundStyle("IsmailsWeaponRework/Assets/Sounds/MetalSword/MetalSword", 1, 3) with { Volume = 0.45f, Pitch = 0.4f }, position);
+            SoundEngine.PlaySound(new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/MetalSword/MetalSword", 1, 3) with { Volume = 0.45f, Pitch = 0.4f }, position);
         }
 
         public static void PullOut(Vector2 position)
@@ -110,6 +110,51 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
                 return;
             for (int i = 0; i < 12; i++)
                 Dust(position, DustID.Blood, Main.rand.NextVector2Circular(3f, 3f), 1.2f);
+        }
+
+        // 'contact' is where the tip went in; 'outward' points from the enemy back along the blade.
+        public static void Latch(Vector2 contact, Vector2 outward)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.NPCHit18 with { Volume = 0.8f, Pitch = -0.3f }, contact);
+            SoundEngine.PlaySound(SoundID.Dig with { Volume = 0.6f, Pitch = -0.2f }, contact);
+            for (int i = 0; i < 10; i++)
+                Dust(contact, DustID.Blood, outward.RotatedByRandom(0.9f) * Main.rand.NextFloat(1f, 4f), 1.2f);
+        }
+
+        // 't' runs from 0 to 1 over the frenzy: louder, higher and bloodier.
+        public static void FrenzyHit(Vector2 contact, Vector2 outward, float t)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.NPCHit18 with { Volume = 0.35f + 0.35f * t, Pitch = -0.2f + 0.7f * t, PitchVariance = 0.1f, MaxInstances = 5 }, contact);
+            int count = 4 + (int)(8f * t);
+            for (int i = 0; i < count; i++)
+                Dust(contact, DustID.Blood, outward.RotatedByRandom(1.4f) * Main.rand.NextFloat(1f, 3f + 4f * t), 1f + 0.5f * t);
+        }
+
+        public static void Snap(Vector2 contact, Vector2 outward)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.NPCDeath1 with { Volume = 0.9f, Pitch = -0.2f }, contact);
+            SoundEngine.PlaySound(SoundID.Item71 with { Volume = 0.8f, Pitch = 0.1f }, contact);
+            for (int i = 0; i < 30; i++)
+                Dust(contact, DustID.Blood, outward.RotatedByRandom(0.7f) * Main.rand.NextFloat(3f, 11f), Main.rand.NextFloat(1.2f, 2f));
+            for (int i = 0; i < 20; i++)
+                Dust(contact, DustID.Blood, Main.rand.NextVector2Circular(6f, 6f), 1.4f);
+            CameraShake.Punch(contact, BloodyMacheteTuning.SnapShake, 14);
+        }
+
+        // The enemy died (or can no longer be hit) with the blade in it.
+        public static void LatchLost(Vector2 contact)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.NPCHit18 with { Volume = 0.6f, Pitch = 0.2f }, contact);
+            for (int i = 0; i < 14; i++)
+                Dust(contact, DustID.Blood, Main.rand.NextVector2Circular(4f, 4f), 1.2f);
         }
 
         public static void Hit(Vector2 position)
