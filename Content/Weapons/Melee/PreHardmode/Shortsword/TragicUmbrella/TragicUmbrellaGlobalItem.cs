@@ -37,7 +37,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Trag
             TooltipLine line = tooltips.Find(t => t.Mod == "Terraria" && t.Name == "Tooltip0");
             if (line != null)
                 line.Text = Mod.GetLocalization("TragicUmbrella.Tooltip",
-                    () => "Hold to keep open\nCan deflect projectiles").Value;
+                    () => "Hold open to slow fall\nDeflects projectiles as tombstones").Value;
         }
     }
 }

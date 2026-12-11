@@ -92,7 +92,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                 return;
             //trail ??= new PixelTrail(new UmbrellaTrailStyle(Tune), projectile.owner == Main.myPlayer);
             //trail.Add(projectile.Center);
-            trail.Tick();
+            //trail.Tick();
         }
 
         public override bool PreDraw(Projectile projectile, ref Color lightColor)

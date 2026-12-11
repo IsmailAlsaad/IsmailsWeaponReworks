@@ -41,7 +41,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Umbr
             TooltipLine line = tooltips.Find(t => t.Mod == "Terraria" && t.Name == "Tooltip0");
             if (line != null)
                 line.Text = Mod.GetLocalization("Umbrella.Tooltip",
-                    () => "Hold to open: aim it up to fall slowly\nThe opening canopy knocks enemies away and deflects projectiles").Value;
+                    () => "Hold open to slow fall\nCan deflect projectiles").Value;
         }
     }
 }

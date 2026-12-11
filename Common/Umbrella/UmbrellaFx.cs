@@ -50,7 +50,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             if (Main.dedServ || !Main.rand.NextBool(4))
                 return;
             Vector2 side = direction.RotatedBy(MathHelper.PiOver2) * (Main.rand.NextBool() ? 1f : -1f);
-            float offset = Main.rand.NextFloat(0.6f, 0.8f);
+            float offset = Main.rand.NextFloat(0f, 0.8f);
             Dust dust = Dust.NewDustPerfect(center + side * halfWidth * offset, tune.OpenDust, new Vector2(0f, -Main.rand.NextFloat(1f, 2.5f)), 150, default, 0.8f);
             dust.noGravity = true;
         }
