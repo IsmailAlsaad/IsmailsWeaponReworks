@@ -31,6 +31,7 @@ when i say normal particles i mean the vanilla particles
 
 ## Progress
 
+- [ ] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) not started; patch M2 (latch, frenzy, snap, bleed, trail) not started.
 - [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
 - [~] Gladius (2026-12-09, section 33, patch G1 applied, untested: ore-shortsword stab, every 10th stab a ground javelin with flare, tip highlight and a flapping cloth quad; G2: own burst timing, endless while held, new ground flare, untested; G3: own hitbox and stab distances, flare on the javelin tip, javelin re-stabs near enemies, untested; G4: retract depth, upright javelin art, side-mirrored lean, cloth turns with it, dummies, fade on sink, untested)
@@ -1823,3 +1824,45 @@ Patch 2: the metal spark style and numbers are now `MetalSparkStyle` / `MetalSpa
 Test checklist, patch 2: broadsword sparks unchanged; each ore shortsword and the Gladius spray sparks on hit; the Gladius's fast stabbing stays readable; a second client sees them.
 
 Next (for a new chat): "Spark particles (docs/ROADMAP.md section 35)" with the test results of patch 2.
+
+## 36. Bloody Machete (vanilla `ItemID.BloodyMachete`, Boomerangs) [planned 2026-12-11, no code yet]
+
+### Design (Ismail's words, filled in with defaults)
+LEFT CLICK throws it like the Phaseblade's throw: arm winds back, whips toward the cursor, the blade flies a parabolic arc through the cursor. Spin speed follows its velocity. One machete out at a time; holding the button throws again after the catch. Right click does nothing.
+GROUND: it implants (tip sunk, drawn behind tiles), vibrates briefly, throws a few WHITE metal sparks upward, then returns by itself in a straight line, not spinning, tip facing AWAY from the player.
+ENEMY: it latches where it touched, tip into the enemy, and moves with it. (1) STILL: a short pause. (2) FRENZY: it vibrates harder and harder and hits more and more often; a red outline grows thicker; red afterimages grow outward from the sprite's center, more often and bigger. (3) SNAP: one strong hit, blood spills, Bleeding for 5 s (300 ticks), camera punch, then a FAST straight return (tip away) with a red trail fading to white.
+
+### Defaults (open to change)
+- StillTicks 30, FrenzyTicks 150. Hit interval 24 -> 5 ticks (about 12 hits). Shake 0 -> 4 px and 8 degrees. Outline 1 -> 5 px.
+- Damage: throw 1x, each frenzy hit 0.4x, snap 2x, return 1x. Frenzy hits have near zero knockback.
+- A wall stops the sideways speed and it drops (as the Phaseblade). Platforms catch it from above.
+- Flight and return hit what they cross; while latched it hits only its enemy; while implanted it hits nothing.
+- Latched enemy dies or can no longer be hit: small blood burst, fast return, no Bleeding.
+- Owner dies: the machete vanishes. Owner farther than 2400 px: it returns.
+- Implanted upright like the Phaseblade. Trail is red at the blade and white at the tail.
+- The Phaseblade on GitHub still SPINS on its return; the machete does not (tip away).
+
+### Multiplayer design
+The owner's client decides throw, aim, landing, latch, snap, return and all damage. No custom packets. Machete projectile: ai[0] = state (0 flying, 1 implanted, 2 latched, 3 return, 4 snap return); ai[1] = while latched, enemy index + contact distance / 1024; ai[2] = contact angle from the enemy's center (the blade's latch rotation is derived from it). Owner sets netUpdate on each state change. Every machine runs flight, timers, shake, outline, afterimages, trail, sparks and sound itself; others play the snap effects when they see state 2 become 4, and get hit sparks from RemoteHitTracker. Bleeding is added by the owner (NPC.AddBuff syncs).
+
+### Code plan
+Folder `Content/Weapons/Melee/PreHardmode/Boomerangs/BloodyMachete/`:
+- `BloodyMacheteGlobalItem` (ReworkToggle.Applies registers it; shoots the throw projectile; noMelee, noUseGraphic, autoReuse; CanUseItem blocks while a machete is out).
+- `BloodyMacheteThrowProjectile` (the arm pose, spawns the machete on the release tick).
+- `BloodyMacheteProjectile` (the state machine).
+- `BloodyMacheteTuning` (damage section first; hitbox section with sizes and a magenta debug overlay), `BloodyMacheteFx` (vanilla dust and sound), `BloodyMacheteSparkStyle : MetalSparkStyle` (white ColorOverLife), `BloodyMacheteTrailStyle : PixelTrailStyle` (include TrailInner, TrailOuter, TrailLagTicks).
+- Localization: projectile names.
+Reuse: TileProbe.FindTileBelow, TileSound, Sparks.Burst, CameraShake, Contact.EntryPoint, the latch encoding of LatchingChakramProjectile, PixelOutline, AfterimageTrail, PixelTrail + DetachedTrails, RemoteHitTracker, HeldSwordPose.
+Extract: `Common/ThrowArc.cs` (arm and blade pose plus the aimed launch velocity, from PhasebladeSwingProjectile; the Phaseblade must behave the same). `Common/BleedNPC.cs` from `ArteryBleedNPC`, which already damages ANY enemy with BuffID.Bleeding (also the Meatball's): move it with the same 10 damage per second, do not add a second one (it would stack the effect). Delete ArteryBleedNPC.cs by hand.
+Art: `BloodyMacheteProjectile.png` in the weapon folder (Ismail's), vanilla item sprite as fallback via RequestIfExists; add a sprite angle tuning value and check the orientation in game. Outline and afterimages expand from the sprite's center.
+
+### Patches (one chat each)
+- M1: ThrowArc, item, throw, flight and velocity spin, implant, vibration, white sparks, straight return, catch. Until M2 an enemy hit only does damage and it keeps flying.
+- M2: latch, still, frenzy, outline, afterimages, snap, blood, BleedNPC, fast return, trail.
+
+### Test checklist
+M1: arc passes through the cursor near and far; spin slows at the top of the arc; walls and platforms; sparks are white and go up; return is straight, tip away, while moving; only one out; Phaseblade throw unchanged.
+M2: latch holds on moving, small, huge and worm enemies; the pause, then the ramp; one snap; Bleeding lasts 5 s and damages; enemy dies mid latch; Artery and Meatball bleeding unchanged.
+Both, TWO PLAYERS: the other player sees the same states and effects; damage numbers appear once.
+
+Next prompt for a new chat: "Bloody Machete (docs/ROADMAP.md section 36): do patch M1".

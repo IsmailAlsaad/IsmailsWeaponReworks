@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-11 | 473 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-11 | 472 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -46,7 +46,7 @@ Project bases -> derived:
 - NightsEdgeBlobStyle: NightsEdgeBurstStyle, NightsEdgeEdgeStyle, NightsEdgeFlameStyle
 - PixelTrailStyle: ArcBoltStyle, BloodButchererJawTrailStyle, CombatWrenchTrailStyle, DarkLanceOrbTrailStyle, DarkLanceStrikeTrailStyle, EtherealBeamTrailStyle, FlailTrailStyle, FlamingMaceTrailStyle, HiveFiveTrailStyle, MaceShardTrailStyle, MoltenTrailStyle, NightsEdgeWaveTipTrailStyle, SunfuryTrailStyle
 - PopTheClutchTrick: CascadeTrick, ValorTrick
-- SparkStyle: MetalSparkStyle, OreSwordSparkStyle
+- SparkStyle: MetalSparkStyle
 - SweepTrailStyle: BeeKeeperSweepTrailStyle, BloodButchererSpinTrailStyle, ChargedBladeTrailStyle, CombatWrenchSweepTrailStyle, EnchantedSwordSweepTrailStyle, IceBladeTrailStyle, KatanaSweepTrailStyle, MuramasaSweepTrailStyle, PhasebladeSweepTrailStyle, RottedForkJavelinTrailStyle, StarfurySweepTrailStyle, ThrustTrailStyle, VolcanoSweepTrailStyle
 - VolcanoDripStyle: VolcanoBurstStyle
 - WalkTheDogTrick: AmazonWalkTheDogTrick, WoodenYoyoTrick
@@ -212,7 +212,7 @@ tModLoader/other bases -> project types:
   class MetalSparkStyle : SparkStyle
     +Length:float[ov] +Thickness:float[ov] +LifeTicks:int[ov] +Gravity:float[ov] +Drag:float[ov] +Stretch:bool[ov] +StretchPerSpeed:float[ov] +TileMode:SparkTileMode[ov] +Bounciness:float[ov] +Light:float[ov] +ColorOverLife(Color,float)[ov]
   static class MetalSparks
-    +Burst(Vector2,Vector2,Color)[s]
+    +Burst(Vector2,Vector2,Color,int)[s]
 **NpcHold.cs**
   class NpcHold : GlobalNPC
     +InstancePerEntity:bool[ov] +HoldTick:long +Held:bool +Hold(NPC)[s] +PreAI(NPC)[ov] +PostAI(NPC)[ov]
@@ -1025,9 +1025,6 @@ tModLoader/other bases -> project types:
 **OreSwordPlayer.cs** uses: OreSwordBladeProjectile, OreSwordMetals, ReworkToggle
   class OreSwordPlayer : ModPlayer
     +PostUpdate()[ov]
-**OreSwordSparkStyle.cs** uses: OreSwordTuning, SparkStyle, SparkTileMode
-  class OreSwordSparkStyle : SparkStyle
-    +Length:float[ov] +Thickness:float[ov] +LifeTicks:int[ov] +Gravity:float[ov] +Drag:float[ov] +Stretch:bool[ov] +StretchPerSpeed:float[ov] +TileMode:SparkTileMode[ov] +Bounciness:float[ov] +Light:float[ov] +ColorOverLife(Color,float)[ov]
 **OreSwordSweepTrailStyle.cs** uses: ChargedBladeTrailStyle, OreSpec, OreSwordMetals, OreSwordTuning, SweepFade
   class OreSwordSweepTrailStyle : ChargedBladeTrailStyle
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +Fade:SweepFade[ov] +TailLifeScale:float[ov] +GetColor(float,float)[ov]
