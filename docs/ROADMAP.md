@@ -31,6 +31,7 @@ when i say normal particles i mean the vanilla particles
 
 ## Progress
 
+- [~] Mandible Blade (2026-12-11, section 38, patch MB1 applied, untested)
 - [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patches U1 to U6 applied, untested)
 - [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) tested 2026-12-11, passed; patch M1b (sparks on impact, platforms above the cursor passed through, wall bounce; the last two also on the Phaseblades) tested, passed; patch M2 (latch, frenzy, snap, bleed, trail) tested, passed; patch M2b (tip points away from the player, in-and-out shake) applied, untested.
 - [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius; patch 3 applied, untested: sparks take the hit flare's color)
@@ -1920,3 +1921,25 @@ No healing (replaces the repair delay of U3 and U5, `RepairDelayTicks` removed).
 Test: damage it, wait, swap items, then take the rest: it tears at the total.
 
 Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U6 test results: <paste>."
+
+## 38. Mandible Blade (vanilla `ItemID.AntlionClaw`, Broadsword) [planned and patch MB1 applied 2026-12-11, untested]
+`Content/Weapons/Melee/PreHardmode/Broadsword/MandibleBlade/`. No melee swing.
+### Design
+- Charging (about 1 s): starts by itself while held. The jaws ease open to 55 degrees each, with creaking ticks, sand dust and a tremble near the end. Clicks do nothing.
+- Loaded: sharp click, glint on both tips, slight jitter. Follows the cursor and stays loaded.
+- Snap: a left click, or an enemy touching either blade, shuts them in 2-3 ticks. Everything between the jaws takes heavy damage (4x to start), crack, sparks, shockwave, screen shake.
+- Impact: enemies are flung along the aim and take extra damage on hitting a wall. The player recoils the opposite way.
+- If the blades touch a wall or a tile, the player gets launched too (Ismail). Open question for MB2: does touching a tile fire the snap by itself, or only count on a snap?
+- Reset: shut for a moment, then charges again. Switching weapons loses the charge.
+- Defaults: bosses and knockback immune enemies take damage but are not flung (the player still recoils); about 0.25 s of immunity on a snap.
+### Multiplayer design
+The owner decides state, aim, touch trigger, damage and recoil. Held projectile: ai[0] state (0 charging, 1 loaded, 2 snapping, 3 shut), ai[1] aim; every machine animates from those. MB2 needs one packet, `MandibleSnap` (which enemies, what velocity), so server and clients launch them the same way with `ThrownNPC`.
+### Art
+One shared 34x34 canvas, hinge at (11,22): `MandibleBladeHandle.png`, `MandibleBladeJawTop.png`, `MandibleBladeJawBottom.png` in the weapon folder, jaws drawn closed pointing up right. Until all three exist, two copies of the vanilla sprite are drawn. `GripPoint`, `ArtAngleDeg`, `HandleOnTop` are tuning values.
+### Patches
+- MB1 (applied, untested): held three part sprite, charging, loaded, click to snap shut. No damage.
+- MB2: touch trigger, damage, fling, wall and tile launch, recoil, immunity, the rest of the effects.
+### Test checklist (MB1)
+Parts line up closed and open, in both facings and flipped gravity; charge takes about 1 s; clicking or holding the button while charging does nothing; a fresh click when loaded snaps; clicking in the inventory does not; swapping items restarts the charge; the toggle config gives the vanilla swing back; two players see the same states, aim and sounds.
+
+Next prompt for a new chat: "Mandible Blade (docs/ROADMAP.md section 38): MB1 test results: <paste>. Then MB2."

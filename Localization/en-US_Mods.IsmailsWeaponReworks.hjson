@@ -1,4 +1,5 @@
 Projectiles: {
+	MandibleBladeProjectile.DisplayName: Mandible Blade
 	BloodyMacheteThrowProjectile.DisplayName: Bloody Machete Throw
 	BloodyMacheteProjectile.DisplayName: Bloody Machete
 	BreathingReedProjectile.DisplayName: Breathing Reed
