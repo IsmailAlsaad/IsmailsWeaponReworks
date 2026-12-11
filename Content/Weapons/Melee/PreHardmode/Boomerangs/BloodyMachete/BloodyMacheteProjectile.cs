@@ -18,7 +18,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
     /// SNAP RETURN: a fast return with a trail. If the enemy is lost first, a normal return.
     /// Its rotation is always the world direction of the tip.
     /// MULTIPLAYER: ai[0] = state, ai[1] = facing, ai[2] = the cursor height of the throw (platforms above it are passed through).
-    /// While latched ai[1] = enemy index + contact distance / 1024 and ai[2] = contact angle from the enemy's center. The owner's client
+    /// While latched ai[1] = enemy index + contact distance / 1024, ai[2] = contact angle from the enemy's center and velocity = the way the
+    /// tip points (away from the player at the moment of the hit; the projectile does not move by it). The owner's client
     /// decides landing, latch, snap, return and damage and sets netUpdate on each state change. Every machine runs the flight, timers,
     /// shake, outline, afterimages, trail, sparks, sound and catch on its own copy. No custom packets.
     /// </summary>
@@ -88,7 +89,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
             }
             if (ticks == 0)
             {
-                facing = State == Latched ? (Math.Cos(Projectile.ai[2]) > 0.0 ? -1 : 1) : (Projectile.ai[1] >= 0f ? 1 : -1);
+                facing = (State == Latched ? Projectile.velocity.X : Projectile.ai[1]) >= 0f ? 1 : -1;
                 spinSide = facing;
                 if (State == Flying)
                     Projectile.rotation = Projectile.velocity.ToRotation();
@@ -126,11 +127,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
             ticks++;
         }
 
+        public override bool ShouldUpdatePosition() => State != Latched;
+
         // Stuck in an enemy: it follows it, waits, then hits faster and faster until the snap. Every machine counts the same ticks.
         void Cling()
         {
-            Projectile.velocity = Vector2.Zero;
-            Projectile.rotation = Projectile.ai[2] + MathHelper.Pi; // tip into the enemy
+            Projectile.rotation = Projectile.velocity.ToRotation(); // fixed at the hit, synced
             latchIndex = (int)Projectile.ai[1];
             float depth = (Projectile.ai[1] - latchIndex) * 1024f;
             NPC npc = latchIndex >= 0 && latchIndex < Main.maxNPCs ? Main.npc[latchIndex] : null;
@@ -407,7 +409,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
             float angle = length > 0.01f ? offset.ToRotation() : (-Projectile.velocity).ToRotation();
             Projectile.ai[1] = target.whoAmI + length / 1024f;
             Projectile.ai[2] = angle;
-            Projectile.velocity = Vector2.Zero;
+            Vector2 contact = target.Center + angle.ToRotationVector2() * length;
+            Projectile.velocity = (contact - Main.player[Projectile.owner].MountedCenter).SafeNormalize(-angle.ToRotationVector2());
             SetState(Latched);
         }
 
@@ -485,12 +488,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
             echoes?.Draw();
             if (State == Latched && latchTicks > BloodyMacheteTuning.StillTicks)
             {
-                // The tip stays where it went in, the blade shakes about it, harder and harder.
+                // The blade saws in and out along its own length, harder and harder.
                 float t = FrenzyAmount;
                 Vector2 contact = ContactPoint;
-                rotation += MathHelper.ToRadians(BloodyMacheteTuning.FrenzyShakeDeg) * t * (float)Math.Sin(latchTicks * BloodyMacheteTuning.FrenzyShakeSpeed);
-                center = contact - rotation.ToRotationVector2() * TipReach;
-                center += (rotation + MathHelper.PiOver2).ToRotationVector2() * ((latchTicks % 2 == 0 ? 1f : -1f) * BloodyMacheteTuning.FrenzyShakePx * t);
+                float slide = BloodyMacheteTuning.FrenzyShakePx * t * (float)Math.Sin(latchTicks * BloodyMacheteTuning.FrenzyShakeSpeed); // + is deeper
+                center = contact - rotation.ToRotationVector2() * (TipReach - slide);
                 DrawOutline(center, rotation, t);
             }
             else if (!InReturn && landed && age < BloodyMacheteTuning.VibrateTicks)

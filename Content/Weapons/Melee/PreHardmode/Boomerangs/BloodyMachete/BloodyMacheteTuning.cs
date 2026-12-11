@@ -77,8 +77,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
         public static int FrenzyTicks => 65;             // then the frenzy, ending in the snap
         public static int FrenzyFirstInterval => 10;      // ticks between hits at the start ...
         public static int FrenzyLastInterval => 2;        // ... and at the end (about 12 hits)
-        public static float FrenzyShakePx => 4f;          // at full frenzy
-        public static float FrenzyShakeDeg => 8f;
+        public static float FrenzyShakePx => 12f;          // how far it slides in and out of the enemy at full frenzy
         public static float FrenzyShakeSpeed => 2.1f;     // radians of the shake cycle per tick
 
         // ---- outline and afterimages ----
