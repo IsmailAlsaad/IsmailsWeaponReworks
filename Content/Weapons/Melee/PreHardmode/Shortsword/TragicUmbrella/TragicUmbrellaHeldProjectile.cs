@@ -14,6 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Trag
         public override int ItemType => ItemID.TragicUmbrella;
         protected override string ClosedHeadPath => Folder + "ClosedTragicUmbrellaHead";
         protected override string OpenHeadPath => Folder + "OpenTragicUmbrellaHead";
+        protected override string BrokenHeadPath => Folder + "BrokenTragicUmbrellaHead";
         protected override string ClosedStickPath => Folder + "ClosedTragicUmbrellaStick";
         protected override string OpenStickPath => Folder + "OpenTragicUmbrellaStick";
     }

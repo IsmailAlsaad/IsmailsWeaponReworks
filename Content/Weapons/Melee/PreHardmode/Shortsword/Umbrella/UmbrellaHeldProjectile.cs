@@ -14,6 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Umbr
         public override int ItemType => ItemID.Umbrella;
         protected override string ClosedHeadPath => Folder + "ClosedUmbrellaHead";
         protected override string OpenHeadPath => Folder + "OpenUmbrellaHead";
+        protected override string BrokenHeadPath => Folder + "BrokenUmbrellaHead";
         protected override string ClosedStickPath => Folder + "UmbrellaStick";
         protected override string OpenStickPath => Folder + "UmbrellaStick";
     }

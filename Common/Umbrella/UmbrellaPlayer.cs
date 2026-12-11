@@ -27,6 +27,37 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         int reopenTicks;
         float sentAim;
         int sinceSync;
+
+        class Wear
+        {
+            public int Taken;   // damage deflected so far
+            public int Repair;  // ticks until Taken is cleared
+            public int Broken;  // ticks left broken
+        }
+
+        // Per item type, so swapping away does not repair it.
+        readonly Dictionary<int, Wear> wears = new Dictionary<int, Wear>();
+
+        Wear WearOf(int itemType)
+        {
+            if (!wears.TryGetValue(itemType, out Wear wear))
+                wears[itemType] = wear = new Wear();
+            return wear;
+        }
+
+        void TickWear()
+        {
+            foreach (Wear wear in wears.Values)
+            {
+                if (wear.Broken > 0)
+                {
+                    if (--wear.Broken == 0)
+                        wear.Taken = 0;
+                }
+                else if (wear.Repair > 0 && --wear.Repair == 0)
+                    wear.Taken = 0;
+            }
+        }
         readonly Dictionary<(int owner, int identity), uint> gone = new Dictionary<(int, int), uint>();
 
         static int HeldType(int itemType)
@@ -100,6 +131,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             if (reopenTicks > 0)
                 reopenTicks--;
             RemoveReturned();
+            TickWear();
 
             int type = HeldType(Player.HeldItem.type);
             if (type < 0 || !ReworkToggle.Holds(Player, Player.HeldItem.type) || Player.dead || Player.CCed || Player.noItems)
@@ -115,7 +147,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                 clock = 0;
                 Projectile.NewProjectile(Player.GetSource_ItemUse(Player.HeldItem), Player.MountedCenter, Vector2.Zero, type,
                     Player.GetWeaponDamage(Player.HeldItem), Player.GetWeaponKnockback(Player.HeldItem), Player.whoAmI,
-                    UmbrellaProjectile.Closed, HeldAim.Capture(Player));
+                    WearOf(Player.HeldItem.type).Broken > 0 ? UmbrellaProjectile.Broken : UmbrellaProjectile.Closed, HeldAim.Capture(Player));
                 return;
             }
 
@@ -126,7 +158,14 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             int next = state;
             clock++;
 
-            if (state == UmbrellaProjectile.Closed && OpenHeld && reopenTicks <= 0)
+            if (WearOf(Player.HeldItem.type).Broken > 0)
+            {
+                next = UmbrellaProjectile.Broken;
+                OpenHeld = false; // needs a fresh click after the repair
+            }
+            else if (state == UmbrellaProjectile.Broken)
+                next = UmbrellaProjectile.Closed;
+            else if (state == UmbrellaProjectile.Closed && OpenHeld && reopenTicks <= 0)
             {
                 next = UmbrellaProjectile.Opening;
                 projectile.damage = Math.Max(1, (int)(Player.GetWeaponDamage(Player.HeldItem) * tune.OpenDamageMult));
@@ -173,7 +212,30 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                 if (!CanDeflect(p, tune) || !Reaches(umbrella, p, aim))
                     continue;
                 Return(umbrella, p);
+                if (Damage(umbrella, p.damage))
+                    break; // broke: the rest get through
             }
+        }
+
+        // The hit that breaks it is still deflected. True = it broke.
+        bool Damage(UmbrellaProjectile umbrella, int projectileDamage)
+        {
+            UmbrellaTuning tune = umbrella.Tune;
+            Wear wear = WearOf(umbrella.ItemType);
+            // A hostile projectile's damage number is doubled on hitting a player, then scaled by the difficulty.
+            wear.Taken += (int)(projectileDamage * 2f * Main.GameModeInfo.EnemyDamageMultiplier);
+            wear.Repair = tune.RepairDelayTicks;
+            if (wear.Taken < tune.DeflectCapacity)
+                return false;
+
+            wear.Broken = tune.BrokenTicks;
+            wear.Repair = 0;
+            OpenHeld = false;
+            clock = 0;
+            reopenTicks = 0;
+            umbrella.Projectile.ai[0] = UmbrellaProjectile.Broken;
+            umbrella.Projectile.netUpdate = true;
+            return true;
         }
 
         bool CanDeflect(Projectile p, UmbrellaTuning tune)
@@ -322,11 +384,13 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             OpenHeld = false;
             clock = 0;
             reopenTicks = 0;
+            wears.Clear();
         }
 
         public override void OnEnterWorld()
         {
             gone.Clear();
+            wears.Clear();
         }
 
         public override void HideDrawLayers(PlayerDrawSet drawInfo)

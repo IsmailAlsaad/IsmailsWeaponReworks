@@ -65,6 +65,46 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             CameraShake.Punch(contact, tune.DeflectShake, 12, "UmbrellaDeflect");
         }
 
+        public static void Break(UmbrellaTuning tune, Vector2 center, Vector2 holder)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Shatter with { Pitch = -0.2f }, center);
+            SoundEngine.PlaySound(SoundID.Item37 with { Pitch = -0.4f, Volume = 0.6f }, center);
+            MetalSparks.Burst(center, holder, tune.SparkColor);
+            CameraShake.Punch(center, tune.BreakShake, 16, "UmbrellaBreak");
+            for (int i = 0; i < tune.BreakDustCount; i++)
+            {
+                int type = i % 2 == 0 ? DustID.Smoke : DustID.Cloud;
+                Dust dust = Dust.NewDustPerfect(center, type, Main.rand.NextVector2Circular(4f, 4f), 100, default, 1.5f);
+                dust.noGravity = true;
+            }
+        }
+
+        public static void Smoulder(Vector2 center, float gravDir)
+        {
+            if (Main.dedServ)
+                return;
+            int type = Main.rand.NextBool(3) ? DustID.Cloud : DustID.Smoke;
+            Vector2 velocity = new Vector2(Main.rand.NextFloat(-0.5f, 0.5f), -Main.rand.NextFloat(0.8f, 2f) * gravDir);
+            Dust dust = Dust.NewDustPerfect(center + Main.rand.NextVector2Circular(7f, 7f), type, velocity, 120, default, Main.rand.NextFloat(1f, 1.5f));
+            dust.noGravity = true;
+        }
+
+        public static void Repair(UmbrellaTuning tune, Vector2 center)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item32 with { Pitch = 0.6f }, center);
+            SoundEngine.PlaySound(SoundID.MaxMana with { Volume = 0.6f }, center);
+            for (int i = 0; i < 12; i++)
+            {
+                Vector2 around = (MathHelper.TwoPi * i / 12f).ToRotationVector2();
+                Dust dust = Dust.NewDustPerfect(center + around * 22f, tune.OpenDust, -around * 2f, 100, default, 1.1f);
+                dust.noGravity = true;
+            }
+        }
+
         public static void TombThud(Vector2 bottom, float speed)
         {
             if (Main.dedServ)

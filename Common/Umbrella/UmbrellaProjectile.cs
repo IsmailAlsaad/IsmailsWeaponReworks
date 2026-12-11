@@ -22,6 +22,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         public const int Opening = 1;
         public const int Open = 2;
         public const int Closing = 3;
+        public const int Broken = 4;
 
         public abstract UmbrellaTuning Tune { get; }
         public abstract int ItemType { get; }
@@ -29,6 +30,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         protected abstract string OpenHeadPath { get; }
         protected abstract string ClosedStickPath { get; }
         protected abstract string OpenStickPath { get; }
+        protected abstract string BrokenHeadPath { get; }
 
         public override string Texture => "Terraria/Images/Item_" + ItemType;
 
@@ -42,7 +44,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         float wobble;       // positive = squashed, negative = stretched
         float wobbleSpeed;
         float lastFall;
-        Asset<Texture2D> closedHead, openHead, closedStick, openStick;
+        Asset<Texture2D> closedHead, openHead, closedStick, openStick, brokenHead;
         bool requested;
 
         Player Owner => Main.player[Projectile.owner];
@@ -141,6 +143,16 @@ namespace IsmailsWeaponReworks.Common.Umbrella
 
             if (State != shownState)
             {
+                if (State == Broken)
+                {
+                    UmbrellaFx.Break(Tune, owner.Center + direction * Tune.CanopyDistance * Projectile.scale, owner.Center);
+                    Kick(Tune.DeflectKick);
+                }
+                else if (shownState == Broken)
+                {
+                    UmbrellaFx.Repair(Tune, owner.Center + direction * Tune.CanopyDistance * Projectile.scale);
+                    Kick(Tune.EquipKick);
+                }
                 shownState = State;
                 stateTicks = 0;
                 if (State == Opening)
@@ -161,6 +173,14 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                 UmbrellaFx.Pop(Tune, center, direction, Tune.CanopyHalfWidth * Projectile.scale);
             if (State == Closing && stateTicks == Tune.CloseFlareTicks)
                 UmbrellaFx.Fold(Tune, center);
+
+            if (State == Broken)
+            {
+                if (ticks % Math.Max(1, Tune.SmokeEveryTicks) == 0)
+                    UmbrellaFx.Smoulder(center, owner.gravDir);
+                if (ticks % Math.Max(1, Tune.SputterEveryTicks) == 0)
+                    Kick(Tune.SputterKick);
+            }
 
             // Jumping stretches it, landing squashes it.
             float fall = owner.velocity.Y * owner.gravDir;
@@ -282,6 +302,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             ModContent.RequestIfExists(OpenHeadPath, out openHead, AssetRequestMode.ImmediateLoad);
             ModContent.RequestIfExists(ClosedStickPath, out closedStick, AssetRequestMode.ImmediateLoad);
             ModContent.RequestIfExists(OpenStickPath, out openStick, AssetRequestMode.ImmediateLoad);
+            ModContent.RequestIfExists(BrokenHeadPath, out brokenHead, AssetRequestMode.ImmediateLoad);
         }
 
         // Called by BehindHandLayer on every machine.
@@ -305,6 +326,8 @@ namespace IsmailsWeaponReworks.Common.Umbrella
 
             Asset<Texture2D> head = open ? openHead : closedHead;
             Asset<Texture2D> stick = open ? openStick : closedStick;
+            if (State == Broken && brokenHead != null)
+                head = brokenHead; // until the PNG exists, the closed head stays
             if (head == null || stick == null)
             {
                 // A PNG is missing: the vanilla item sprite, with the same animation.

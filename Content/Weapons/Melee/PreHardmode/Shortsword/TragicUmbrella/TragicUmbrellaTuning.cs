@@ -15,6 +15,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Trag
         public virtual float TombShotChance => 1f / 2f;     // per opening
         public virtual float TombShotSpeed => 14f;
         public override float OpenKnockbackMult => 4f;
+        public override int DeflectCapacity => 200;
 
         // ---------------- HITBOX ----------------
         public override Vector2 GripPoint => new Vector2(28f, 53f);
