@@ -188,6 +188,11 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             projectile.ai[0] = next;
             projectile.ai[1] = aim;
             sinceSync++;
+
+            // No healing while left click is held: the repair delay starts over once it is let go.
+            Wear held = WearOf(Player.HeldItem.type);
+            if (OpenHeld && held.Repair > 0)
+                held.Repair = tune.RepairDelayTicks;
             if (next != state || (sinceSync >= 3 && Math.Abs(MathHelper.WrapAngle(aim - sentAim)) > 0.03f))
             {
                 projectile.netUpdate = true;

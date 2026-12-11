@@ -92,8 +92,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         public virtual float AimDamping => 0.45f;
 
         // ---------------- LOOK AND SOUND ----------------
-        public virtual SoundStyle OpenSound => new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Umbrella/UmbrellaOpen");
-        public virtual SoundStyle CloseSound => new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Umbrella/UmbrellaClose");
+
         public virtual SoundStyle TearSound => new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/FabricTear/FabricTear", 1, 5); // FabricTear1..5
         public virtual int OpenDust => DustID.Cloud;
         public virtual int OpenDustCount => 14;

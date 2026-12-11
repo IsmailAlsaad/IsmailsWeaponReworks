@@ -161,6 +161,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                 if (State == Opening)
                 {
                     SegmentHit.ClearLocalImmunity(Projectile);
+                    UmbrellaFx.Windup(owner.Center);
                 }
                 else if (State == Open)
                     Kick(Tune.OpenedKick);

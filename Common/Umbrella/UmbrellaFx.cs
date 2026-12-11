@@ -11,12 +11,19 @@ namespace IsmailsWeaponReworks.Common.Umbrella
     {
 
 
+        public static void Windup(Vector2 center)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item1 with { Pitch = -0.3f, Volume = 0.6f }, center);
+        }
+
         // The canopy pops: a ring of air along the rim, thrown forward.
         public static void Pop(UmbrellaTuning tune, Vector2 center, Vector2 direction, float halfWidth)
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(tune.OpenSound, center);
+            SoundEngine.PlaySound(SoundID.Item32 with { Pitch = 0.2f }, center);
             Vector2 side = direction.RotatedBy(MathHelper.PiOver2);
             for (int i = 0; i < tune.OpenDustCount; i++)
             {
@@ -32,7 +39,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(tune.CloseSound, center);
+            SoundEngine.PlaySound(SoundID.Item7 with { Pitch = 0.4f, Volume = 0.7f }, center);
             for (int i = 0; i < 5; i++)
             {
                 Dust dust = Dust.NewDustPerfect(center, tune.OpenDust, Main.rand.NextVector2Circular(2f, 2f), 120);
