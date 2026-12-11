@@ -18,7 +18,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
     /// still flying sends it back too). Enemies it touches take a hit (a per-enemy cooldown), flying harder than planted; embers rise from it in
     /// the blade's color. It draws the held item's sprite, so each color looks right.
     /// MULTIPLAYER: the owner's client spawns it (from the throw swing's release tick, with the launch velocity in the spawn packet) and the normal
-    /// projectile sync carries it: ai[0] = the Phaseblade's item type (the color), ai[1] = the facing (+1 / -1), ai[2] = the state (the owner
+    /// projectile sync carries it: ai[0] = the Phaseblade's item type (the color), ai[1] = the facing (its sign) and the cursor height of the throw (its size), ai[2] = the state (the owner
     /// changes it with netUpdate: landing sets 2, a click sets 1). Every machine runs the same flight (gravity, spin, walls, landing detection) on
     /// its own copy from the spawn values (the tiles and the owner's position are synced), so no removal or catch depends on a kill packet, and the
     /// owner's landing packet puts every copy on the same spot. Damage comes from the owner's client alone (OnHitNPC); the other machines get the
@@ -47,6 +47,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
         int landedAt;    // the tick it landed on this machine (the rocking counts from it)
         bool launched;   // this machine has started the return flight
         bool caught;     // this machine's copy reached the hand
+        int spinSide;    // starts as the facing, flips on every wall bounce
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
 
         public override void SetDefaults()
@@ -180,6 +181,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
         // FLYING, first tick: the rotation starts along the velocity, and the hitbox is the flying blade's square.
         void StartThrow()
         {
+            spinSide = Facing;
             Projectile.rotation = Projectile.velocity.ToRotation();
             Projectile.Resize(PhasebladeTuning.ReturnHitboxPx, PhasebladeTuning.ReturnHitboxPx);
         }
@@ -194,8 +196,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
                 velocity.Y = Math.Min(velocity.Y + PhasebladeTuning.ThrowGravity, PhasebladeTuning.ThrowMaxFallSpeed);
 
             Vector2 center = Projectile.Center;
-            if (velocity.X != 0f && !Collision.CanHitLine(center, 1, 1, center + new Vector2(velocity.X, 0f), 1, 1))
-                velocity.X *= -0.15f; // a wall: it loses its sideways speed and drops
+            if (velocity.X != 0f)
+            {
+                int side = Math.Sign(velocity.X);
+                if (TileProbe.FindWall(center, velocity.X + side * PhasebladeTuning.ThrowWallReachPx, out Vector2 wall))
+                {
+                    if (Math.Abs(velocity.X) >= PhasebladeTuning.ThrowBounceMinSpeed)
+                    {
+                        PhasebladeFx.WallBounce(wall, side, BladeColor);
+                        spinSide = -spinSide;
+                        flare = 1f;
+                    }
+                    velocity.X *= -PhasebladeTuning.ThrowWallBounce;
+                }
+            }
             if (velocity.Y < 0f && !Collision.CanHitLine(center, 1, 1, center + new Vector2(0f, velocity.Y), 1, 1))
                 velocity.Y = 0f;      // a ceiling
 
@@ -203,7 +217,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
             {
                 // The lowest point of the spinning blade is half its length times |sin| below its middle.
                 float reach = BladeLengthPx * 0.5f * Math.Abs((float)Math.Sin(Projectile.rotation));
-                if (FindTileBelow(center.X, center.Y, reach + velocity.Y, out Vector2 ground))
+                if (TileProbe.FindTileBelow(center.X, center.Y, reach + velocity.Y, Math.Abs(Projectile.ai[1]), out Vector2 ground))
                 {
                     Land(ground, true);
                     return;
@@ -213,12 +227,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
             Projectile.velocity = velocity;
             float speed = velocity.Length();
             float spin = PhasebladeTuning.ThrowSpinPerSpeed * speed;
-            Projectile.rotation += spin * Facing;
+            Projectile.rotation += spin * spinSide;
 
             // Sparks off the tips of the spinning blade.
             float half = BladeLengthPx * 0.5f;
             Vector2 direction = Projectile.rotation.ToRotationVector2();
-            Vector2 tangent = direction.RotatedBy(MathHelper.PiOver2 * Facing) * (spin * half);
+            Vector2 tangent = direction.RotatedBy(MathHelper.PiOver2 * spinSide) * (spin * half);
             PhasebladeFx.SpinDust(center + direction * half, velocity + tangent, BladeColor);
             PhasebladeFx.SpinDust(center - direction * half, velocity - tangent, BladeColor);
 

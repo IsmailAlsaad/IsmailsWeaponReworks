@@ -95,6 +95,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
             CameraShake.Punch(ground, PhasebladeTuning.PlantShake, 10);
         }
 
+        // Off a wall: the tile's sound and a fan of sparks thrown back. 'side' is the way it was going (+1 right, -1 left).
+        public static void WallBounce(Vector2 contact, int side, Color color)
+        {
+            if (Main.dedServ)
+                return;
+            PlayPlant(contact);
+            float back = side > 0 ? MathHelper.Pi : 0f;
+            for (int i = 0; i < 16; i++)
+                Spark(contact - new Vector2(side * 3f, 0f), (back + Main.rand.NextFloat(-1.3f, 1.3f)).ToRotationVector2() * Main.rand.NextFloat(1.5f, 5f), 1.3f, color);
+            CameraShake.Punch(contact, PhasebladeTuning.ThrowBounceShake, 8);
+        }
+
         // An ember drifting up from the planted blade.
         public static void PlantEmber(Vector2 position, Color color)
         {

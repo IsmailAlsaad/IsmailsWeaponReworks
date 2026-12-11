@@ -34,7 +34,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
         public static float Gravity => 0.35f;
         public static float MaxFallSpeed => 18f;
         public static float SpinPerSpeed => 0.035f;       // radians per tick for every pixel per tick of speed
-        public static float WallBounce => 0.15f;          // sideways speed kept (reversed) off a wall
+        public static float WallBounce => 0.5f;           // sideways speed kept (reversed) off a wall
+        public static float WallReachPx => 16f;           // how far ahead of its middle the blade touches a wall
+        public static float BounceMinSpeed => 1.5f;       // slower sideways touches bounce silently
+        public static float BounceShake => 1.5f;
         public static float BloodFlickChance => 0.25f;    // per tick in flight
 
         // ---- implant ----
@@ -43,7 +46,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
         public static float VibrateDeg => 13f;
         public static float VibrateSpeed => 1.9f;         // radians of the shake cycle per tick
         public static float VibrateJitterPx => 1f;
-        public static int SparkTick => 28;                // the tick after landing the sparks fly (0 = on impact)
         public static int ImplantTicks => 36;             // then it returns by itself
         public static float ImpactShake => 2.5f;
 
@@ -52,8 +54,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
         public static float SparkSpreadDeg => 80f;
         public static float SparkMinSpeed => 3f;
         public static float SparkMaxSpeed => 8f;
-        public static Color SparkColor => Color.White;
-        public static Color SparkEndColor => new Color(150, 160, 175);
+        public static Color SparkColor => new Color(127, 127, 127);
+        public static Color SparkEndColor => new Color(0, 0, 0);
 
         // ---- return ----
         public static float ReturnStartSpeed => 6f;

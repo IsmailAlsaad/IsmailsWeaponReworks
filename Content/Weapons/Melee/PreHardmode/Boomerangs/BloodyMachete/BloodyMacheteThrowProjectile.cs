@@ -81,7 +81,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
                     Vector2 velocity = ThrowArc.Velocity(bladeCenter, Main.MouseWorld, BloodyMacheteTuning.Gravity, BloodyMacheteTuning.ThrowAvgSpeed,
                         BloodyMacheteTuning.ThrowMinFlightTicks, BloodyMacheteTuning.ThrowMaxSpeed);
                     Projectile.NewProjectile(Projectile.GetSource_FromThis(), bladeCenter, velocity, ModContent.ProjectileType<BloodyMacheteProjectile>(),
-                        Projectile.damage, Projectile.knockBack, Projectile.owner, BloodyMacheteProjectile.Flying, Facing);
+                        Projectile.damage, Projectile.knockBack, Projectile.owner, BloodyMacheteProjectile.Flying, Facing, Main.MouseWorld.Y);
                 }
             }
             timer++;

@@ -64,6 +64,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
         public static float ThrowMaxSpeed => 26f;     // launch speed cap: a cursor farther than this can reach is landed short of
         public static float ThrowGravity => 0.35f;    // pixels per tick squared
         public static float ThrowMaxFallSpeed => 18f;
+        public static float ThrowWallBounce => 0.5f;     // sideways speed kept (reversed) off a wall
+        public static float ThrowWallReachPx => 16f;     // how far ahead of its middle the blade touches a wall
+        public static float ThrowBounceMinSpeed => 1.5f; // slower sideways touches bounce silently
+        public static float ThrowBounceShake => 1.5f;
         public static float ThrowSpinPerSpeed => 0.035f; // radians per tick of spin for every pixel per tick of speed: the spin follows the speed (slowest at the top of the arc, fastest on the way down)
         public static float ThrowDamageFactor => 2f;  // the flying blade hits this much harder than the planted blade (0.5 x 2 = the item's damage)
 

@@ -351,7 +351,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
         void SpawnThrown(Vector2 center, Vector2 velocity)
         {
             Projectile.NewProjectile(Projectile.GetSource_FromThis(), center, velocity, ModContent.ProjectileType<PhasebladePlantedProjectile>(),
-                Projectile.damage, Projectile.knockBack, Projectile.owner, Owner.HeldItem.type, Facing, 0f);
+                Projectile.damage, Projectile.knockBack, Projectile.owner, Owner.HeldItem.type, Facing * Main.MouseWorld.Y, 0f); // ai[1]: sign = facing, size = the cursor height
         }
 
         // 'fraction' is how far between the previous tick and this one the sample is (0..1): the owner is placed where they were at that

@@ -15,7 +15,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
     /// The thrown Bloody Machete. FLYING: an arc under gravity, spin following the speed. IMPLANTED: tip sunk in the ground, drawn behind
     /// tiles, vibrates, throws white sparks, then leaves by itself. RETURN: a straight line to the player, not spinning, tip facing away.
     /// Its rotation is always the world direction of the tip.
-    /// MULTIPLAYER: ai[0] = state, ai[1] = facing. The owner's client decides landing, return and damage and sets netUpdate on each state
+    /// MULTIPLAYER: ai[0] = state, ai[1] = facing, ai[2] = the cursor height of the throw (platforms above it are passed through). The owner's client decides landing, return and damage and sets netUpdate on each state
     /// change. Every machine runs the flight, shake, sparks, sound and catch on its own copy. No custom packets.
     /// </summary>
     public class BloodyMacheteProjectile : ModProjectile
@@ -39,6 +39,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
         int returnTicks;
         float returnFromRotation;
         float spinTravel;
+        int spinSide;       // starts as the facing, flips on every wall bounce
         bool caught;
         Vector2 ground;
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
@@ -68,8 +69,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
                 Projectile.Kill();
                 return;
             }
-            if (ticks == 0 && State == Flying)
-                Projectile.rotation = Projectile.velocity.ToRotation();
+            if (ticks == 0)
+            {
+                spinSide = Facing;
+                if (State == Flying)
+                    Projectile.rotation = Projectile.velocity.ToRotation();
+            }
 
             if (IsOwner && State != Returning && Vector2.Distance(owner.Center, Projectile.Center) > BloodyMacheteTuning.MaxDistancePx)
                 SetState(Returning);
@@ -106,8 +111,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
                 velocity.Y = Math.Min(velocity.Y + BloodyMacheteTuning.Gravity, BloodyMacheteTuning.MaxFallSpeed);
 
             Vector2 center = Projectile.Center;
-            if (velocity.X != 0f && !Collision.CanHitLine(center, 1, 1, center + new Vector2(velocity.X, 0f), 1, 1))
-                velocity.X *= -BloodyMacheteTuning.WallBounce; // a wall: it loses its sideways speed and drops
+            if (velocity.X != 0f)
+            {
+                int side = Math.Sign(velocity.X);
+                if (TileProbe.FindWall(center, velocity.X + side * BloodyMacheteTuning.WallReachPx, out Vector2 wall))
+                {
+                    if (Math.Abs(velocity.X) >= BloodyMacheteTuning.BounceMinSpeed)
+                    {
+                        BloodyMacheteFx.Bounce(wall, side);
+                        spinSide = -spinSide;
+                    }
+                    velocity.X *= -BloodyMacheteTuning.WallBounce;
+                }
+            }
             if (velocity.Y < 0f && !Collision.CanHitLine(center, 1, 1, center + new Vector2(0f, velocity.Y), 1, 1))
                 velocity.Y = 0f;
 
@@ -115,7 +131,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
             if (velocity.Y > 0f)
             {
                 float reach = half * Math.Abs((float)Math.Sin(Projectile.rotation));
-                if (TileProbe.FindTileBelow(center.X, center.Y, reach + velocity.Y, out Vector2 found))
+                if (TileProbe.FindTileBelow(center.X, center.Y, reach + velocity.Y, Projectile.ai[2], out Vector2 found))
                 {
                     Land(found);
                     return;
@@ -124,7 +140,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
 
             Projectile.velocity = velocity;
             float spin = BloodyMacheteTuning.SpinPerSpeed * velocity.Length();
-            Projectile.rotation += spin * Facing;
+            Projectile.rotation += spin * spinSide;
 
             spinTravel += spin;
             if (spinTravel >= MathHelper.TwoPi)
@@ -135,7 +151,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
             if (Main.rand.NextFloat() < BloodyMacheteTuning.BloodFlickChance)
             {
                 Vector2 direction = Projectile.rotation.ToRotationVector2();
-                BloodyMacheteFx.Flick(center + direction * half, velocity + direction.RotatedBy(MathHelper.PiOver2 * Facing) * (spin * half));
+                BloodyMacheteFx.Flick(center + direction * half, velocity + direction.RotatedBy(MathHelper.PiOver2 * spinSide) * (spin * half));
             }
 
             if (center.Y > Main.maxTilesY * 16f - 200f)
@@ -170,8 +186,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
 
             if (landedTicks < BloodyMacheteTuning.VibrateTicks && landedTicks % 5 == 2)
                 BloodyMacheteFx.Rattle(ground, 1f - landedTicks / (float)Math.Max(1, BloodyMacheteTuning.VibrateTicks));
-            if (landedTicks == BloodyMacheteTuning.SparkTick)
-                BloodyMacheteFx.Sparks(ground);
 
             landedTicks++;
             if (IsOwner && landedTicks >= BloodyMacheteTuning.ImplantTicks)
