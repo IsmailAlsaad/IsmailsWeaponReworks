@@ -304,52 +304,25 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
         // ---- the throw (right click) ----
 
         // The arm angle (facing-local) that points at the cursor the throw was aimed at: Aim is the world angle captured when the throw started.
-        float ThrowArm => MathHelper.WrapAngle(HeldSwordPose.ToWorld(Facing, Aim));
+        float ThrowArm => ThrowArc.AimArm(Facing, Aim);
 
-        // The arm (facing-local): it winds back and up with a cubic ease-out, then whips forward to point at the cursor (accelerating), then settles.
+        // The pose and the arc of the throw are shared with the Bloody Machete (Common/ThrowArc.cs).
         float ThrowArmAt(float time)
         {
-            float windup = Math.Max(1, PhasebladeTuning.ThrowWindupTicks);
-            float snap = Math.Max(1, PhasebladeTuning.ThrowSnapTicks);
-            float raised = Rad(PhasebladeTuning.ThrowRaisedArmDeg);
-            if (time < windup)
-            {
-                float k = MathHelper.Clamp(time / windup, 0f, 1f);
-                return MathHelper.Lerp(StartArm, raised, 1f - (float)Math.Pow(1f - k, 3));
-            }
-            if (time < ThrowReleaseTick)
-            {
-                float k = MathHelper.Clamp((time - windup) / snap, 0f, 1f);
-                return MathHelper.Lerp(raised, ThrowArm, k * k);
-            }
-            float settle = MathHelper.SmoothStep(0f, 1f, (time - ThrowReleaseTick) / Math.Max(1, PhasebladeTuning.ThrowRecoverTicks));
-            return MathHelper.Lerp(ThrowArm, Rad(PhasebladeTuning.ThrowRestArmDeg), settle);
+            return ThrowArc.Arm(time, StartArm, Rad(PhasebladeTuning.ThrowRaisedArmDeg), ThrowArm, Rad(PhasebladeTuning.ThrowRestArmDeg),
+                PhasebladeTuning.ThrowWindupTicks, PhasebladeTuning.ThrowSnapTicks, PhasebladeTuning.ThrowRecoverTicks);
         }
 
-        // The blade's own facing-local angle: point-up while the arm winds back, then it swings round to point along the arm as it lets go.
         float ThrowBladeAt(float time)
         {
-            float windup = Math.Max(1, PhasebladeTuning.ThrowWindupTicks);
-            float snap = Math.Max(1, PhasebladeTuning.ThrowSnapTicks);
-            if (time < windup)
-                return -MathHelper.PiOver2;
-            float k = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((time - windup) / snap, 0f, 1f));
-            return MathHelper.Lerp(-MathHelper.PiOver2, ThrowArm, k);
+            return ThrowArc.Blade(time, ThrowArm, PhasebladeTuning.ThrowWindupTicks, PhasebladeTuning.ThrowSnapTicks);
         }
 
-        // Owner only: the launch velocity from 'from' (the blade's middle). The arc is aimed to pass exactly through the cursor: the flight time is the
-        // distance over ThrowAvgSpeed, and the vertical speed makes up for the gravity the blade picks up on the way (gravity is added once per tick,
-        // before the move, so after n ticks it has fallen g * n * (n + 1) / 2). A cursor too far for ThrowMaxSpeed is landed short of.
+        // Owner only: the launch velocity from 'from' (the blade's middle), aimed to pass through the cursor.
         Vector2 ThrowVelocity(Vector2 from)
         {
-            Vector2 toTarget = Main.MouseWorld - from;
-            float gravity = PhasebladeTuning.ThrowGravity;
-            float flight = Math.Max(PhasebladeTuning.ThrowMinFlightTicks, toTarget.Length() / Math.Max(0.1f, PhasebladeTuning.ThrowAvgSpeed));
-            Vector2 velocity = new Vector2(toTarget.X / flight, toTarget.Y / flight - gravity * (flight + 1f) * 0.5f);
-            float speed = velocity.Length();
-            if (speed > PhasebladeTuning.ThrowMaxSpeed)
-                velocity *= PhasebladeTuning.ThrowMaxSpeed / speed;
-            return velocity;
+            return ThrowArc.Velocity(from, Main.MouseWorld, PhasebladeTuning.ThrowGravity, PhasebladeTuning.ThrowAvgSpeed,
+                PhasebladeTuning.ThrowMinFlightTicks, PhasebladeTuning.ThrowMaxSpeed);
         }
 
         void ThrowEffects()

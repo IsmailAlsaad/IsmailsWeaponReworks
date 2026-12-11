@@ -1,4 +1,6 @@
 Projectiles: {
+	BloodyMacheteThrowProjectile.DisplayName: Bloody Machete Throw
+	BloodyMacheteProjectile.DisplayName: Bloody Machete
 	BreathingReedProjectile.DisplayName: Breathing Reed
 	OreShortswordThrustProjectile.DisplayName: Ore Shortsword Thrust Projectile
 	GladiusThrustProjectile.DisplayName: Gladius Thrust Projectile

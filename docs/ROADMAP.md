@@ -31,7 +31,7 @@ when i say normal particles i mean the vanilla particles
 
 ## Progress
 
-- [ ] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) not started; patch M2 (latch, frenzy, snap, bleed, trail) not started.
+- [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) applied 2026-12-11, untested; patch M2 (latch, frenzy, snap, bleed, trail) not started.
 - [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
 - [~] Gladius (2026-12-09, section 33, patch G1 applied, untested: ore-shortsword stab, every 10th stab a ground javelin with flare, tip highlight and a flapping cloth quad; G2: own burst timing, endless while held, new ground flare, untested; G3: own hitbox and stab distances, flare on the javelin tip, javelin re-stabs near enemies, untested; G4: retract depth, upright javelin art, side-mirrored lean, cloth turns with it, dummies, fade on sink, untested)
@@ -1825,7 +1825,7 @@ Test checklist, patch 2: broadsword sparks unchanged; each ore shortsword and th
 
 Next (for a new chat): "Spark particles (docs/ROADMAP.md section 35)" with the test results of patch 2.
 
-## 36. Bloody Machete (vanilla `ItemID.BloodyMachete`, Boomerangs) [planned 2026-12-11, no code yet]
+## 36. Bloody Machete (vanilla `ItemID.BloodyMachete`, Boomerangs) [planned 2026-12-11; patch M1 applied 2026-12-11, untested]
 
 ### Design (Ismail's words, filled in with defaults)
 LEFT CLICK throws it like the Phaseblade's throw: arm winds back, whips toward the cursor, the blade flies a parabolic arc through the cursor. Spin speed follows its velocity. One machete out at a time; holding the button throws again after the catch. Right click does nothing.
@@ -1860,9 +1860,12 @@ Art: `BloodyMacheteProjectile.png` in the weapon folder (Ismail's), vanilla item
 - M1: ThrowArc, item, throw, flight and velocity spin, implant, vibration, white sparks, straight return, catch. Until M2 an enemy hit only does damage and it keeps flying.
 - M2: latch, still, frenzy, outline, afterimages, snap, blood, BleedNPC, fast return, trail.
 
+### Patch M1 as built (2026-12-11, applied, untested)
+`Common/ThrowArc.cs` (`AimArm`, `Arm`, `Blade`, `Velocity`) now holds the Phaseblade's throw math and the Phaseblade calls it. New folder with GlobalItem, ThrowProjectile (ai[0] start arm, ai[1] aim), Projectile (ai[0] state: 0, 1, 3 used; ai[1] facing in flight, M2 may overwrite it with the latch data while latched, so capture the facing in a field first), Tuning, Fx, SparkStyle. The projectile keeps one square hitbox size in all states; its rotation is the world direction of the tip; `DrawBlade` draws it about the sprite center. Sparks fly at `SparkTick` (end of the vibration; 0 = on impact). Gravity-flipped throws are allowed. Tooltip not written.
+
 ### Test checklist
 M1: arc passes through the cursor near and far; spin slows at the top of the arc; walls and platforms; sparks are white and go up; return is straight, tip away, while moving; only one out; Phaseblade throw unchanged.
 M2: latch holds on moving, small, huge and worm enemies; the pause, then the ramp; one snap; Bleeding lasts 5 s and damages; enemy dies mid latch; Artery and Meatball bleeding unchanged.
 Both, TWO PLAYERS: the other player sees the same states and effects; damage numbers appear once.
 
-Next prompt for a new chat: "Bloody Machete (docs/ROADMAP.md section 36): do patch M1".
+Next prompt for a new chat: "Bloody Machete (docs/ROADMAP.md section 36): do patch M2. M1 test results: <paste what passed and what failed>".
