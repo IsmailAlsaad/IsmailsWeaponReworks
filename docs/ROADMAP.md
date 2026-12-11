@@ -31,7 +31,7 @@ when i say normal particles i mean the vanilla particles
 
 ## Progress
 
-- [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patches U1 to U5 applied, untested)
+- [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patches U1 to U6 applied, untested)
 - [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) tested 2026-12-11, passed; patch M1b (sparks on impact, platforms above the cursor passed through, wall bounce; the last two also on the Phaseblades) tested, passed; patch M2 (latch, frenzy, snap, bleed, trail) tested, passed; patch M2b (tip points away from the player, in-and-out shake) applied, untested.
 - [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius; patch 3 applied, untested: sparks take the hit flare's color)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
@@ -1915,4 +1915,8 @@ Test: parry never breaks it; holding open does; particles cover the head in both
 No healing while left click is held: the 2 s repair delay restarts until it is let go (the 3 s broken timer is unaffected). Open/close sounds are the vanilla ones again; the `Assets/Sounds/Umbrella` files are unused. `FabricTear` stays on break.
 Test: hold open after a hit for longer than 2 s, then one more hit adds to the old damage; release for 2 s and it is full.
 
-Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U5 test results: <paste>."
+### Patch U6 (applied, untested)
+No healing (replaces the repair delay of U3 and U5, `RepairDelayTicks` removed). Wear stays until the umbrella tears; capacity returns when the 3 s broken time ends. Death and re-entering the world still reset it.
+Test: damage it, wait, swap items, then take the rest: it tears at the total.
+
+Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U6 test results: <paste>."

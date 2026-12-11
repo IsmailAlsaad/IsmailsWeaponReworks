@@ -31,7 +31,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         class Wear
         {
             public int Taken;   // damage deflected so far
-            public int Repair;  // ticks until Taken is cleared
+
             public int Broken;  // ticks left broken
         }
 
@@ -49,12 +49,8 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         {
             foreach (Wear wear in wears.Values)
             {
-                if (wear.Broken > 0)
-                {
-                    if (--wear.Broken == 0)
-                        wear.Taken = 0;
-                }
-                else if (wear.Repair > 0 && --wear.Repair == 0)
+                // The only way back to full: it tore, and the broken time ran out.
+                if (wear.Broken > 0 && --wear.Broken == 0)
                     wear.Taken = 0;
             }
         }
@@ -189,10 +185,6 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             projectile.ai[1] = aim;
             sinceSync++;
 
-            // No healing while left click is held: the repair delay starts over once it is let go.
-            Wear held = WearOf(Player.HeldItem.type);
-            if (OpenHeld && held.Repair > 0)
-                held.Repair = tune.RepairDelayTicks;
             if (next != state || (sinceSync >= 3 && Math.Abs(MathHelper.WrapAngle(aim - sentAim)) > 0.03f))
             {
                 projectile.netUpdate = true;
@@ -231,12 +223,11 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             Wear wear = WearOf(umbrella.ItemType);
             // A hostile projectile's damage number is doubled on hitting a player, then scaled by the difficulty.
             wear.Taken += (int)(projectileDamage * 2f * Main.GameModeInfo.EnemyDamageMultiplier);
-            wear.Repair = tune.RepairDelayTicks;
             if (wear.Taken < tune.DeflectCapacity)
                 return false;
 
             wear.Broken = tune.BrokenTicks;
-            wear.Repair = 0;
+
             OpenHeld = false;
             clock = 0;
             reopenTicks = 0;
