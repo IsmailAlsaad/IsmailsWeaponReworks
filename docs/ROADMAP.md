@@ -26,8 +26,12 @@ ALWAYS include separate hitbox tuning variables (like size, width, length, scale
 
 Layout (from 2026-11-15): every reworked weapon lives in `Content/Weapons/Melee/PreHardmode/<Subclass>/<Weapon>/` (GlobalItem, projectiles, Tuning, Fx, art), with the subclass taken from the wiki Weapons page: `Broadsword`, `Shortsword`, `Spears`, `Boomerangs`, `Flails`, `Yoyos` (the shared yoyo files plus one folder per yoyo), `Others` (none yet). Hardmode weapons will go in `Melee/Hardmode/<Subclass>/<Weapon>/`; other damage classes get their own top folder (`Ranged/`, `Magic/`, `Summon/`) with the same PreHardmode/Hardmode split. Namespace always equals the folder path. Shared code goes into `Common/` only when a second weapon needs it. Roadmap text written before 2026-11-15 still shows the old flat paths (`Content/Weapons/<Weapon>/`); read them as `Content/Weapons/Melee/PreHardmode/<Subclass>/<Weapon>/`.
 
+when i say Spark particles i mean our custom Common\Sparks.cs
+when i say normal particles i mean the vanilla particles
+
 ## Progress
 
+- [~] Spark particles (2026-12-11, section 35, patch 1 applied, untested: shared `Common/Sparks.cs`, first user: ore broadsword hit sparks)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
 - [~] Gladius (2026-12-09, section 33, patch G1 applied, untested: ore-shortsword stab, every 10th stab a ground javelin with flare, tip highlight and a flapping cloth quad; G2: own burst timing, endless while held, new ground flare, untested; G3: own hitbox and stab distances, flare on the javelin tip, javelin re-stabs near enemies, untested; G4: retract depth, upright javelin art, side-mirrored lean, cloth turns with it, dummies, fade on sink, untested)
 - [~] Ruler (2026-12-09, section 32, patches 1-4 applied, untested; patch 4: endless stabbing while the button is held; patch 3: no grow glow, fragments' end sound is vanilla again, one count per stab; patch 2: no light, no hit flare or sound, custom grow/break sounds, varied fragment life): the vanilla Ruler (`ItemID.Ruler`, Shortsword) stabs in bursts of 4 like the ore shortswords (`HeldSpearProjectile`); the ruler is drawn from `RulerSections.png` (cap / body / bottom) as 1 bottom + X body + 1 cap (X 1..10, starts at 1), one section longer every 5 enemy hits (flash, click, sparkles) with its reach and hit line growing with it; taking damage while holding it breaks 3 sections off into `RulerFragmentProjectile`s (6 styles from `RulerFragment.png`) that fall, settle and hurt enemies touching them (0.5x, every 20 ticks) for 6 s, then break; `RulerHighlight.png` flashes at the tip on every stab. Adds the `DrawSpearSprite` hook to `HeldSpearProjectile` and extracts `Common/PremultipliedTexture` (the ore shortswords' highlight uses it). Art not made yet: plain bars until the PNGs exist
@@ -1799,3 +1803,17 @@ Patches 2b and 2c tested, all passed.
 **Patch 3 (applied, untested).** Gills only (Ismail asked for just this): with the Gills buff, blowing into open air uses the Bubbling state, so it fires damaging bubbles with the bubbling sound, with no air push and no propulsion. Not built: pixel wind streaks, mist, bigger pop bursts, blowing shake.
 
 Next (for a new chat): "Breathing Reed (docs/ROADMAP.md section 34)" with the test results of patch 3.
+
+## 35. Spark particles (shared, `Common/Sparks.cs`) [patch 1 applied 2026-12-11, untested]
+
+Ismail's request: reusable, very customizable straight line particles / particles with trails. They face their velocity, can stretch along it (true/false), use the default texture `Assets/Effects/LineParticle.png` (pointing up) and any call can pass another texture.
+
+Use: subclass `SparkStyle` per look, then `Sparks.Spawn<Style>(position, velocity, color, texture)` or `Sparks.Burst<Style>(position, direction, spread, count, minSpeed, maxSpeed, color, texture)`. The system ticks and draws everything. Options: size, stretch, spin, gravity, drag, tile mode (pass, die, bounce, stick), trail (PixelLine), hot core, light, draw in front or behind, Update and OnDeath hooks.
+
+Multiplayer: visual only, nothing synced; every machine that should see sparks spawns its own. The ore swords do it from `FxHitSpark` (owner hit and remote hit tracker).
+
+Patch 1: the system, plus ore broadsword hit sparks (`OreSwordSparkStyle`, `OreSwordTuning.Spark*`). Not yet exercised by any weapon: trails, hot core, spin, die/stick modes, draw behind, per-call texture.
+
+Test checklist: sparks spray out of the flare away from the player, with and without the PNG; they face their path, shorten as they slow and bounce off blocks; a second client sees them; no errors after reload or leaving the world.
+
+Next (for a new chat): "Spark particles (docs/ROADMAP.md section 35)" with the test results of patch 1.
