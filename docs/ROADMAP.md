@@ -32,7 +32,7 @@ when i say normal particles i mean the vanilla particles
 ## Progress
 
 - [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) tested 2026-12-11, passed; patch M1b (sparks on impact, platforms above the cursor passed through, wall bounce; the last two also on the Phaseblades) tested, passed; patch M2 (latch, frenzy, snap, bleed, trail) tested, passed; patch M2b (tip points away from the player, in-and-out shake) applied, untested.
-- [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius)
+- [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius; patch 3 applied, untested: sparks take the hit flare's color)
 - [~] Breathing Reed (2026-12-10, section 34, patches 1, 1b, 2, 2b and 2c tested, all passed; patch 3 applied 2026-12-11, untested: Gills bubbles in open air; the visual juice is not built)
 - [~] Gladius (2026-12-09, section 33, patch G1 applied, untested: ore-shortsword stab, every 10th stab a ground javelin with flare, tip highlight and a flapping cloth quad; G2: own burst timing, endless while held, new ground flare, untested; G3: own hitbox and stab distances, flare on the javelin tip, javelin re-stabs near enemies, untested; G4: retract depth, upright javelin art, side-mirrored lean, cloth turns with it, dummies, fade on sink, untested)
 - [~] Ruler (2026-12-09, section 32, patches 1-4 applied, untested; patch 4: endless stabbing while the button is held; patch 3: no grow glow, fragments' end sound is vanilla again, one count per stab; patch 2: no light, no hit flare or sound, custom grow/break sounds, varied fragment life): the vanilla Ruler (`ItemID.Ruler`, Shortsword) stabs in bursts of 4 like the ore shortswords (`HeldSpearProjectile`); the ruler is drawn from `RulerSections.png` (cap / body / bottom) as 1 bottom + X body + 1 cap (X 1..10, starts at 1), one section longer every 5 enemy hits (flash, click, sparkles) with its reach and hit line growing with it; taking damage while holding it breaks 3 sections off into `RulerFragmentProjectile`s (6 styles from `RulerFragment.png`) that fall, settle and hurt enemies touching them (0.5x, every 20 ticks) for 6 s, then break; `RulerHighlight.png` flashes at the tip on every stab. Adds the `DrawSpearSprite` hook to `HeldSpearProjectile` and extracts `Common/PremultipliedTexture` (the ore shortswords' highlight uses it). Art not made yet: plain bars until the PNGs exist
@@ -1823,7 +1823,9 @@ Patch 2: the metal spark style and numbers are now `MetalSparkStyle` / `MetalSpa
 
 Test checklist, patch 2: broadsword sparks unchanged; each ore shortsword and the Gladius spray sparks on hit; the Gladius's fast stabbing stays readable; a second client sees them.
 
-Next (for a new chat): "Spark particles (docs/ROADMAP.md section 35)" with the test results of patch 2.
+Patch 3 (applied, untested): the metal sparks take the exact color of the weapon's hit flare (ore broadswords, ore shortswords, Gladius): near white when born (`SparkStartWhite`), then the flare color, then a darker shade of it (`SparkEndShade`). The orange and red are gone. Test: copper, silver, gold, platinum, lead and the Gladius each spray sparks matching their flare; the dark metals stay visible; a second client sees the same colors.
+
+Next (for a new chat): "Spark particles (docs/ROADMAP.md section 35)" with the test results of patches 2 and 3.
 
 ## 36. Bloody Machete (vanilla `ItemID.BloodyMachete`, Boomerangs) [planned 2026-12-11; patch M1 tested 2026-12-11; patches M1b and M2 tested; patch M2b applied, untested]
 

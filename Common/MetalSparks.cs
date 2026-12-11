@@ -19,13 +19,11 @@ namespace IsmailsWeaponReworks.Common
         public static float SparkStretchPerSpeed => 0.22f;
         public static float SparkBounciness => 0.5f;
         public static float SparkLight => 0.15f;
-        public static Color SparkStartColor => new Color(255, 250, 220);
-        public static Color SparkHotColor => new Color(255, 170, 50);
-        public static Color SparkEndColor => new Color(170, 40, 10);
-        public static float SparkMetalTint => 0.2f;     // 0 = pure orange, 1 = the metal's color
+        public static float SparkStartWhite => 0.5f;    // how white a new spark is: 0 = the flare's color, 1 = white
+        public static float SparkEndShade => 0.4f;      // brightness of a dying spark: 0 = black, 1 = the flare's color
     }
 
-    /// <summary>The hot metal-on-metal sparks thrown out of the hit flare: white hot, then the spawn color, then a dying red.</summary>
+    /// <summary>The hot metal-on-metal sparks thrown out of the hit flare: bright, then the spawn color, then a darker shade of it.</summary>
     public class MetalSparkStyle : SparkStyle
     {
         public override float Length => MetalSparkTuning.SparkLength;
@@ -41,16 +39,18 @@ namespace IsmailsWeaponReworks.Common
 
         public override Color ColorOverLife(Color color, float life)
         {
+            Color start = Color.Lerp(color, Color.White, MetalSparkTuning.SparkStartWhite);
+            Color end = Color.Lerp(Color.Black, color, MetalSparkTuning.SparkEndShade);
             return life < 0.3f
-                ? Color.Lerp(MetalSparkTuning.SparkStartColor, color, life / 0.3f)
-                : Color.Lerp(color, MetalSparkTuning.SparkEndColor, (life - 0.3f) / 0.7f);
+                ? Color.Lerp(start, color, life / 0.3f)
+                : Color.Lerp(color, end, (life - 0.3f) / 0.7f);
         }
     }
 
     /// <summary>Metal on metal sparks sprayed from a hit, away from the attacker. Visual only: call it on every machine that sees the hit.</summary>
     public static class MetalSparks
     {
-        public static void Burst(Vector2 contact, Vector2 attacker, Color metal, int count = -1)
+        public static void Burst(Vector2 contact, Vector2 attacker, Color flare, int count = -1)
         {
             if(count == -1)
             {
@@ -60,7 +60,7 @@ namespace IsmailsWeaponReworks.Common
             Vector2 away = (contact - attacker).SafeNormalize(Vector2.UnitX);
             away.Y -= MetalSparkTuning.SparkUpBias;
             Sparks.Burst<MetalSparkStyle>(contact, away, MathHelper.ToRadians(MetalSparkTuning.SparkSpreadDegrees), count,
-                MetalSparkTuning.SparkMinSpeed, MetalSparkTuning.SparkMaxSpeed, Color.Lerp(MetalSparkTuning.SparkHotColor, metal, MetalSparkTuning.SparkMetalTint));
+                MetalSparkTuning.SparkMinSpeed, MetalSparkTuning.SparkMaxSpeed, flare);
         }
     }
 }

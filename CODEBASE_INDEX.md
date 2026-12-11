@@ -212,7 +212,7 @@ tModLoader/other bases -> project types:
     +Grid:float[v] +Merge:float[v] +OutlineWidth:float[v] +Bands:int[v] +GlowStrength:float[v] +EdgeCool:float[v] +MaxParticles:int[v] +DrawInProjectile:bool[v] +Rise:float[v] +Drag:float[v] +Wobble:float[v] +SizeOverLife(float)[v] +HeatOverLife(float)[v] +GetFill(float)[ab] +GetOutline()[ab] +GetGlow()[v] +Step(MetaballParticle)[v]
 **MetalSparks.cs** uses: SparkStyle, SparkTileMode, Sparks
   static class MetalSparkTuning
-    +SparkCount:int[s] +SparkMinSpeed:float[s] +SparkMaxSpeed:float[s] +SparkSpreadDegrees:float[s] +SparkUpBias:float[s] +SparkLength:float[s] +SparkThickness:float[s] +SparkLifeTicks:int[s] +SparkGravity:float[s] +SparkDrag:float[s] +SparkStretchPerSpeed:float[s] +SparkBounciness:float[s] +SparkLight:float[s] +SparkStartColor:Color[s] +SparkHotColor:Color[s] +SparkEndColor:Color[s] +SparkMetalTint:float[s]
+    +SparkCount:int[s] +SparkMinSpeed:float[s] +SparkMaxSpeed:float[s] +SparkSpreadDegrees:float[s] +SparkUpBias:float[s] +SparkLength:float[s] +SparkThickness:float[s] +SparkLifeTicks:int[s] +SparkGravity:float[s] +SparkDrag:float[s] +SparkStretchPerSpeed:float[s] +SparkBounciness:float[s] +SparkLight:float[s] +SparkStartWhite:float[s] +SparkEndShade:float[s]
   class MetalSparkStyle : SparkStyle
     +Length:float[ov] +Thickness:float[ov] +LifeTicks:int[ov] +Gravity:float[ov] +Drag:float[ov] +Stretch:bool[ov] +StretchPerSpeed:float[ov] +TileMode:SparkTileMode[ov] +Bounciness:float[ov] +Light:float[ov] +ColorOverLife(Color,float)[ov]
   static class MetalSparks

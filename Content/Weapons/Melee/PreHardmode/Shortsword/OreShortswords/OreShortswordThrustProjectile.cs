@@ -106,7 +106,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.OreS
                 flares = new FlareParticleSet(new OreSwordFlareStyle());
             Vector2 point = Contact.EntryPoint(Butt, Tip, target.Hitbox);   // where the blade line enters the enemy's box
             flares.Add(point, color);
-            MetalSparks.Burst(point, Owner.MountedCenter, metal.Tint, 2);
+            MetalSparks.Burst(point, Owner.MountedCenter, color, 2);
             OreSwordFx.PlayHit(point,0.3f,1f,0.3f);
         }
 

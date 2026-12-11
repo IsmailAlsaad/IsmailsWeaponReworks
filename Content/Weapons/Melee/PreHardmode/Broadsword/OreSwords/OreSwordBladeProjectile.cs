@@ -93,7 +93,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreS
             Vector2 contact = ContactPoint(position);
             flares.Add(contact, color);
 
-            MetalSparks.Burst(contact, Main.player[Projectile.owner].MountedCenter, metal.Tint);
+            MetalSparks.Burst(contact, Main.player[Projectile.owner].MountedCenter, color);
             OreSwordFx.PlayHit(contact,OreSwordTuning.HitSoundVolume,OreSwordTuning.HitSoundPitch,OreSwordTuning.HitSoundPitchVariance);
         }
 
