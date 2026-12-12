@@ -23,6 +23,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public const int Loaded = 1;
         public const int Snapping = 2;
         public const int Shut = 3;
+        public const int Idle = 4;      // closed and waiting for a press (MB3)
+        public const int Closing = 5;   // a charge was let go before it was full: the jaws lock slowly back shut (MB3)
 
         const string Folder = "IsmailsWeaponReworks/Content/Weapons/Melee/PreHardmode/Broadsword/MandibleBlade/";
 
@@ -48,6 +50,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         bool tileLaunched;  // this snap already found a tile (per machine, reset when a snap starts)
 
         public float OpenAngle => MathHelper.ToRadians(Tune.OpenAngleDeg);
+
+        // 0 = shut, 1 = fully open (this machine's animation).
+        public float OpenFraction => OpenAngle > 0f ? MathHelper.Clamp(open / OpenAngle, 0f, 1f) : 0f;
 
         public override void SetDefaults()
         {
@@ -134,6 +139,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                 case Charging:
                     Charge(hinge, topTip, bottomTip);
                     break;
+                case Idle:
+                    open = MathHelper.Lerp(open, 0f, Tune.IdleEase);
+                    if (open < 0.002f)
+                        open = 0f;
+                    break;
+                case Closing:
+                    float closeSpan = Math.Max(1f, Tune.CloseBackTicks * (OpenAngle > 0f ? openAtSnap / OpenAngle : 0f));
+                    float closeT = MathHelper.Clamp(stateTicks / closeSpan, 0f, 1f);
+                    open = openAtSnap * (1f - closeT * closeT * (3f - 2f * closeT));
+                    if (entered)
+                        MandibleBladeFx.Release(hinge);
+                    if (stateTicks == (int)closeSpan && openAtSnap > 0.01f)
+                        MandibleBladeFx.Lock(hinge);
+                    break;
                 case Loaded:
                     open = OpenAngle;
                     jitter = Main.rand.NextFloat(-1f, 1f) * MathHelper.ToRadians(Tune.LoadedJitterDeg);
@@ -161,7 +180,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                     if (entered)
                     {
                         Jaws(owner, aim, 0f, out _, out Vector2 closedTip, out _);
-                        MandibleBladeFx.Clack(closedTip, owner.Center);
+                        MandibleBladeFx.Clack(closedTip, owner.Center, HeldAim.ToWorldDirection(owner, aim));
                     }
                     break;
             }
@@ -172,8 +191,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
 
         void Charge(Vector2 hinge, Vector2 topTip, Vector2 bottomTip)
         {
-            float charge = MathHelper.Clamp(stateTicks / (float)Math.Max(1, Tune.ChargeTicks), 0f, 1f);
-            open = OpenAngle * charge * charge * (3f - 2f * charge);
+            // Resumes from where the jaws were (a released charge locks back slowly, pressing again picks it up).
+            float chargeFrom = OpenAngle > 0f ? openAtSnap / OpenAngle : 0f;
+            float span = Math.Max(1f, Tune.ChargeTicks * (1f - chargeFrom));
+            float progress = MathHelper.Clamp(stateTicks / span, 0f, 1f);
+            open = MathHelper.Lerp(openAtSnap, OpenAngle, progress * progress * (3f - 2f * progress));
+            float charge = OpenFraction;
 
             if (charge > Tune.TrembleStart)
             {
@@ -205,11 +228,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         void DrawHitboxes()
         {
             Player owner = Owner;
-            Wedge(owner, Aim, open, Tune.TouchLengthPx, Vector2.Zero, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
-            DrawLine(hinge + (topTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TouchStartPx, topTip, Tune.TouchThicknessPx, 0.25f);
-            DrawLine(hinge + (bottomTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TouchStartPx, bottomTip, Tune.TouchThicknessPx, 0.25f);
-
-            BiteWedge(owner, Aim, open, out hinge, out topTip, out bottomTip);
+            BiteWedge(owner, Aim, open, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
             DrawLine(hinge, topTip, Tune.BiteEdgeThicknessPx, 0.55f);
             DrawLine(hinge, bottomTip, Tune.BiteEdgeThicknessPx, 0.55f);
             DrawLine(topTip, bottomTip, Tune.BiteEdgeThicknessPx, 0.55f);
@@ -223,36 +242,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         {
             Vector2[] points = { from, to };
             PixelLine.Draw(points, new float[2], 2, 2f, t => Math.Max(2f, width), t => Color.Magenta * alpha);
-        }
-
-        // ---- Touch: loaded, an enemy (or with TileTouchSnaps a tile) against the blades fires the snap. Owner's client (MandibleBladePlayer asks). ----
-        public bool TouchesEnemy()
-        {
-            Wedge(Owner, Aim, OpenAngle, Tune.TouchLengthPx, Vector2.Zero, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
-            Vector2 topFrom = hinge + (topTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TouchStartPx;
-            Vector2 bottomFrom = hinge + (bottomTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TouchStartPx;
-            int padding = (int)Tune.TouchPaddingPx;
-            for (int i = 0; i < Main.maxNPCs; i++)
-            {
-                NPC npc = Main.npc[i];
-                if (!Snarable.CanBite(npc))
-                    continue;
-                Rectangle box = npc.Hitbox;
-                box.Inflate(padding, padding);
-                if (SegmentHit.Overlaps(box, topFrom, topTip, Tune.TouchThicknessPx) || SegmentHit.Overlaps(box, bottomFrom, bottomTip, Tune.TouchThicknessPx))
-                    return true;
-            }
-            return false;
-        }
-
-        public bool TouchesTile()
-        {
-            Wedge(Owner, Aim, OpenAngle, Tune.TileProbeLengthPx, Vector2.Zero, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
-            Vector2 sum = Vector2.Zero;
-            int hits = 0;
-            ProbeBlade(hinge, topTip, ref sum, ref hits);
-            ProbeBlade(hinge, bottomTip, ref sum, ref hits);
-            return hits > 0;
         }
 
         // ---- Tiles: the blades against a solid tile when the jaws shut. Every machine finds it (the effects), only the owner is launched. ----

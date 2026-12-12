@@ -25,6 +25,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         int kickTotal;
         bool bitten;            // this snap already recoiled
         bool immuneGiven;       // this snap already gave its i-frames
+        int pressBuffer;        // ticks a recent press still counts
+        int needed;             // ticks the current charge or lock back takes
 
         public override void PostUpdate()
         {
@@ -38,10 +40,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                 kickTicks--;
             }
 
-            // Only a fresh press snaps: a button held through the charge does nothing.
+            // A fresh press starts a charge (Clicked comes from a real click, never from the UI); the button staying down keeps it going.
             bool press = Clicked && !heldBefore;
+            bool held = Player.controlUseItem;
             Clicked = false;
-            heldBefore = Player.controlUseItem;
+            heldBefore = held;
+            if (press)
+                pressBuffer = MandibleBladeProjectile.Tune.PressBufferTicks;
+            else if (pressBuffer > 0)
+                pressBuffer--;
 
             if (!ReworkToggle.Holds(Player, ItemID.AntlionClaw) || Player.dead || Player.CCed || Player.noItems)
             {
@@ -56,7 +63,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                 clock = 0;
                 Projectile.NewProjectile(Player.GetSource_ItemUse(Player.HeldItem), Player.MountedCenter, Vector2.Zero, type,
                     Player.GetWeaponDamage(Player.HeldItem), Player.GetWeaponKnockback(Player.HeldItem), Player.whoAmI,
-                    MandibleBladeProjectile.Charging, HeldAim.Capture(Player));
+                    MandibleBladeProjectile.Idle, HeldAim.Capture(Player));
                 return;
             }
 
@@ -65,14 +72,46 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             int next = state;
             clock++;
 
-            if (state == MandibleBladeProjectile.Charging && clock >= tune.ChargeTicks)
-                next = MandibleBladeProjectile.Loaded;
-            else if (state == MandibleBladeProjectile.Loaded && (press || Touched((MandibleBladeProjectile)projectile.ModProjectile)))
-                next = MandibleBladeProjectile.Snapping;
+            MandibleBladeProjectile blade = (MandibleBladeProjectile)projectile.ModProjectile;
+            bool start = pressBuffer > 0 && held;
+
+            if (state == MandibleBladeProjectile.Idle)
+            {
+                if (start)
+                    next = MandibleBladeProjectile.Charging;
+            }
+            else if (state == MandibleBladeProjectile.Charging)
+            {
+                if (!held)
+                    next = MandibleBladeProjectile.Closing;     // let go early: it locks slowly back shut
+                else if (clock >= needed)
+                    next = MandibleBladeProjectile.Loaded;
+            }
+            else if (state == MandibleBladeProjectile.Loaded)
+            {
+                if (!held)
+                    next = MandibleBladeProjectile.Snapping;    // letting go of a full charge snaps
+            }
+            else if (state == MandibleBladeProjectile.Closing)
+            {
+                if (start)
+                    next = MandibleBladeProjectile.Charging;    // pressed again: picks up from where the jaws are
+                else if (clock >= needed)
+                    next = MandibleBladeProjectile.Idle;
+            }
             else if (state == MandibleBladeProjectile.Snapping && clock >= Math.Max(1, tune.SnapTicks))
                 next = MandibleBladeProjectile.Shut;
             else if (state == MandibleBladeProjectile.Shut && clock >= tune.ShutTicks)
-                next = MandibleBladeProjectile.Charging;
+                next = MandibleBladeProjectile.Idle;
+
+            // How long the new state takes, from how open the jaws are right now.
+            if (next == MandibleBladeProjectile.Charging && state != next)
+            {
+                needed = Math.Max(1, (int)(tune.ChargeTicks * (1f - blade.OpenFraction)));
+                pressBuffer = 0;
+            }
+            else if (next == MandibleBladeProjectile.Closing && state != next)
+                needed = Math.Max(1, (int)(tune.CloseBackTicks * blade.OpenFraction));
 
             if (next != state)
                 clock = 0;
@@ -91,13 +130,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                 sentAim = aim;
                 sinceSync = 0;
             }
-        }
-
-        // A blade touching an enemy (or, with TileTouchSnaps, a tile) fires the snap by itself.
-        static bool Touched(MandibleBladeProjectile blade)
-        {
-            MandibleBladeTuning tune = MandibleBladeProjectile.Tune;
-            return (tune.TouchSnaps && blade.TouchesEnemy()) || (tune.TileTouchSnaps && blade.TouchesTile());
         }
 
         // The projectile calls this when a snap starts (owner only): the recoil and the i-frames may happen once again.

@@ -29,9 +29,13 @@ Layout (from 2026-11-15): every reworked weapon lives in `Content/Weapons/Melee/
 when i say Spark particles i mean our custom Common\Sparks.cs
 when i say normal particles i mean the vanilla particles
 
+always use expression bodied properites instead of field initializers
+so that it works with hot reload
+
 ## Progress
 
-- [~] Mandible Blade (2026-12-11, section 38, patch MB1 tested, passed; patch MB2 applied 2026-12-11, untested: touch snap, bite wedge, 4x damage, fling with wall impacts, recoil and tile launch, i-frames, hitbox overlay, MandibleSnap packet)
+- [~] Burst rings (2026-12-12, shared effect `Common/BurstRings.cs`: squished half-ring sprites that expand, fly off along a direction while slowing and fading; styles work like `SparkStyle`; first user the Mandible Blade snap; applied, untested; art not made yet: `Assets/Effects/HalfRingAirBurst.png`, pointing right, a dotted arc is drawn until it exists)
+- [~] Mandible Blade (2026-12-11, section 38, patches MB1 and MB2 tested, passed; patch MB3 applied 2026-12-12, untested: no touch snap, hold to charge and release to snap, a released early charge locks slowly back, sand cone and burst rings along the snap, tuning values are properties so hot reload works)
 - [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patches U1 to U6 applied, untested)
 - [~] Bloody Machete (planned 2026-12-11, section 36): patch M1 (throw, ground implant, return) tested 2026-12-11, passed; patch M1b (sparks on impact, platforms above the cursor passed through, wall bounce; the last two also on the Phaseblades) tested, passed; patch M2 (latch, frenzy, snap, bleed, trail) tested, passed; patch M2b (tip points away from the player, in-and-out shake) applied, untested.
 - [~] Spark particles (2026-12-11, section 35, patch 1 tested; patch 2 applied, untested: metal sparks moved to `Common/MetalSparks.cs`, added to ore shortswords and the Gladius; patch 3 applied, untested: sparks take the hit flare's color)
@@ -1928,15 +1932,15 @@ U7 still lost projectiles (matching by slot, type and distance is guesswork). Ev
 
 Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U8 test results: <paste>."
 
-## 38. Mandible Blade (vanilla `ItemID.AntlionClaw`, Broadsword) [planned; MB1 tested, passed; MB2 applied 2026-12-11, untested]
+## 38. Mandible Blade (vanilla `ItemID.AntlionClaw`, Broadsword) [planned; MB1 tested, passed; MB2 tested, passed; MB3 applied 2026-12-12, untested]
 `Content/Weapons/Melee/PreHardmode/Broadsword/MandibleBlade/`. No melee swing.
 ### Design
-- Charging (about 1 s): starts by itself while held. The jaws ease open to 55 degrees each, with creaking ticks, sand dust and a tremble near the end. Clicks do nothing.
-- Loaded: sharp click, glint on both tips, slight jitter. Follows the cursor and stays loaded.
-- Snap: a left click, or an enemy touching either blade, shuts them in 2-3 ticks. Everything between the jaws takes heavy damage (4x to start), crack, sparks, shockwave, screen shake.
+- Charging (about 1 s): a press starts it and the button has to stay down; letting go before it is full makes the jaws lock slowly back shut (pressing again picks up from where they are). The jaws ease open to 55 degrees each, with creaking ticks, sand dust and a tremble near the end.
+- Loaded: sharp click, glint on both tips, slight jitter. Follows the cursor and stays loaded while the button is held.
+- Snap: letting go of the button when loaded shuts the jaws in 2-3 ticks (an enemy touching the blades does nothing since MB3). Everything between the jaws takes heavy damage (4x to start), crack, sparks, a cone of sand and burst rings along the snap, screen shake.
 - Impact: enemies are flung along the aim and take extra damage on hitting a wall. The player recoils the opposite way.
 - If the blades touch a wall or a tile, the player gets launched too (Ismail). Decided in MB2: a tile only counts when the snap happens (`TileTouchSnaps` = true makes it fire the snap by itself).
-- Reset: shut for a moment, then charges again. Switching weapons loses the charge.
+- Reset: shut for a moment, then idle (closed) until the next press. Switching weapons loses the charge.
 - Defaults: bosses and knockback immune enemies take damage but are not flung (the player still recoils); about 0.25 s of immunity on a snap.
 ### Multiplayer design
 The owner decides state, aim, touch trigger, damage and recoil. Held projectile: ai[0] state (0 charging, 1 loaded, 2 snapping, 3 shut), ai[1] aim; every machine animates from those. MB2 needs one packet, `MandibleSnap` (which enemies, what velocity), so server and clients launch them the same way with `ThrownNPC`.
@@ -1944,12 +1948,16 @@ The owner decides state, aim, touch trigger, damage and recoil. Held projectile:
 One shared 34x34 canvas, hinge at (11,22): `MandibleBladeHandle.png`, `MandibleBladeJawTop.png`, `MandibleBladeJawBottom.png` in the weapon folder, jaws drawn closed pointing up right. Until all three exist, two copies of the vanilla sprite are drawn. `GripPoint`, `ArtAngleDeg`, `HandleOnTop` are tuning values.
 ### Patches
 - MB1 (tested, passed): held three part sprite, charging, loaded, click to snap shut. No damage.
-- MB2 (applied, untested): touch trigger (an enemy on either blade while loaded), the bite (the wedge between the jaws plus the blades, swept as they close, every enemy once per snap, 4x damage via `DamageMultiplier`, vanilla knockback off), the fling (`ThrownNPC` with `MandibleBladeThrowTune`: wall hits and fly-through hits hurt; bosses, knockback immune enemies and worm segments are bitten, not flung), recoil against the aim after a bite (once per snap, bosses included), tile launch (blades on a solid tile when the jaws shut: the player is thrown away from it), 15 ticks of i-frames on a snap that bit or hit a tile, sand ring and camera shake at the clack, bite, tile and wall effects, magenta hitbox overlay (`ShowHitboxDebug`), `MandibleSnap` packet (`MandibleBladeNet`).
-- MB3 (only if the test asks for it): tune feel (fling speed, recoil, hitbox sizes), the sprite art, anything the MB2 test finds.
+- MB2 (tested, passed): touch trigger (an enemy on either blade while loaded), the bite (the wedge between the jaws plus the blades, swept as they close, every enemy once per snap, 4x damage via `DamageMultiplier`, vanilla knockback off), the fling (`ThrownNPC` with `MandibleBladeThrowTune`: wall hits and fly-through hits hurt; bosses, knockback immune enemies and worm segments are bitten, not flung), recoil against the aim after a bite (once per snap, bosses included), tile launch (blades on a solid tile when the jaws shut: the player is thrown away from it), 15 ticks of i-frames on a snap that bit or hit a tile, sand ring and camera shake at the clack, bite, tile and wall effects, magenta hitbox overlay (`ShowHitboxDebug`), `MandibleSnap` packet (`MandibleBladeNet`).
+- MB3 (applied, untested): removed the touch snap; hold to charge (a press starts it, the button staying down keeps it going, a press during the snap or the reset is buffered for `PressBufferTicks`), release when loaded snaps, release before full locks back over `CloseBackTicks` (new states Idle and Closing); the sand on the snap is a cone along the snap direction (`SandCount`, `SandSpreadDeg`, `SandMinSpeed`, `SandMaxSpeed`); `MandibleSnapRingStyle` spawns `RingCount` burst rings along the snap; every value in `MandibleBladeTuning` is now an expression-bodied property (a field with an initializer is baked into the one `Tune` instance and never changes on hot reload).
+- MB4 (only if the test asks for it): tune feel, the sprite art, anything the MB3 test finds.
 ### Test checklist (MB1)
 Parts line up closed and open, in both facings and flipped gravity; charge takes about 1 s; clicking or holding the button while charging does nothing; a fresh click when loaded snaps; clicking in the inventory does not; swapping items restarts the charge; the toggle config gives the vanilla swing back; two players see the same states, aim and sounds.
 
 ### Test checklist (MB2)
 Turn `ShowHitboxDebug` on (MandibleBladeTuning, hot reload) and check the magenta shapes sit on the art: faint = touch lines, strong = bite wedge, thin = tile probe. Walking a loaded blade into an enemy snaps it by itself; clicking with an enemy between the jaws bites it for about 4x damage and flings it along the aim; the player is pushed back; a boss and a knockback immune enemy are bitten and not flung but the player still recoils; a flung enemy hitting a wall takes extra damage and flies through other enemies hurting both; two enemies in the jaws are both bitten, the recoil happens once; pointing the blades at the floor or a wall and clicking launches the player away from it with no fall damage; a snap that bit or hit a tile gives about 0.25 s of no damage (no blinking); the sand ring and the shake come at the clack; a flung enemy does not hit the player. Multiplayer: a second player sees the same bite effects and the same fling (enemy lands in the same place), the server shows the right damage, a client's fling never starts from another player's name.
 
-Next prompt for a new chat: "Mandible Blade (docs/ROADMAP.md section 38): MB2 test results: <paste>."
+### Test checklist (MB3)
+Holding the blade: it stays shut and idle until you press; an enemy touching the blades does nothing; press and hold: the jaws open over about 1 s, then click and glint when loaded; release when loaded: it snaps (bite, fling, recoil as before); release before full: the jaws lock slowly back (a soft click at the end) and pressing again during that resumes from where they are; a click made during the snap or the reset starts the next charge once it is ready if the button is still down; a click on the UI never starts a charge; the sand goes out in a cone along the snap, not in a circle; two burst rings fly out along the snap, expand, slow down and fade (a dotted arc shows until `Assets/Effects/HalfRingAirBurst.png` exists); changing a number in `MandibleBladeTuning` and hot reloading changes it in game; two players see the same charge, lock back, snap, sand and rings.
+
+Next prompt for a new chat: "Mandible Blade (docs/ROADMAP.md section 38): MB3 test results: <paste>."
