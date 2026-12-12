@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Falcon Blade (section 40): patches F1, F1b, F1c (throw, tumble, stick, regrowing blade, trail) tested 2026-12-13, passed; F2 (bounce off enemies, blade knocks blade) applied 2026-12-13, untested; next is F3 (cap and polish)
+- [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
 
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
 - [~] Burst rings (2026-12-12, shared effect `Common/BurstRings.cs`: squished half-ring sprites that expand, fly off along a direction while slowing and fading; styles work like `SparkStyle`; first user the Mandible Blade snap; applied, untested; art not made yet: `Assets/Effects/HalfRingAirBurst.png`, pointing right, a dotted arc is drawn until it exists)
@@ -1999,7 +1999,7 @@ Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E4 te
 
 Design (Ismail): left click swings up and down like the ore broadswords. The swing is animation only and hits nothing. At the apex of the swing the blade is thrown straight at the cursor, with no gravity for a while, then gravity returns and it tumbles down. A new blade grows from scale 0 to 1 in the hand, ready for the next swing. The thrown trail is the Rotted Fork javelin's, laid on the blade portion, so it spins with the blade.
 
-Design change (Ismail, 2026-12-13), REPLACES the bounce back to the player, the swing batting, the rethrow and the aim-at-enemy knock: a blade bounces off an enemy once and tumbles. A flying blade can collide with a tumbling one; each is thrown away from the contact point, along the line from it to that blade's center. A blade collides with another blade only once. After its enemy bounce it touches no other enemy; a blade collision arms one more enemy hit. Only a block or its lifetime ends a blade.
+Design change (Ismail, 2026-12-13), REPLACES the bounce back to the player, the swing batting, the rethrow and all blade-on-blade collision: a blade bounces off one enemy and tumbles. The next enemy it touches it sticks into: it rattles there as it does in a block, damages that enemy once as it latches, then fades away.
 
 Defaults (proposed, Ismail may change them):
 - Apex = the moment the blade crosses the aim line (`ReleaseProgress`).
@@ -2052,14 +2052,13 @@ F1c test: the swing never damages; the blade regrows before the next throw, also
 
 ### Patch F2 as built (2026-12-13, applied, untested)
 
-- An enemy hit bounces the blade off (`Falling`, `Bounce*` knobs). F2's aimed knock was replaced by F2b (below).
+- An enemy hit bounces the blade off (`Falling`, `Bounce*` knobs). F2's knock and F2b's blade collision were both removed by F2c (below).
 - A blade that runs out of `LifeTicks` in the air shatters. The spin side comes from the projectile identity, so every machine matches.
 
-### Patch F2b as built (2026-12-13, applied, untested)
+### Patch F2c as built (2026-12-13, applied, untested)
 
-- Blade on blade (`Collide*` knobs): both tumble away from the contact point, from where each center was. Once per blade.
-- A blade hits and bounces off one enemy, then passes through the rest harmlessly. A blade collision re-arms that hit, once. Both limits are bits in `ai[2]`.
+- No blade-on-blade collision. One enemy bounce, then `Latched` in the next enemy: rides on it behind its sprite, rattles, rests, fades (the `Vibrate*`, `StuckHoldTicks`, `FadeTicks`, `SinkPx` knobs shared with blocks). Fades at once if that enemy is gone.
 
-F2b test: one enemy bounce then harmless pass through; re-armed by a collision; collisions from different angles; a blade that already collided ignores other blades; a collided blade can still spend its enemy bounce; blocks, shatter at end of life; second player sees the same.
+F2c test: bounce off the first enemy; latch into a second, moving one; one damage number at the latch; kill on the latch; a falling blade that never bounced only bounces; blocks as before; second player sees the same.
 
-Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2b test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
+Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2c test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."

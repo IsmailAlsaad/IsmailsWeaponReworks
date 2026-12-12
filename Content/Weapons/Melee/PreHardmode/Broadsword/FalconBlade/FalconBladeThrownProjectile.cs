@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -11,37 +12,34 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.FalconBlade
 {
     /// <summary>
-    /// The thrown copy of the blade. STRAIGHT: point first, no gravity, for StraightTicks. FALLING: gravity and a tumble, also after a bounce.
-    /// STUCK: a block (not a platform) takes the tip, drawn behind tiles; it rattles, rests and fades away. While stuck velocity is the way the
-    /// tip points. A blade bounces off an enemy once (after that it passes through) and collides with another blade once: each of the two is
-    /// thrown away from the contact point, from where its center was. Only a block or LifeTicks ends a blade. Projectile.rotation is the
-    /// world direction of the tip.
-    /// MULTIPLAYER: ai[0] = state, ai[1] = a serial that changes with every bounce, ai[2] = which bounces are used up. The owner's client
-    /// decides hits and bounces and sends the blades; every machine runs the same flight, timers and effects. No custom packets.
+    /// The thrown copy of the blade. STRAIGHT: point first, no gravity, for StraightTicks. FALLING: gravity and a tumble, also after its one
+    /// bounce off an enemy. STUCK: a block (not a platform) takes the tip, drawn behind tiles. LATCHED: after the bounce, the next enemy takes
+    /// the tip; the blade rides on it, drawn behind enemies. Both planted states rattle, rest and fade away, and velocity is the way the tip
+    /// points. The latching hit is the only damage a latched blade does. Projectile.rotation is the world direction of the tip.
+    /// MULTIPLAYER: ai[0] = state, ai[1] = 1 once it has bounced, ai[2] = the enemy it is latched into, plus where on it (extra AI). The owner's
+    /// client decides hits, the bounce and the latch and sends the blade; every machine runs the same flight, timers and effects.
     /// </summary>
     public class FalconBladeThrownProjectile : ModProjectile
     {
         public const int Straight = 0;
         public const int Falling = 1;
         public const int Stuck = 4;
-
-        // ai[2], a set of used-up bounces
-        const int UsedEnemy = 1;
-        const int UsedBlade = 2;
-        const int PlaysClash = 4;   // one of the two colliding blades makes the noise
+        public const int Latched = 5;
 
         public override string Texture => "Terraria/Images/Item_" + ItemID.FalconBlade;
 
         int State => (int)Projectile.ai[0];
-        bool Used(int flag) => ((int)Projectile.ai[2] & flag) != 0;
+        bool Planted => State == Stuck || State == Latched;
+        bool Bounced => Projectile.ai[1] != 0f;
         bool IsOwner => Projectile.owner == Main.myPlayer;
 
         // Per machine, never synced.
         int ticks;
         int fallTicks;
-        int flightTicks;        // since the throw, the last bounce or the last knock
+        int flightTicks;        // since the throw or the bounce
         int seenSerial;
-        bool clashHeard;
+        Vector2 latchOffset;    // synced: from the enemy's center to the blade's
+        int latchType;          // synced: guards against the slot holding another enemy
         int spinSide = 1;
         bool landed;
         int stuckTicks;
@@ -49,7 +47,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         SweepTrail trail;
         Vector2 trailCenter;    // where the last trail sample was laid from
         float trailRotation;
-        bool enemyBounceHeard;
 
         public override void SetDefaults()
         {
@@ -69,7 +66,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public override void AI()
         {
             Vector2 velocity = Projectile.velocity;
-            if (State != Stuck)
+            if (!Planted)
                 landed = false;
             if (ticks == 0)
             {
@@ -82,32 +79,30 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
                     trailCenter = Projectile.Center;
                     trailRotation = Projectile.rotation;
                 }
-                if (State != Stuck)
+                if (!Planted)
                     FalconBladeFx.Throw(Projectile.Center, velocity.SafeNormalize(Vector2.UnitX));
             }
 
             // Would the tip enter a block this tick? Every machine checks; the owner's answer is synced.
-            if (State != Stuck)
+            if (!Planted)
             {
                 Vector2 way = velocity.SafeNormalize(Vector2.UnitX);
                 if (FindSurface(Projectile.Center, way, HalfLength + velocity.Length(), out Vector2 contact, out Vector2 normal))
                     Stick(contact, way, normal);
             }
-            if (State == Stuck)
+            if (Planted)
             {
                 Stand();
                 ticks++;
                 return;
             }
 
-            if (IsOwner && State == Straight && !Used(UsedBlade))
-                TryCollide();
             if ((int)Projectile.ai[1] != seenSerial)
             {
                 seenSerial = (int)Projectile.ai[1];
                 FlightChanged();
             }
-            velocity = Projectile.velocity; // a knock changes it
+            velocity = Projectile.velocity; // a bounce changes it
 
             if (State != Falling && flightTicks >= FalconBladeTuning.StraightTicks)
             {
@@ -149,112 +144,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
 
         // ---- bounce and knock ----
 
-        // Every machine, once after a bounce reaches it: the tumble starts over.
+        // Every machine, once after the bounce reaches it: the tumble starts over.
         void FlightChanged()
         {
             flightTicks = 0;
             fallTicks = 0;
             spinTravel = 0f;
             trailRotation = Projectile.rotation;
-            if (!IsOwner && Used(UsedEnemy) && !enemyBounceHeard)
+            if (!IsOwner)
                 FalconBladeFx.Hit(Projectile.Center, Projectile.Center + Projectile.velocity);
-            enemyBounceHeard = Used(UsedEnemy);
-            if (!clashHeard && Used(PlaysClash))
-            {
-                clashHeard = true;
-                FalconBladeFx.Knock(Projectile.Center, Projectile.Center - Projectile.velocity);
-            }
-        }
-
-        // Owner only: a flying blade that is about to touch one of its owner's tumbling blades. Neither may have collided before.
-        void TryCollide()
-        {
-            HitLine(out Vector2 from, out Vector2 to);
-            int steps = Math.Max(1, FalconBladeTuning.ThrownSweepSteps);
-            for (int i = 0; i < Main.maxProjectiles; i++)
-            {
-                Projectile other = Main.projectile[i];
-                if (i == Projectile.whoAmI || !other.active || other.owner != Projectile.owner || other.type != Projectile.type)
-                    continue;
-                if (!(other.ModProjectile is FalconBladeThrownProjectile blade) || blade.State != Falling || blade.Used(UsedBlade)
-                    || blade.flightTicks < FalconBladeTuning.CollideReadyTicks)
-                    continue;
-                blade.HitLine(out Vector2 otherFrom, out Vector2 otherTo);
-                for (int s = 0; s <= steps; s++)
-                {
-                    Vector2 move = Projectile.velocity * (s / (float)steps);
-                    Vector2 otherMove = other.velocity * (s / (float)steps);
-                    float gap = Closest(from + move, to + move, otherFrom + otherMove, otherTo + otherMove, out Vector2 contact);
-                    if (gap > FalconBladeTuning.CollideDistance)
-                        continue;
-                    Collide(other, contact, Projectile.Center + move, other.Center + otherMove);
-                    return;
-                }
-            }
-        }
-
-        // The gap between two segments, and the point halfway between their closest points (where they cross, if they do).
-        static float Closest(Vector2 a, Vector2 b, Vector2 c, Vector2 d, out Vector2 contact)
-        {
-            Vector2 ab = b - a;
-            Vector2 cd = d - c;
-            float cross = ab.X * cd.Y - ab.Y * cd.X;
-            if (Math.Abs(cross) > 0.001f)
-            {
-                Vector2 ac = c - a;
-                float t = (ac.X * cd.Y - ac.Y * cd.X) / cross;
-                float u = (ac.X * ab.Y - ac.Y * ab.X) / cross;
-                if (t >= 0f && t <= 1f && u >= 0f && u <= 1f)
-                {
-                    contact = a + ab * t;
-                    return 0f;
-                }
-            }
-
-            float best = float.MaxValue;
-            Vector2 middle = a;
-            void Try(Vector2 point, Vector2 onOther)
-            {
-                float distance = Vector2.Distance(point, onOther);
-                if (distance < best)
-                {
-                    best = distance;
-                    middle = (point + onOther) * 0.5f;
-                }
-            }
-            Try(a, SegmentHit.ClosestPoint(c, d, a));
-            Try(b, SegmentHit.ClosestPoint(c, d, b));
-            Try(c, SegmentHit.ClosestPoint(a, b, c));
-            Try(d, SegmentHit.ClosestPoint(a, b, d));
-            contact = middle;
-            return best;
-        }
-
-        // Each blade leaves along the line from the contact point to its own center.
-        void Collide(Projectile other, Vector2 contact, Vector2 center, Vector2 otherCenter)
-        {
-            Vector2 fallback = (center - otherCenter).SafeNormalize(-Projectile.velocity.SafeNormalize(Vector2.UnitX));
-            Vector2 away = (center - contact).SafeNormalize(fallback);
-            Vector2 otherAway = (otherCenter - contact).SafeNormalize(-fallback);
-
-            Redirect(other, otherAway * FalconBladeTuning.CollideSpeed, UsedBlade | PlaysClash);
-            Redirect(Projectile, away * FalconBladeTuning.CollideSpeed, UsedBlade);
-        }
-
-        // Owner only: send a blade tumbling and mark what it has used up. A collision also lets it hit every enemy again.
-        static void Redirect(Projectile blade, Vector2 velocity, int used)
-        {
-            blade.velocity = velocity;
-            blade.ai[0] = Falling;
-            blade.ai[1] = ((int)blade.ai[1] + 1) % 256;
-            int before = (int)blade.ai[2];
-            if ((used & UsedBlade) != 0)
-                before &= ~UsedEnemy; // a blade collision gives the enemy bounce back
-            blade.ai[2] = before | used;
-            if ((used & UsedBlade) != 0)
-                Array.Clear(blade.localNPCImmunity, 0, blade.localNPCImmunity.Length);
-            if (Main.netMode != NetmodeID.SinglePlayer)
-                NetMessage.SendData(MessageID.SyncProjectile, number: blade.whoAmI);
         }
 
         // ---- trail ----
@@ -373,17 +271,71 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             landed = true;
             stuckTicks = 0;
             Projectile.tileCollide = false;
-            FalconBladeFx.Stick(contact, normal);
+            if (State == Stuck)
+                FalconBladeFx.Stick(contact, normal);
+            else if (!IsOwner)
+                FalconBladeFx.Hit(contact, contact + normal * 16f); // the owner played it with the hit
         }
 
-        public override bool ShouldUpdatePosition() => State != Stuck;
+        public override bool ShouldUpdatePosition() => !Planted;
+
+        // ---- latched in an enemy ----
+
+        // Owner only: the tip sinks into the enemy, along the way it was going if that leads inward.
+        void Latch(NPC target)
+        {
+            Rectangle box = target.Hitbox;
+            Vector2 contact = Vector2.Clamp(Projectile.Center, box.TopLeft(), box.BottomRight());
+            Vector2 toward = (target.Center - Projectile.Center).SafeNormalize(Vector2.UnitY);
+            Vector2 way = Projectile.velocity.SafeNormalize(toward);
+            if (Vector2.Dot(way, toward) < 0.3f)
+                way = toward;
+
+            Projectile.Center = contact + way * (FalconBladeTuning.SinkPx - HalfLength);
+            latchOffset = Projectile.Center - target.Center;
+            latchType = target.type;
+            Projectile.velocity = way;
+            Projectile.rotation = way.ToRotation();
+            Projectile.ai[0] = Latched;
+            Projectile.ai[2] = target.whoAmI;
+            LayTrail(Projectile.Center);
+            Land(contact, -way);
+            Send();
+        }
+
+        void Send()
+        {
+            if (Main.netMode != NetmodeID.SinglePlayer)
+                NetMessage.SendData(MessageID.SyncProjectile, number: Projectile.whoAmI);
+        }
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            writer.WriteVector2(latchOffset);
+            writer.Write((short)latchType);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            latchOffset = reader.ReadVector2();
+            latchType = reader.ReadInt16();
+        }
 
         // Rattle, rest, fade, gone. Every machine counts its own ticks.
         void Stand()
         {
             Vector2 way = Projectile.velocity.SafeNormalize(Vector2.UnitY);
             Projectile.rotation = way.ToRotation();
-            Projectile.hide = true; // drawn behind tiles (DrawBehind)
+            Projectile.hide = true; // drawn behind tiles or enemies (DrawBehind)
+            bool enemyGone = false;
+            if (State == Latched)
+            {
+                NPC npc = Main.npc[(int)Projectile.ai[2]];
+                if (npc.active && npc.type == latchType)
+                    Projectile.Center = npc.Center + latchOffset;
+                else
+                    enemyGone = true;
+            }
             Vector2 contact = Projectile.Center + way * (HalfLength - FalconBladeTuning.SinkPx);
             if (!landed)
                 Land(contact, -way); // the owner's packet arrived before this machine saw the hit
@@ -391,8 +343,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             int fadeStart = FalconBladeTuning.VibrateTicks + FalconBladeTuning.StuckHoldTicks;
             if (stuckTicks < FalconBladeTuning.VibrateTicks && stuckTicks % 5 == 2)
                 FalconBladeFx.Rattle(contact, 1f - stuckTicks / (float)Math.Max(1, FalconBladeTuning.VibrateTicks));
-            if (stuckTicks < fadeStart && !SolidAt(contact))
-                stuckTicks = fadeStart; // the block was mined out from under it
+            if (stuckTicks < fadeStart && (State == Stuck ? !SolidAt(contact) : enemyGone))
+                stuckTicks = fadeStart; // the block was mined out, or the enemy is gone
             if (stuckTicks >= fadeStart)
                 FalconBladeFx.Fade(Projectile.Center + way * Main.rand.NextFloat(-HalfLength, 0f));
 
@@ -402,7 +354,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
                 Projectile.Kill();
         }
 
-        float Opacity => State != Stuck ? 1f : 1f - MathHelper.Clamp(
+        float Opacity => !Planted ? 1f : 1f - MathHelper.Clamp(
             (stuckTicks - FalconBladeTuning.VibrateTicks - FalconBladeTuning.StuckHoldTicks) / (float)Math.Max(1, FalconBladeTuning.FadeTicks), 0f, 1f);
 
         // ---- hits ----
@@ -417,13 +369,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
 
         public override bool? CanDamage()
         {
-            return State == Stuck ? false : (bool?)null;
+            return Planted ? false : (bool?)null;
         }
 
-        // After its enemy bounce a blade touches no other enemy, until a blade collision arms it again. Asked per enemy.
+        // Asked per enemy: a blade that has just latched must not hit a second one in the same tick.
         public override bool? CanHitNPC(NPC target)
         {
-            return Used(UsedEnemy) ? false : (bool?)null;
+            return Planted ? false : (bool?)null;
         }
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
@@ -443,14 +395,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             FalconBladeFx.Hit(ContactOn(target), Projectile.Center - Projectile.velocity);
-            if (State == Stuck || Used(UsedEnemy))
-                return; // the one bounce is spent: it passes through
+            if (Planted)
+                return;
+            if (Bounced)
+            {
+                Latch(target); // the second enemy
+                return;
+            }
 
             // Owner only (OnHitNPC): off the side it came in from, up a little, tumbling.
             Vector2 away = (Projectile.Center - Projectile.velocity * 2f - target.Center).SafeNormalize(-Vector2.UnitY);
             Vector2 bounce = away * FalconBladeTuning.BounceSpeed - Vector2.UnitY * FalconBladeTuning.BounceLift;
-            bounce = bounce.RotatedByRandom(MathHelper.ToRadians(FalconBladeTuning.BounceSpreadDeg));
-            Redirect(Projectile, bounce, UsedEnemy);
+            Projectile.velocity = bounce.RotatedByRandom(MathHelper.ToRadians(FalconBladeTuning.BounceSpreadDeg));
+            Projectile.ai[0] = Falling;
+            Projectile.ai[1] = 1f;
+            Send();
         }
 
         Vector2 ContactOn(NPC npc)
@@ -460,7 +419,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
 
         public override void OnKill(int timeLeft)
         {
-            if (timeLeft <= 5 && State != Stuck) // its time ran out in the air
+            if (timeLeft <= 5 && !Planted) // its time ran out in the air
                 FalconBladeFx.Shatter(Projectile.Center, Projectile.velocity.SafeNormalize(Vector2.UnitY));
             DetachedTrails.Hand(trail);
             trail = null;
@@ -472,6 +431,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         {
             if (State == Stuck)
                 behindNPCsAndTiles.Add(index);
+            else if (State == Latched)
+                behindNPCs.Add(index);
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -489,7 +450,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             float scale = FalconBladeTuning.ThrownScale;
             float opacity = Opacity;
 
-            if (State == Stuck && stuckTicks < FalconBladeTuning.VibrateTicks)
+            if (Planted && stuckTicks < FalconBladeTuning.VibrateTicks)
             {
                 // The tip stays in the block, the rest shakes about it.
                 float shaking = 1f - stuckTicks / (float)Math.Max(1, FalconBladeTuning.VibrateTicks);
