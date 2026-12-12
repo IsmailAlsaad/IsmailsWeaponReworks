@@ -10,13 +10,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
     {
         public static void PlayArc(Vector2 position, bool down)
         {
-            SoundEngine.PlaySound(SoundID.Item1 with { Pitch = down ? -0.25f : -0.05f, PitchVariance = 0.1f }, position);
+            SoundEngine.PlaySound(SoundID.Item1 with { Volume = 1f, Pitch = down ? -0.25f : -0.05f, PitchVariance = 0.1f }, position);
         }
 
         // One whoosh per turn of the spin, each a little higher.
         public static void PlayTurn(Vector2 position, int turn)
         {
-            SoundEngine.PlaySound(SoundID.Item7 with { Pitch = -0.1f + 0.2f * turn, Volume = 0.8f, MaxInstances = 4 }, position);
+            SoundEngine.PlaySound(SoundID.Item7 with { Pitch = -0.1f + 0.2f * turn, Volume = 1f, MaxInstances = 4 }, position);
         }
 
         public static void Sparkle(Vector2 tip,Vector2 center, Vector2 motion)

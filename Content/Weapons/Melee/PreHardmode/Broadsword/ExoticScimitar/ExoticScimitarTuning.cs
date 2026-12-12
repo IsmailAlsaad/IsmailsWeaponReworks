@@ -49,8 +49,8 @@
 
         // ---- damage ----
         public static float SpinDamageMultiplier => 1f;   // every hit of the spin, this hard
-        public static float SpinHitsPerTurn => 2f;        // one enemy's hit timer in the spin: hits per the time of 1 full turn (0.5 = every 2 turns)
-        public static float SpinKnockbackMultiplier => 0.3f;
+        public static float SpinHitsPerTurn => 3f;        // one enemy's hit timer in the spin: hits per the time of 1 full turn (0.5 = every 2 turns)
+        public static float SpinKnockbackMultiplier => 0.8f;
 
         // ---- the heavy white trail ----
         public static int TrailSamplesPerTick => 9;
@@ -65,7 +65,7 @@
 
         // ---- extras ----
         public static int SpinGhosts => 2;             // see-through copies of the blade during the spin
-        public static float SpinGhostSpacing => 1.1f;  // ticks between them
+        public static float SpinGhostSpacing => 0.5f;  // ticks between them
         public static float SpinGhostOpacity => 0.35f;
         public static float DustChance => 0.6f;
         public static float Light => 0.6f;
