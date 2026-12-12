@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-11 | 497 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-12 | 497 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -417,17 +417,15 @@ tModLoader/other bases -> project types:
   class UmbrellaDeflectSource : EntitySource_ItemUse
     +Original:Projectile
   class UmbrellaDeflectedGlobalProjectile : GlobalProjectile
-    +InstancePerEntity:bool[ov] +Deflected:bool +OnSpawn(Projectile,IEntitySource)[ov] +PreAI(Projectile)[ov] +PostAI(Projectile)[ov] +PreDraw(Projectile,ref Color)[ov] +OnKill(Projectile,int)[ov] +SendExtraAI(Projectile,BitWriter,BinaryWriter)[ov] +ReceiveExtraAI(Projectile,BitReader,BinaryReader)[ov]
+    +InstancePerEntity:bool[ov] +Deflected:bool +Uid:int +OnSpawn(Projectile,IEntitySource)[ov] +PreAI(Projectile)[ov] +PostAI(Projectile)[ov] +PreDraw(Projectile,ref Color)[ov] +OnKill(Projectile,int)[ov] +SendExtraAI(Projectile,BitWriter,BinaryWriter)[ov] +ReceiveExtraAI(Projectile,BitReader,BinaryReader)[ov]
 **UmbrellaFx.cs** uses: CameraShake, MetalSparks, UmbrellaTuning
   static class UmbrellaFx
     +Windup(Vector2)[s] +Pop(UmbrellaTuning,Vector2,Vector2,float)[s] +Fold(UmbrellaTuning,Vector2)[s] +Glide(UmbrellaTuning,Vector2,Vector2,float)[s] +Deflect(UmbrellaTuning,Vector2,Vector2)[s] +Break(UmbrellaTuning,Vector2,Vector2,Func<Vector2>)[s] +Smoulder(UmbrellaTuning,float,Func<Vector2>)[s] +Repair(UmbrellaTuning,Vector2,Func<Vector2>)[s] +TombThud(Vector2,float)[s] +TombShatter(Vector2)[s]
-**UmbrellaPlayer.cs** uses: HeldAim, IwrNet, IwrPacket, ReworkToggle, TragicUmbrellaHeldProjectile, TragicUmbrellaTombProjectile, TragicUmbrellaTuning, UmbrellaDeflectSource, UmbrellaFx, UmbrellaHeldProjectile, UmbrellaProjectile, UmbrellaTuning
+**UmbrellaPlayer.cs** uses: HeldAim, IwrNet, IwrPacket, ReworkToggle, TragicUmbrellaHeldProjectile, TragicUmbrellaTombProjectile, TragicUmbrellaTuning, UmbrellaDeflectSource, UmbrellaDeflectedGlobalProjectile, UmbrellaFx, UmbrellaHeldProjectile, UmbrellaProjectile, UmbrellaTuning
   class UmbrellaPlayer : ModPlayer
     +OpenHeld:bool +Find(Player)[s] +SlowStrength(Player,UmbrellaTuning,float)[s] +PreUpdateMovement()[ov] +PostUpdate()[ov] +CanBeHitByProjectile(Projectile)[ov] +ReadDeflect(BinaryReader,int)[s] +UpdateDead()[ov] +OnEnterWorld()[ov] +HideDrawLayers(PlayerDrawSet)[ov]
     class Wear
       +Taken:int +Broken:int
-    struct Gone
-      +Until:uint +Type:int +Position:Vector2
 **UmbrellaProjectile.cs** uses: HeldAim, HeldSwordPose, IBehindHandDrawer, PixelLine, ReworkToggle, SegmentHit, UmbrellaFx, UmbrellaPlayer, UmbrellaTuning
   abstract class UmbrellaProjectile : ModProjectile, IBehindHandDrawer
     +Closed:int[c] +Opening:int[c] +Open:int[c] +Closing:int[c] +Broken:int[c] +Tune:UmbrellaTuning[ab] +ItemType:int[ab] #ClosedHeadPath:string[ab] #OpenHeadPath:string[ab] #ClosedStickPath:string[ab] #OpenStickPath:string[ab] #BrokenHeadPath:string[ab] +Texture:string[ov] +State:int +Aim:float +OpeningTicks:int +ClosingTicks:int +Kick(float) +HitLines(Player,float,float,out Vector2,out Vector2,out Vector2,out Vector2) +Touches(Rectangle,Player,float,float) +ShouldUpdatePosition()[ov] +CanDamage()[ov] +CanCutTiles()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
@@ -1032,7 +1030,7 @@ tModLoader/other bases -> project types:
 **NightsEdgeBlastProjectile.cs** uses: CameraShake, NightsEdgeFx, NightsEdgeTuning
   class NightsEdgeBlastProjectile : ModProjectile
     +Texture:string[ov] +AI()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +PreDraw(ref Color)[ov]
-**NightsEdgeDropProjectile.cs** uses: Gone, MetaballLayer, MetaballLayers, NightsEdgeBurstStyle, NightsEdgeFlameStyle, NightsEdgeFx, NightsEdgeTuning
+**NightsEdgeDropProjectile.cs** uses: MetaballLayer, MetaballLayers, NightsEdgeBurstStyle, NightsEdgeFlameStyle, NightsEdgeFx, NightsEdgeTuning
   class NightsEdgeDropProjectile : ModProjectile
     +Texture:string[ov] +Throw(Player,int)[s] +AI()[ov] +CanDamage()[ov] +PreDraw(ref Color)[ov]
     enum Phase
@@ -1186,7 +1184,7 @@ tModLoader/other bases -> project types:
 **VolcanoGlobalItem.cs** uses: ReworkToggle
   class VolcanoGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +ModifyTooltips(Item,List<TooltipLine>)[ov]
-**VolcanoLavaDropProjectile.cs** uses: Gone, MetaballLayer, MetaballLayers, VolcanoBlobStyle, VolcanoDripStyle, VolcanoFx, VolcanoTuning
+**VolcanoLavaDropProjectile.cs** uses: MetaballLayer, MetaballLayers, VolcanoBlobStyle, VolcanoDripStyle, VolcanoFx, VolcanoTuning
   class VolcanoLavaDropProjectile : ModProjectile
     +Texture:string[ov] +Rain(Projectile,Vector2,Vector2)[s] +FreeSpot(Vector2,Vector2)[s] +FanAxis(Vector2,Vector2)[s] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +PreDraw(ref Color)[ov]
     enum Phase

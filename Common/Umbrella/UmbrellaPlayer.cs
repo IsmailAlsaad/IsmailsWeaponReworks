@@ -54,12 +54,10 @@ namespace IsmailsWeaponReworks.Common.Umbrella
                     wear.Taken = 0;
             }
         }
-        // Projectile slots are reused at once (identity IS the slot number), so an entry also remembers what the arrow was and where, and only
-        // ever matches that: the next arrow of the same shooter lands in the same slot and must never be taken for the old one.
-        struct Gone { public uint Until; public int Type; public Vector2 Position; }
-        const float GoneRange = 160f;
-        const uint GoneTicks = 20;
-        readonly Dictionary<(int owner, int identity), Gone> gone = new Dictionary<(int, int), Gone>();
+        // A deflected projectile is remembered by its own unique number (UmbrellaDeflectedGlobalProjectile.Uid), never by its slot: slots are
+        // reused at once, so the shooter's next arrow takes the freed slot and must never be taken for the old one.
+        const uint GoneTicks = 30;
+        readonly Dictionary<int, uint> gone = new Dictionary<int, uint>();
 
         static int HeldType(int itemType)
         {
@@ -290,9 +288,13 @@ namespace IsmailsWeaponReworks.Common.Umbrella
             umbrella.Kick(tune.DeflectKick);
             UmbrellaFx.Deflect(tune, contact, Player.Center);
 
-            gone[(p.owner, p.identity)] = new Gone { Until = Main.GameUpdateCount + GoneTicks, Type = p.type, Position = contact };
-            if (Main.netMode == NetmodeID.MultiplayerClient)
-                Send(p.owner, p.identity, p.type, Player.whoAmI, contact, -1);
+            // Only in multiplayer can a late sync bring it back; alone, deactivating it is all there is to do.
+            int uid = p.TryGetGlobalProjectile(out UmbrellaDeflectedGlobalProjectile id) ? id.Uid : 0;
+            if (uid != 0 && Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                gone[uid] = Main.GameUpdateCount + GoneTicks;
+                Send(uid, Player.whoAmI, contact, -1);
+            }
             p.active = false;
         }
 
@@ -325,45 +327,41 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         {
             if (gone.Count == 0)
                 return;
-            List<(int, int)> expired = null;
-            foreach (KeyValuePair<(int owner, int identity), Gone> entry in gone)
+            List<int> expired = null;
+            foreach (KeyValuePair<int, uint> entry in gone)
             {
-                if (Main.GameUpdateCount > entry.Value.Until)
-                    (expired ??= new List<(int, int)>()).Add(entry.Key);
+                if (Main.GameUpdateCount > entry.Value)
+                    (expired ??= new List<int>()).Add(entry.Key);
                 else
-                    Remove(entry.Key.owner, entry.Key.identity, entry.Value.Type, entry.Value.Position);
+                    Remove(entry.Key);
             }
             if (expired != null)
-                foreach ((int, int) key in expired)
+                foreach (int key in expired)
                     gone.Remove(key);
         }
 
         public override bool CanBeHitByProjectile(Projectile proj)
         {
-            return !(gone.TryGetValue((proj.owner, proj.identity), out Gone entry) && Matches(proj, entry.Type, entry.Position));
+            if (gone.Count == 0 || !proj.TryGetGlobalProjectile(out UmbrellaDeflectedGlobalProjectile id) || id.Uid == 0)
+                return true;
+            return !gone.ContainsKey(id.Uid);
         }
 
-        static bool Matches(Projectile p, int type, Vector2 position)
-        {
-            return p.hostile && p.type == type && p.Center.Distance(position) <= GoneRange;
-        }
-
-        static void Remove(int owner, int identity, int type, Vector2 position)
+        // The projectile with exactly this unique number, and nothing else.
+        static void Remove(int uid)
         {
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p.active && p.owner == owner && p.identity == identity && Matches(p, type, position))
+                if (p.active && p.hostile && p.TryGetGlobalProjectile(out UmbrellaDeflectedGlobalProjectile id) && id.Uid == uid)
                     p.active = false; // no Kill: it must not explode or drop anything
             }
         }
 
-        static void Send(int owner, int identity, int type, int player, Vector2 contact, int ignoreClient)
+        static void Send(int uid, int player, Vector2 contact, int ignoreClient)
         {
             ModPacket packet = IwrNet.Start(IwrPacket.UmbrellaDeflect);
-            packet.Write((byte)owner);
-            packet.Write((short)identity);
-            packet.Write((short)type);
+            packet.Write(uid);
             packet.Write((byte)player);
             packet.WriteVector2(contact);
             packet.Send(-1, ignoreClient);
@@ -372,16 +370,14 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         // Server: remove it and tell the other clients. Client: remove it and show the deflect.
         public static void ReadDeflect(BinaryReader reader, int whoAmI)
         {
-            int owner = reader.ReadByte();
-            int identity = reader.ReadInt16();
-            int type = reader.ReadInt16();
+            int uid = reader.ReadInt32();
             int player = reader.ReadByte();
             Vector2 contact = reader.ReadVector2();
 
-            Remove(owner, identity, type, contact);
+            Remove(uid);
             if (Main.netMode == NetmodeID.Server)
             {
-                Send(owner, identity, type, whoAmI, contact, whoAmI);
+                Send(uid, whoAmI, contact, whoAmI);
                 return;
             }
 

@@ -1923,7 +1923,10 @@ Test: damage it, wait, swap items, then take the rest: it tears at the total.
 ### Patch U7 (2026-12-11, applied, untested)
 Bug: an archer's next arrow sometimes never appeared. Projectile `identity` is the slot number and slots are reused at once, so the "already deflected" list (owner + identity, 120 ticks) deleted the next arrow that took the freed slot. Entries now also hold the projectile type and contact point, match only the same type within 160 px, and last 20 ticks. The packet gained the type (`UmbrellaDeflect`: owner, identity, type, player, contact).
 
-Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U7 test results: <paste>."
+### Patch U8 (2026-12-12, applied, untested)
+U7 still lost projectiles (matching by slot, type and distance is guesswork). Every enemy projectile now gets its own number (`UmbrellaDeflectedGlobalProjectile.Uid`, given by the server or the single player at spawn and sent with it). The deflect packet carries that number (`UmbrellaDeflect`: uid, player, contact); only that exact projectile is removed. Alone nothing is remembered at all.
+
+Next prompt for a new chat: "Umbrella (docs/ROADMAP.md section 37): U2 to U8 test results: <paste>."
 
 ## 38. Mandible Blade (vanilla `ItemID.AntlionClaw`, Broadsword) [planned and patch MB1 applied 2026-12-11, untested]
 `Content/Weapons/Melee/PreHardmode/Broadsword/MandibleBlade/`. No melee swing.

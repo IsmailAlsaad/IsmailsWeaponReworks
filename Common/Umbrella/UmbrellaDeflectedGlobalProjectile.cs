@@ -3,6 +3,7 @@ using System.IO;
 using IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Umbrella;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Microsoft.Xna.Framework;
@@ -31,6 +32,10 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         public override bool InstancePerEntity => true;
 
         public bool Deflected;
+        // A number that belongs to one enemy projectile for its whole life (slot numbers are reused at once). Given by whoever creates it
+        // (the server, or the single player) and sent along with it; 0 = none.
+        public int Uid;
+        static int counter;
         PixelTrail trail;
 
         UmbrellaTuning Tune => UmbrellaHeldProjectile.SharedTune;
@@ -57,6 +62,8 @@ namespace IsmailsWeaponReworks.Common.Umbrella
 
             if (Deflected)
                 Turn(projectile);
+            else if (projectile.hostile && Main.netMode != NetmodeID.MultiplayerClient && Uid == 0)
+                Uid = ++counter;
         }
 
         static void Turn(Projectile projectile)
@@ -111,11 +118,16 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         public override void SendExtraAI(Projectile projectile, BitWriter bitWriter, BinaryWriter binaryWriter)
         {
             bitWriter.WriteBit(Deflected);
+            bitWriter.WriteBit(Uid != 0);
+            if (Uid != 0)
+                binaryWriter.Write(Uid);
         }
 
         public override void ReceiveExtraAI(Projectile projectile, BitReader bitReader, BinaryReader binaryReader)
         {
             Deflected = bitReader.ReadBit();
+            if (bitReader.ReadBit())
+                Uid = binaryReader.ReadInt32();
             if (Deflected)
                 Turn(projectile);
         }

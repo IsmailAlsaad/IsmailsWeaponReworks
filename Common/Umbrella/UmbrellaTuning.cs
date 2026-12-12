@@ -38,7 +38,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         // Counted as the hit the player would have taken, before defense.
         public virtual int DeflectCapacity => 80;           // deflected damage that breaks it
 
-        public virtual int BrokenTicks => 180;              // broken: can't be used for this long
+        public virtual int BrokenTicks => 300;              // broken: can't be used for this long
         public virtual float BreakShake => 6f;
         public virtual int BreakDustCount => 18;
         public virtual int SmokeEveryTicks => 3;            // puffs (OpenDust) from the broken head
