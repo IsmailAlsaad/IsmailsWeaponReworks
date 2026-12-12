@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [ ] Falcon Blade (section 40, planned 2026-12-13): swing, thrown blade, bounce back, rethrow; next is patch F1
+- [~] Falcon Blade (section 40): patch F1 (swing, thrown blade, tumble, block shatter, trails) applied 2026-12-13, untested; next is F2 (bounce back)
 
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
 - [~] Burst rings (2026-12-12, shared effect `Common/BurstRings.cs`: squished half-ring sprites that expand, fly off along a direction while slowing and fading; styles work like `SparkStyle`; first user the Mandible Blade snap; applied, untested; art not made yet: `Assets/Effects/HalfRingAirBurst.png`, pointing right, a dotted arc is drawn until it exists)
@@ -1995,7 +1995,7 @@ E4 (2026-12-13): the hit timer counts independently (no reset between turns, arc
 
 Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E4 test results: <paste>."
 
-## 40. Falcon Blade (vanilla `ItemID.FalconBlade`, Broadsword) [planned 2026-12-13, no code yet]
+## 40. Falcon Blade (vanilla `ItemID.FalconBlade`, Broadsword) [patch F1 applied 2026-12-13, untested]
 
 Design (Ismail): left click swings up and down like the ore broadswords. At the apex of the swing the blade is thrown straight at the cursor, with no gravity for 2 seconds, then gravity returns and it tumbles down. A thrown blade that hits an enemy bounces back to the player, tumbling, like the Starfury's stars. Another Falcon Blade swing touching a bounced blade rethrows it together with the newly thrown one. A blade bounces at most 2 times before it breaks.
 
@@ -2021,4 +2021,15 @@ Patches:
 
 Test checklist: swings alternate and hold smoothly; one blade per swing, toward the cursor in all directions and both facings; flies straight for 2 s, then tumbles; bounce returns to a moving or jumping player; a swing catches it before and after the release point; two bounces then shatter; several blades caught by one swing; swapping items or dying mid-flight or mid-catch; flipped gravity; Starfury bounce unchanged; a second player sees the same throws, bounces, catches and breaks.
 
-Next prompt for a new chat: "Implement Falcon Blade patch F1 (docs/ROADMAP.md section 40)."
+### Patch F1 as built (2026-12-13, applied, untested)
+
+`Broadsword/FalconBlade/`: `GlobalItem`, `Player`, `SwingProjectile`, `ThrownProjectile`, `Tuning`, `Tune`, `Fx`, `SweepTrailStyle`, `ThrownTrailStyle`. Unused charge / stab / outline knobs come from `WoodenSwordTuning`; the swing flare is `OreSwordFlareStyle`.
+
+- The owner throws when the strike's time passes `ReleaseProgress` (0.33, about the aim line). Aimed at the cursor from the middle of the blade (from the player if a block is between).
+- `ThrowSpeed` 14, straight for 120 ticks, then `ai[0]` = falling: gravity and a tumble. Life 420 ticks. A block (not a platform) shatters it.
+- Enemies: a thrown blade passes through and hits each once (F2 replaces this with the bounce). No cap yet (F3).
+- `ShowHitboxDebug`: magenta swing hit line, thrown hit line and block box.
+
+F1 test: one blade per swing, also at high melee speed; all directions, both facings, flipped gravity; straight 2 s then tumbles; shatters on blocks, not on platforms; throwing with the hand against a wall; the swing hits as before; damage numbers of swing and throw; second player sees the same swing, throw, trail, hits and shatter.
+
+Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F1 test results: <paste>. If they pass, implement patch F2 (bounce back, returning pierce, third hit shatters)."

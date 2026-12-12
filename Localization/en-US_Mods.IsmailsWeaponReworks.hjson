@@ -124,6 +124,8 @@ Projectiles: {
 	TragicUmbrellaHeldProjectile.DisplayName: Tragic Umbrella Held Projectile
 	TragicUmbrellaTombProjectile.DisplayName: Tragic Umbrella Tomb Projectile
 	UmbrellaHeldProjectile.DisplayName: Umbrella Held Projectile
+	FalconBladeSwingProjectile.DisplayName: Falcon Blade Swing Projectile
+	FalconBladeThrownProjectile.DisplayName: Falcon Blade Thrown Projectile
 }
 
 Configs: {

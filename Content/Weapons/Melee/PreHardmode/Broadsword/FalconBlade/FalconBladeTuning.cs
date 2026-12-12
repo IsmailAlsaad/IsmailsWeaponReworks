@@ -1,0 +1,103 @@
+﻿using Microsoft.Xna.Framework;
+
+namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.FalconBlade
+{
+    /// <summary>
+    /// Every number of the Falcon Blade rework that is worth tuning (ticks: 60 = 1 second, lengths in pixels: 16 = 1 tile). The swing's charge,
+    /// stab and outline knobs are unused by this weapon and come from WoodenSwordTuning (FalconBladeTune). Properties, so hot reload works.
+    /// </summary>
+    public static class FalconBladeTuning
+    {
+        // ==== DAMAGE ====
+        public static float SwingDamageMultiplier => 1f;      // of the item's damage
+        public static float SwingKnockbackMultiplier => 1f;
+        public static float ThrownDamageMultiplier => 1f;     // a thrown blade, of the item's damage
+        public static float ThrownKnockbackMultiplier => 1f;
+
+        // ==== SWING HITBOX (does not change what you see) ====
+        public static float HitLengthScale => 1f;             // how far the sword hits, as a fraction of the blade length (1.5 = 50% further)
+        public static float HitWidth => 18f;                  // thickness of the hit line (pixels at scale 1)
+        public static int SweepHitSteps => 6;                 // poses checked between two ticks
+
+        // ==== THROWN HITBOX (does not change what you see) ====
+        public static float ThrownHitLength => 44f;           // the hit line along the flying blade, centered on it
+        public static float ThrownHitWidth => 16f;            // its thickness
+        public static float ThrownHitOffset => 0f;            // slides the line toward the tip (+) or the hilt (-)
+        public static int ThrownTileSize => 16;               // the square that hits blocks (a new throw picks up a change)
+        public static int ThrownSweepSteps => 4;
+
+        // ==== DEBUG ====
+        public static bool ShowHitboxDebug => false;          // magenta: swing hit line, thrown hit line, thrown block box
+
+        // ==== swing and pose (angles: 0 = at the cursor, negative = above it) ====
+        public static float ReadyArmDeg => 30f;
+        public static float ReadyTiltDeg => -60f;
+        public static float SwingLowDeg => 70f;
+        public static float SwingHighDeg => -70f;
+        public static float TiltLowDeg => 14f;
+        public static float TiltHighDeg => -14f;
+        public static int ChainAnticipateTicks => 9;
+        public static int AnticipateTicks => 5;
+        public static float ChainAnticipateDeg => 24f;
+        public static float AnticipateDeg => 18f;
+        public static int SwingTicks => 10;
+        public static int RecoverTicks => 7;
+        public static float SwingEasePower => 2f;
+        public static float OvershootDeg => 8f;
+        public static float AnticipateTiltDeg => 10f;
+        public static float SwordScale => 1f;
+        public static float GripOffset => 0f;
+        public static float BladeLengthFactor => 1f;          // blade length = the item sprite's diagonal times this
+        public static float BladeLengthFallback => 50f;
+        public static float AttackSpeedInfluence => 1f;
+        public static float MinSpeed => 0.3f;
+        public static float MaxSpeed => 6f;
+        public static float HitShake => 2f;
+
+        // ==== swing trail ====
+        public static int TrailSamplesPerTick => 8;
+        public static float TrailLagTicks => 0.4f;
+        public static float TrailOuter => 1f;
+        public static float TrailInnerLow => 0.65f;
+        public static float TrailInnerHigh => 0.3f;           // only a charged blade uses it (unused here)
+        public static float TrailExpandBy => 0.8f;
+        public static float SwingTrailPixelSize => 2f;
+        public static int SwingTrailLifeTicks => 13;
+        public static float SwingTrailTailLifeScale => 0.45f;
+        public static int SwingTrailRails => 6;
+        public static float SwingTrailOpacity => 0.4f;
+        public static Color SwingTrailCore => new Color(255, 245, 215, 0);
+        public static Color SwingTrailMid => new Color(225, 190, 110, 0);
+        public static Color SwingTrailDeep => new Color(90, 120, 175, 0);
+        public static Color SparkColor => new Color(255, 215, 130);
+        public static float SwingLight => 0.5f;
+
+        // ==== the throw ====
+        public static float ReleaseProgress => 0.33f;         // part of the strike's time when the copy leaves (0.33 = the blade crosses the aim)
+        public static float ThrowSpeed => 14f;                // pixels per tick
+        public static int StraightTicks => 120;               // no gravity for this long
+        public static float Gravity => 0.35f;
+        public static float MaxFallSpeed => 15f;
+        public static float TumbleDegPerTick => 17f;
+        public static int TumbleEaseTicks => 18;              // the spin builds up over this long
+        public static int LifeTicks => 420;
+        public static float ThrownScale => 1f;
+        public static float ThrownLight => 0.35f;
+        public static int ReleaseFlashTicks => 12;
+        public static float ReleaseFlashGrow => 0.45f;        // the flash is this much bigger than the sprite, fading
+        public static int ReleaseDustCount => 10;
+        public static float FlyDustChance => 0.25f;           // per tick
+        public static int ShatterDustCount => 18;
+        public static int ShatterSparkCount => 8;
+        public static float ShatterShake => 2f;
+        public static float ThrownHitShake => 2f;
+
+        // ==== thrown trail ====
+        public static int ThrownTrailLifeTicks => 16;
+        public static float ThrownTrailHeadWidth => 3f;
+        public static float ThrownTrailTailWidth => 12f;
+        public static float ThrownTrailOpacity => 0.7f;
+        public static Color ThrownTrailHeadColor => new Color(255, 235, 180, 0);
+        public static Color ThrownTrailTailColor => new Color(90, 125, 200, 0);
+    }
+}
