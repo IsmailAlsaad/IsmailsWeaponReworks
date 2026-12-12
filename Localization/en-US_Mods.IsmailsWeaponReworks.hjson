@@ -1,5 +1,7 @@
 Projectiles: {
 	MandibleBladeProjectile.DisplayName: Mandible Blade
+	ExoticScimitarSwingProjectile.DisplayName: Exotic Scimitar
+	ExoticScimitarIdleProjectile.DisplayName: Exotic Scimitar
 	BloodyMacheteThrowProjectile.DisplayName: Bloody Machete Throw
 	BloodyMacheteProjectile.DisplayName: Bloody Machete
 	BreathingReedProjectile.DisplayName: Breathing Reed

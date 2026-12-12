@@ -37,11 +37,16 @@ namespace IsmailsWeaponReworks.Common
         protected virtual bool Hidden(Player owner) { return false; }
         // False while the swing projectile still exists but no longer shows the sword (its trail is still fading): the idle sword takes over then.
         protected virtual bool SwingOwnsSword(Projectile swing) { return true; }
+        // A swing whose end pose is not "the whole arm points along the blade" hands over its facing-local arm and tilt (radians) here.
+        protected virtual bool TryGetSwingPose(Projectile swing, out float arm, out float tilt) { arm = 0f; tilt = 0f; return false; }
 
         int ticks;
         bool hidden = true;
         bool haveBlade;
         float lastBlade;
+        bool havePose;
+        float poseArm;
+        float poseTilt;
         float armLocal;
         float tiltRad;
         float walkBob;
@@ -107,6 +112,7 @@ namespace IsmailsWeaponReworks.Common
                 {
                     lastBlade = owner.gravDir == -1f ? -swing.rotation : swing.rotation;
                     haveBlade = true;
+                    havePose = TryGetSwingPose(swing, out poseArm, out poseTilt);
                 }
                 Projectile.Center = owner.MountedCenter;
                 return;
@@ -122,6 +128,11 @@ namespace IsmailsWeaponReworks.Common
                     // Start from the blade angle the swing left (no arm/tilt split known: all of it in the arm), then ease into the ready pose.
                     armLocal = HeldSwordPose.ToWorld(facing, lastBlade);
                     tiltRad = 0f;
+                    if (havePose)
+                    {
+                        armLocal = poseArm;
+                        tiltRad = poseTilt;
+                    }
                 }
                 else
                 {

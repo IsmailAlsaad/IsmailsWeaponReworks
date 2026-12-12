@@ -34,6 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
+- [~] Exotic Scimitar (2026-12-12, section 39, patch E1 applied, untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
 - [~] Burst rings (2026-12-12, shared effect `Common/BurstRings.cs`: squished half-ring sprites that expand, fly off along a direction while slowing and fading; styles work like `SparkStyle`; first user the Mandible Blade snap; applied, untested; art not made yet: `Assets/Effects/HalfRingAirBurst.png`, pointing right, a dotted arc is drawn until it exists)
 - [~] Mandible Blade (2026-12-11, section 38, patches MB1 and MB2 tested, passed; patch MB3 applied 2026-12-12, untested: no touch snap, hold to charge and release to snap, a released early charge locks slowly back, sand cone and burst rings along the snap, tuning values are properties so hot reload works; patch MB4 applied 2026-12-12, untested: the blade turns toward the cursor with ease, no glint at full charge, a whitish yellow flash and a breathing orange outline at full charge, `MandibleBladeItem.png` as the item sprite; patch MB5 applied 2026-12-12, untested: ratchet charge sound that fades out when the charge is dropped, the outline removed; patch MB6 applied 2026-12-12, untested: the sound also fades at full charge, the recoil and tile launch are one impulse, the air rings push enemies)
 - [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patches U1 to U6 applied, untested)
@@ -1967,3 +1968,17 @@ Holding the blade: it stays shut and idle until you press; an enemy touching the
 The blade turns toward the cursor smoothly (swing the mouse around the player and across the top: no snapping, no flicker of the facing); the snap goes where the blade points; no glint at full charge; at full charge a short whitish yellow flash on all parts, then an orange outline that breathes until the snap (and fades out on the snap or when the charge is let go); the outline follows the jaws and looks right in both facings and with flipped gravity; the item shows `MandibleBladeItem.png` in the inventory, in the hand tooltip, on the ground and in a chest; switching the rework off in the config shows the vanilla sprite again; changing `AimEase` or `OutlineColor` and hot reloading changes it; a second player sees the same eased aim, flash and outline.
 
 Next prompt for a new chat: "Mandible Blade (docs/ROADMAP.md section 38): MB3 to MB6 test results: <paste> (ignore the outline lines of the MB4 checklist, it was removed)."
+
+## 39. Exotic Scimitar (vanilla `ItemID.DyeTradersScimitar`, Broadsword) [patch E1 applied 2026-12-12, untested]
+
+Design (Ismail): like the ore broadswords, with a heavy white trail. Tucked: the hand down, the blade pointing back. Left click: the hand swings up to just in front of the face, the sword rotates about the grip slashing several times, the hand finishes above the head; then a down swing that slows in the middle for the spin and ends tucked. Holding flows from up into down; released before the down swing, the hand just returns to tucked.
+
+Defaults (accepted): 3 turns per spin; the arcs of a half hit once at 1x, every turn can hit again at 0.4x; the swing tilts toward the cursor (up to 50 degrees); melee speed scales the timeline; holding after the down swing starts the combo again; vanilla stats and sprite; hit flare, metal sparks, metal sound and slight shake of the ore broadswords, in white.
+
+MULTIPLAYER: the owner decides the click, aim, continuation and hits. One projectile per half (ai[0] half, ai[1] released, ai[2] aim, speed in SendExtraAI); every machine runs the same pose functions; hit effects for others through RemoteHitTracker. No custom packets.
+
+Code: `Content/Weapons/Melee/PreHardmode/Broadsword/ExoticScimitar/`; all numbers in `ExoticScimitarTuning`. `HeldIdleSwordProjectile` got the `TryGetSwingPose` hook (other idle swords unchanged).
+
+Test checklist: tucked pose both ways; a tap = up swing then an easy return; holding = up, down, up with no pop or missing frame at either join; the hand sits in front of the face during the spin and the blade pivots at the grip; aim up, level, down; a dummy takes one arc hit plus one per turn in each half; attack speed buffs speed it up; swapping items mid-swing; flipped gravity; other idle swords (Phaseblade, Ice Blade, Starfury, Bee Keeper) still return as before; second player sees the same motion, release, trail and sparks.
+
+Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E1 test results: <paste>."
