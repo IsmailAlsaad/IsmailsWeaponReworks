@@ -57,6 +57,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             CameraShake.Punch(contact, FalconBladeTuning.ThrownHitShake, 8);
         }
 
+        // One blade strikes another.
+        public static void Knock(Vector2 contact, Vector2 from)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 1f, Pitch = 0.4f, PitchVariance = 0.15f, MaxInstances = 4 }, contact);
+            OreSwordFx.PlayHit(contact, 0.7f, 0.5f, 0.1f);
+            MetalSparks.Burst(contact, from, FalconBladeTuning.SparkColor);
+            CameraShake.Punch(contact, FalconBladeTuning.KnockShake, 8);
+        }
+
         // The tip bites into a block. 'normal' points out of the block.
         public static void Stick(Vector2 contact, Vector2 normal)
         {
