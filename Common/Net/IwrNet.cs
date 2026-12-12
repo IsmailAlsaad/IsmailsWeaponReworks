@@ -35,6 +35,9 @@ namespace IsmailsWeaponReworks.Common.Net
                 case IwrPacket.UmbrellaDeflect:
                     Umbrella.UmbrellaPlayer.ReadDeflect(reader, whoAmI);
                     break;
+                case IwrPacket.MandibleSnap:
+                    Content.Weapons.Melee.PreHardmode.Broadsword.MandibleBlade.MandibleBladeNet.Read(reader, whoAmI);
+                    break;
             }
         }
     }

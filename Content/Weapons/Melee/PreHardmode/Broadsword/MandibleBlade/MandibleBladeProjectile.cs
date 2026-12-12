@@ -45,7 +45,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public int State => (int)Projectile.ai[0];
         public float Aim => Projectile.ai[1];
 
-        float OpenAngle => MathHelper.ToRadians(Tune.OpenAngleDeg);
+        bool tileLaunched;  // this snap already found a tile (per machine, reset when a snap starts)
+
+        public float OpenAngle => MathHelper.ToRadians(Tune.OpenAngleDeg);
 
         public override void SetDefaults()
         {
@@ -59,23 +61,39 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             Projectile.ignoreWater = true;
             Projectile.netImportant = true;
             Projectile.timeLeft = 2;
+            Projectile.usesLocalNPCImmunity = true;   // every enemy once per snap (the local immunity is cleared when a snap starts)
+            Projectile.localNPCHitCooldown = -1;
         }
 
         public override bool ShouldUpdatePosition() => false;
 
-        public override bool? CanDamage() => false;
+        // Only the closing jaws hurt.
+        public override bool? CanDamage() => State == Snapping;
 
         public override bool? CanCutTiles() => false;
 
         // Where the hinge and the two tips are in the world, for a given aim and opening.
         public void Jaws(Player owner, float aim, float opening, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip)
         {
+            Wedge(owner, aim, opening, Tune.JawLength, Vector2.Zero, out hinge, out topTip, out bottomTip);
+        }
+
+        // The same for any blade length and a hinge shifted by 'offset' (X along the aim, Y across it): the hitboxes use their own lengths.
+        public void Wedge(Player owner, float aim, float opening, float length, Vector2 offset, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip)
+        {
             float size = Projectile.scale * Tune.DrawScale;
             Vector2 direction = HeldAim.ToWorldDirection(owner, aim);
             float side = owner.direction * owner.gravDir < 0f ? -1f : 1f;
-            hinge = HeldSwordPose.HandWorld(owner, aim) + direction * Vector2.Distance(Tune.GripPoint, Tune.HingePoint) * size;
-            topTip = hinge + direction.RotatedBy(-opening * side) * Tune.JawLength * size;
-            bottomTip = hinge + direction.RotatedBy(opening * side) * Tune.JawLength * size;
+            Vector2 across = direction.RotatedBy(MathHelper.PiOver2 * side);
+            hinge = HeldSwordPose.HandWorld(owner, aim) + direction * Vector2.Distance(Tune.GripPoint, Tune.HingePoint) * size + (direction * offset.X + across * offset.Y) * size;
+            topTip = hinge + direction.RotatedBy(-opening * side) * length * size;
+            bottomTip = hinge + direction.RotatedBy(opening * side) * length * size;
+        }
+
+        // The wedge the closing jaws bite with.
+        void BiteWedge(Player owner, float aim, float opening, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip)
+        {
+            Wedge(owner, aim, opening + MathHelper.ToRadians(Tune.BiteExtraDeg), Tune.BiteLengthPx, Tune.BiteOffsetPx, out hinge, out topTip, out bottomTip);
         }
 
         public override void AI()
@@ -128,9 +146,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                         // A machine that joins or lags may never have seen it open.
                         openAtSnap = open > 0f ? open : OpenAngle;
                         MandibleBladeFx.SnapStart(hinge);
+                        tileLaunched = false;
+                        SegmentHit.ClearLocalImmunity(Projectile);
+                        if (Projectile.owner == Main.myPlayer)
+                            owner.GetModPlayer<MandibleBladePlayer>().BeginSnap();
                     }
                     float k = MathHelper.Clamp((stateTicks + 1) / (float)Math.Max(1, Tune.SnapTicks), 0f, 1f);
                     open = openAtSnap * (1f - k * k);
+                    ProbeTiles(owner, aim);
                     break;
                 case Shut:
                     float t = MathHelper.Clamp(stateTicks / (float)Math.Max(1, Tune.ShutBounceTicks), 0f, 1f);
@@ -174,18 +197,168 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         {
             // The blade itself is drawn by BehindHandLayer (AddBehindHandDrawData), over the body and under the hand.
             if (posed && Tune.ShowHitboxDebug)
+                DrawHitboxes();
+            return false;
+        }
+
+        // The magenta overlay: the touch lines (faint), the bite wedge (strong) and the tile probe lines (thin), all at the opening shown now.
+        void DrawHitboxes()
+        {
+            Player owner = Owner;
+            Wedge(owner, Aim, open, Tune.TouchLengthPx, Vector2.Zero, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
+            DrawLine(hinge + (topTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TouchStartPx, topTip, Tune.TouchThicknessPx, 0.25f);
+            DrawLine(hinge + (bottomTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TouchStartPx, bottomTip, Tune.TouchThicknessPx, 0.25f);
+
+            BiteWedge(owner, Aim, open, out hinge, out topTip, out bottomTip);
+            DrawLine(hinge, topTip, Tune.BiteEdgeThicknessPx, 0.55f);
+            DrawLine(hinge, bottomTip, Tune.BiteEdgeThicknessPx, 0.55f);
+            DrawLine(topTip, bottomTip, Tune.BiteEdgeThicknessPx, 0.55f);
+
+            Wedge(owner, Aim, open, Tune.TileProbeLengthPx, Vector2.Zero, out hinge, out topTip, out bottomTip);
+            DrawLine(hinge + (topTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TileProbeStartPx, topTip, 2f, 0.9f);
+            DrawLine(hinge + (bottomTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TileProbeStartPx, bottomTip, 2f, 0.9f);
+        }
+
+        static void DrawLine(Vector2 from, Vector2 to, float width, float alpha)
+        {
+            Vector2[] points = { from, to };
+            PixelLine.Draw(points, new float[2], 2, 2f, t => Math.Max(2f, width), t => Color.Magenta * alpha);
+        }
+
+        // ---- Touch: loaded, an enemy (or with TileTouchSnaps a tile) against the blades fires the snap. Owner's client (MandibleBladePlayer asks). ----
+        public bool TouchesEnemy()
+        {
+            Wedge(Owner, Aim, OpenAngle, Tune.TouchLengthPx, Vector2.Zero, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
+            Vector2 topFrom = hinge + (topTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TouchStartPx;
+            Vector2 bottomFrom = hinge + (bottomTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TouchStartPx;
+            int padding = (int)Tune.TouchPaddingPx;
+            for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Jaws(Owner, Aim, open, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
-                DrawLine(hinge, topTip);
-                DrawLine(hinge, bottomTip);
+                NPC npc = Main.npc[i];
+                if (!Snarable.CanBite(npc))
+                    continue;
+                Rectangle box = npc.Hitbox;
+                box.Inflate(padding, padding);
+                if (SegmentHit.Overlaps(box, topFrom, topTip, Tune.TouchThicknessPx) || SegmentHit.Overlaps(box, bottomFrom, bottomTip, Tune.TouchThicknessPx))
+                    return true;
             }
             return false;
         }
 
-        static void DrawLine(Vector2 from, Vector2 to)
+        public bool TouchesTile()
         {
-            Vector2[] points = { from, to };
-            PixelLine.Draw(points, new float[2], 2, 2f, t => 3f, t => Color.Magenta * 0.6f);
+            Wedge(Owner, Aim, OpenAngle, Tune.TileProbeLengthPx, Vector2.Zero, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
+            Vector2 sum = Vector2.Zero;
+            int hits = 0;
+            ProbeBlade(hinge, topTip, ref sum, ref hits);
+            ProbeBlade(hinge, bottomTip, ref sum, ref hits);
+            return hits > 0;
+        }
+
+        // ---- Tiles: the blades against a solid tile when the jaws shut. Every machine finds it (the effects), only the owner is launched. ----
+        void ProbeTiles(Player owner, float aim)
+        {
+            if (tileLaunched)
+                return;
+            Wedge(owner, aim, open, Tune.TileProbeLengthPx, Vector2.Zero, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
+            Vector2 sum = Vector2.Zero;
+            int hits = 0;
+            ProbeBlade(hinge, topTip, ref sum, ref hits);
+            ProbeBlade(hinge, bottomTip, ref sum, ref hits);
+            if (hits == 0)
+                return;
+
+            tileLaunched = true;
+            Vector2 contact = sum / hits;
+            Vector2 away = hinge - contact;
+            away = away.LengthSquared() < 1f ? -HeldAim.ToWorldDirection(owner, aim) : Vector2.Normalize(away);
+            MandibleBladeFx.TileSnap(contact, away);
+            if (Projectile.owner == Main.myPlayer)
+                owner.GetModPlayer<MandibleBladePlayer>().Kick(away * Tune.TileLaunchSpeed + new Vector2(0f, -Tune.TileLaunchLift * owner.gravDir));
+        }
+
+        // The first solid tile along the blade from TileProbeStartPx outward (adds its point to 'sum').
+        static void ProbeBlade(Vector2 hinge, Vector2 tip, ref Vector2 sum, ref int hits)
+        {
+            Vector2 along = (tip - hinge).SafeNormalize(Vector2.UnitX);
+            float length = Vector2.Distance(hinge, tip);
+            for (float d = Tune.TileProbeStartPx; d <= length; d += Math.Max(1f, Tune.TileProbeStepPx))
+            {
+                Vector2 point = hinge + along * d;
+                if (!SolidAt(point))
+                    continue;
+                sum += point;
+                hits++;
+                return;
+            }
+        }
+
+        static bool SolidAt(Vector2 point)
+        {
+            int x = (int)(point.X / 16f);
+            int y = (int)(point.Y / 16f);
+            if (!WorldGen.InWorld(x, y, 10))
+                return false;
+            Tile tile = Main.tile[x, y];
+            return tile.HasTile && !tile.IsActuated && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType];
+        }
+
+        // ---- The bite: everything inside the wedge (and on the blades) takes the hit. ----
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+        {
+            if (State != Snapping)
+                return false;
+            BiteWedge(Owner, Aim, open, out Vector2 hinge, out Vector2 topTip, out Vector2 bottomTip);
+            Rectangle box = targetHitbox;
+            int padding = (int)Tune.BitePaddingPx;
+            box.Inflate(padding, padding);
+            float thickness = Tune.BiteEdgeThicknessPx;
+            if (SegmentHit.Overlaps(box, hinge, topTip, thickness) || SegmentHit.Overlaps(box, hinge, bottomTip, thickness) || SegmentHit.Overlaps(box, topTip, bottomTip, thickness))
+                return true;
+            // A box that sits entirely inside the wedge touches none of its edges: its center is inside.
+            return InTriangle(box.Center.ToVector2(), hinge, topTip, bottomTip);
+        }
+
+        static bool InTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+        {
+            float d1 = Side(p, a, b);
+            float d2 = Side(p, b, c);
+            float d3 = Side(p, c, a);
+            bool negative = d1 < 0f || d2 < 0f || d3 < 0f;
+            bool positive = d1 > 0f || d2 > 0f || d3 > 0f;
+            return !(negative && positive);
+        }
+
+        static float Side(Vector2 p, Vector2 a, Vector2 b)
+        {
+            return (p.X - b.X) * (a.Y - b.Y) - (a.X - b.X) * (p.Y - b.Y);
+        }
+
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            modifiers.SourceDamage *= Tune.DamageMultiplier;
+            modifiers.Knockback *= 0f;   // the fling moves it (ThrownNPC), vanilla knockback would fight it
+            modifiers.HitDirectionOverride = HeldAim.ToWorldDirection(Owner, Aim).X >= 0f ? 1 : -1;
+        }
+
+        // Owner's client only (vanilla runs OnHitNPC there). Flings what can be flung, recoils the player, and tells the other machines.
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            Player owner = Owner;
+            Vector2 direction = HeldAim.ToWorldDirection(owner, Aim);
+            Vector2 point = Contact.EntryPoint(Projectile.Center, target.Center, target.Hitbox);
+
+            // Bosses, knockback immune enemies, worm segments and the dead are bitten but not flung.
+            bool movable = target.life > 0 && !target.boss && !target.immortal && target.knockBackResist > 0f && target.realLife < 0;
+            Vector2 velocity = Vector2.Zero;
+            if (movable)
+            {
+                float resist = MathHelper.Lerp(Tune.FlingResistFloor, 1f, MathHelper.Clamp(target.knockBackResist, 0f, 1f));
+                velocity = direction * Tune.FlingSpeed * resist + new Vector2(0f, -Tune.FlingLift * owner.gravDir);
+            }
+
+            MandibleBladeNet.Bite(owner, target, point, velocity, Projectile.damage);
+            owner.GetModPlayer<MandibleBladePlayer>().Bitten(-direction * Tune.RecoilSpeed);
         }
 
         void Request()

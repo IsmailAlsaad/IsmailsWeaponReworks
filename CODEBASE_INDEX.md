@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-12 | 497 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-12 | 499 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(66) DetachedTrails(46) CameraShake(45) YoyoTuning(39) RemoteHitTracker(36) HeldSwordPose(34) ThrustPalette(30) HeldAim(28) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(20) YoyoFx(18) PixelTrailStyle(18) SweepFade(17) SweepTrail(16) PixelLine(16) ThrustPlayer(15) ThrustChain(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15)
+ReworkToggle(66) DetachedTrails(46) CameraShake(46) YoyoTuning(39) RemoteHitTracker(36) HeldSwordPose(34) ThrustPalette(30) HeldAim(28) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(20) YoyoFx(18) PixelTrailStyle(18) SweepFade(17) SweepTrail(16) PixelLine(16) ThrustPlayer(15) ThrustChain(15) IChargedBladeTuning(15) ChargedBladeTrailStyle(15)
 
 ## Inheritance
 Project bases -> derived:
@@ -35,7 +35,7 @@ Project bases -> derived:
 - IPopTheClutchTuning: CascadeTuning, PopTheClutchDefaults, ValorTuning
 - IRopeLook: CombatWrenchRopeLook, YoyoTuning
 - ISleeperTuning: CascadeTuning, HiveFiveTuning, SleeperDefaults
-- IThrownNpcTuning: ZombieArmThrowTune
+- IThrownNpcTuning: MandibleBladeThrowTune, ZombieArmThrowTune
 - IWalkTheDogTuning: AmazonTuning, WalkTheDogDefaults, WoodenYoyoTuning
 - LatchingChakramProjectile: FruitcakeChakramProjectile, ThornChakramProjectile
 - LoopYoyoFx: ArteryFx, MalaiseFx
@@ -373,12 +373,12 @@ tModLoader/other bases -> project types:
     +ChargeTicks(int)[v] +MinReach:float[v] +MaxReach:float[v] +EllipseWidthRatio:float[v] +ThrowSpeed(int)[v] +ReleaseBlendTicks:int[v] +MinHalfTicks:int[v] +TierDamageMultiplier(int)[v] +HitCooldownTicks:int[v] +SpinWhooshAngle:float[v] +SpinHitPeriodFraction:float[v] +SpinDamageMultiplier(int)[v] +HeadSize:float[v] +SpinRadiusMin:float[v] +SpinRadiusMax:float[v] +SpinRadiusSmoothing:float[v] +SpinOmegaStart(int)[v] +SpinOmegaEnd(int)[v] +SpecialMinReach:float[v] +SpecialMaxReach:float[v] +SpecialPathDamageMultiplier:float[v] +SpecialHangTicks:int[v] +RetractSpeed:float[v] +CatchDistance:float[v] +FailRetractSpeed:float[v] +PixelSize:float[v] +TrailLifeTicks:int[v] +TrailWidth(int)[v] +TrailJitter:float[v] +AfterimageTicks:int[v] +FlashTicks:int[v] +GlowColor(int)[ab] +HotColor(int)[ab] +TintLight(Vector3)[v] +ChainName:string[ab] #Pick<T>(int,T,T,T)[s]
 
 ### Common/Net/
-**IwrNet.cs** uses: CandyCaneSwordPlayer, CandyPickup, IwrPacket, UmbrellaPlayer
+**IwrNet.cs** uses: CandyCaneSwordPlayer, CandyPickup, IwrPacket, MandibleBladeNet, UmbrellaPlayer
   static class IwrNet
     +Start(IwrPacket)[s] +Handle(BinaryReader,int)[s]
 **IwrPacket.cs**
   enum IwrPacket : byte
-    {CandyPickupRequest, CandyPickupGrant, CandyNext, UmbrellaDeflect}
+    {CandyPickupRequest, CandyPickupGrant, CandyNext, UmbrellaDeflect, MandibleSnap}
 
 ### Common/Rework/
 **GiveWeaponsCommand.cs** uses: ReworkRegistry, ReworkToggle
@@ -969,21 +969,27 @@ tModLoader/other bases -> project types:
     +BladeLength:float[s] +SwordScale:float[s] +GripOffset:float[s] +ShowBladeDebug:bool[s] +DamageMultiplier:float[s] +KnockbackMultiplier:float[s] +HitLengthScale:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +HitsToFull:int[s] +ChargePerHit:float[s] +ChargeHoldTicks:int[s] +ChargeDecayPerTick:float[s] +ChargedAt:float[s] +ChargeShowEase:float[s] +ChargeSyncStep:float[s] +MaxSpeedScale:float[s] +SpeedCurvePower:float[s] +AttackSpeedInfluence:float[s] +MinSpeed:float[s] +MaxSpeed:float[s] +AnticipateTicks:int[s] +AnticipateDeg:float[s] +ChainAnticipateTicks:int[s] +ChainAnticipateDeg:float[s] +AnticipateTiltDeg:float[s] +SwingTicks:int[s] +SwingEasePower:float[s] +OvershootDeg:float[s] +RecoverTicks:int[s] +SwingHighDeg:float[s] +SwingLowDeg:float[s] +TiltHighDeg:float[s] +TiltLowDeg:float[s] +ReadyArmDeg:float[s] +ReadyTiltDeg:float[s] +IdleBobDeg:float[s] +IdleBobTicks:int[s] +IdleEase:float[s] +PixelSize:float[s] +TrailLifeTicks:int[s] +TailLifeScale:float[s] +TrailRails:int[s] +TrailExpandBy:float[s] +TrailInnerLow:float[s] +TrailInnerHigh:float[s] +TrailOuter:float[s] +TrailLagTicks:float[s] +TrailSamplesPerTick:int[s] +TrailOpacityLow:float[s] +TrailOpacityHigh:float[s] +GlowMaxAlpha:float[s] +GlowScale:float[s] +OutlineWidth:float[s] +OutlinePulseTicks:int[s] +OutlineMin:float[s] +OutlineMax:float[s] +OutlineFade:float[s] +FlashTicks:int[s] +HitShake:float[s] +SparkleChance:float[s] +StabTurnTicks:int[s] +StabAimTicks:int[s] +StabPlungeTicks:int[s] +StabHoldTicks:int[s] +StabBufferTicks:int[s] +StabArmDeg:float[s] +StabAimDistance:float[s] +StabDepth:float[s] +StabChestOffsetY:float[s] +StabShake:float[s] +StabBlendOut:float[s] +StabHitShake:float[s] +ImbueTicks:int[s] +ImbueFadeTicks:int[s] +ImbueSpeedMultiplier:float[s] +ImbueAccelMultiplier:float[s] +ImbueDustChance:float[s] +ImbueDustMinSpeed:float[s] +ImbueFlickerCycles:int[s] +ImbueAfterimageSpacing:float[s] +ImbueAfterimageTicks:int[s] +ImbueAfterimageShadow:float[s] +ImbueBuffGraceTicks:int[s] +OutlineColor:Color[s] +OutlineCoreColor:Color[s] +CoreColor:Color[s] +PurpleColor:Color[s] +DeepColor:Color[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/MandibleBlade/
-**MandibleBladeFx.cs** uses: MetalSparks
+**MandibleBladeFx.cs** uses: CameraShake, MandibleBladeProjectile, MetalSparks
   static class MandibleBladeFx
-    +Creak(Vector2,float)[s] +Sand(Vector2)[s] +Loaded(Vector2,Vector2,Vector2)[s] +SnapStart(Vector2)[s] +Clack(Vector2,Vector2)[s]
+    +Creak(Vector2,float)[s] +Sand(Vector2)[s] +Loaded(Vector2,Vector2,Vector2)[s] +SnapStart(Vector2)[s] +Bite(Vector2,Vector2)[s] +TileSnap(Vector2,Vector2)[s] +WallImpact(Vector2,Vector2,float)[s] +Clack(Vector2,Vector2)[s]
 **MandibleBladeGlobalItem.cs** uses: MandibleBladePlayer, ReworkToggle
   class MandibleBladeGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
-**MandibleBladePlayer.cs** uses: HeldAim, MandibleBladeProjectile, MandibleBladeTuning, ReworkToggle
+**MandibleBladeNet.cs** uses: IwrNet, IwrPacket, MandibleBladeFx, MandibleBladeThrowTune, ThrownNPC
+  static class MandibleBladeNet
+    +Bite(Player,NPC,Vector2,Vector2,int)[s] +Read(BinaryReader,int)[s]
+**MandibleBladePlayer.cs** uses: HeldAim, Immunity, MandibleBladeProjectile, MandibleBladeTuning, PlayerPull, ReworkToggle
   class MandibleBladePlayer : ModPlayer
-    +Clicked:bool +PostUpdate()[ov] +UpdateDead()[ov]
-**MandibleBladeProjectile.cs** uses: HeldAim, HeldSwordPose, IBehindHandDrawer, MandibleBladeFx, MandibleBladeTuning, PixelLine, ReworkToggle
+    +Clicked:bool +PostUpdate()[ov] +BeginSnap() +Bitten(Vector2) +Kick(Vector2) +UpdateDead()[ov]
+**MandibleBladeProjectile.cs** uses: Contact, HeldAim, HeldSwordPose, IBehindHandDrawer, MandibleBladeFx, MandibleBladeNet, MandibleBladePlayer, MandibleBladeTuning, PixelLine, ReworkToggle, SegmentHit, Snarable
   class MandibleBladeProjectile : ModProjectile, IBehindHandDrawer
-    +Charging:int[c] +Loaded:int[c] +Snapping:int[c] +Shut:int[c] +Tune:MandibleBladeTuning[s] +Texture:string[ov] +State:int +Aim:float +ShouldUpdatePosition()[ov] +CanDamage()[ov] +CanCutTiles()[ov] +Jaws(Player,float,float,out Vector2,out Vector2,out Vector2) +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
+    +Charging:int[c] +Loaded:int[c] +Snapping:int[c] +Shut:int[c] +Tune:MandibleBladeTuning[s] +Texture:string[ov] +State:int +Aim:float +OpenAngle:float +ShouldUpdatePosition()[ov] +CanDamage()[ov] +CanCutTiles()[ov] +Jaws(Player,float,float,out Vector2,out Vector2,out Vector2) +Wedge(Player,float,float,float,Vector2,out Vector2,out Vector2,out Vector2) +AI()[ov] +PreDraw(ref Color)[ov] +TouchesEnemy() +TouchesTile() +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
+**MandibleBladeThrowTune.cs** uses: IThrownNpcTuning, MandibleBladeFx, MandibleBladeProjectile, MandibleBladeTuning
+  class MandibleBladeThrowTune : IThrownNpcTuning
+    +AiOffTicks:int +Gravity:float +MaxFall:float +ImpactReferenceSpeed:float +ImpactMinSpeed:float +ImpactCooldownTicks:int +ImpactDamageMultiplier:float +ImpactMaxMultiplier:float +ImpactShake:float +CollisionMinSpeed:float +CollisionPadding:float +CollisionVictimDamageMultiplier:float +CollisionThrownDamageMultiplier:float +CollisionKnockback:float +ImpactFx(Vector2,Vector2,float)
 **MandibleBladeTuning.cs**
   class MandibleBladeTuning
-    +ChargeTicks:int +SnapTicks:int +ShutTicks:int +OpenAngleDeg:float +TrembleStart:float +TrembleDeg:float +LoadedJitterDeg:float +ShutBounceDeg:float +ShutBounceTicks:int +GripPoint:Vector2 +HingePoint:Vector2 +ArtAngleDeg:float +DrawScale:float +HandleOnTop:bool +JawLength:float +CreakEveryTicksStart:int +CreakEveryTicksEnd:int +SandEveryTicks:int +ShowHitboxDebug:bool
+    +ChargeTicks:int +SnapTicks:int +ShutTicks:int +OpenAngleDeg:float +TrembleStart:float +TrembleDeg:float +LoadedJitterDeg:float +ShutBounceDeg:float +ShutBounceTicks:int +GripPoint:Vector2 +HingePoint:Vector2 +ArtAngleDeg:float +DrawScale:float +HandleOnTop:bool +JawLength:float +CreakEveryTicksStart:int +CreakEveryTicksEnd:int +SandEveryTicks:int +DamageMultiplier:float +FlingSpeed:float +FlingLift:float +FlingResistFloor:float +RecoilSpeed:float +RecoilTicks:int +TileLaunchSpeed:float +TileLaunchLift:float +SnapImmuneTicks:int +ClackShake:float +BiteShake:float +ThrowAiOffTicks:int +ThrowGravity:float +ThrowMaxFall:float +ImpactReferenceSpeed:float +ImpactMinSpeed:float +ImpactCooldownTicks:int +ImpactDamageMultiplier:float +ImpactMaxMultiplier:float +ImpactShake:float +CollisionMinSpeed:float +CollisionPadding:float +CollisionVictimDamageMultiplier:float +CollisionThrownDamageMultiplier:float +CollisionKnockback:float +TouchSnaps:bool +TouchStartPx:float +TouchLengthPx:float +TouchThicknessPx:float +TouchPaddingPx:float +TileTouchSnaps:bool +BiteLengthPx:float +BiteExtraDeg:float +BiteEdgeThicknessPx:float +BitePaddingPx:float +BiteOffsetPx:Vector2 +TileProbeStartPx:float +TileProbeLengthPx:float +TileProbeStepPx:float +ShowHitboxDebug:bool
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/Muramasa/
 **MuramasaDrawState.cs** uses: MuramasaFx, MuramasaTuning, PixelLine

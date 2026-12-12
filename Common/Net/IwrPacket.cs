@@ -6,6 +6,7 @@
         CandyPickupRequest, // client to server: "I touched this candy" (slot, owner, identity)
         CandyPickupGrant,   // server to every client: "this candy went to this player" (picker, slot, owner, identity, kind)
         CandyNext,          // a player's next candy color, which is the color of his Candy Cane Sword (player, kind); sent by his client, passed on by the server
-        UmbrellaDeflect     // an umbrella knocked an enemy projectile away (owner, identity, player, contact): the server and the others remove it
+        UmbrellaDeflect,    // an umbrella knocked an enemy projectile away (owner, identity, player, contact): the server and the others remove it
+        MandibleSnap        // a Mandible Blade bit an enemy (owner, npc, point, fling velocity, base damage): the server and the others launch it and play the bite
     }
 }

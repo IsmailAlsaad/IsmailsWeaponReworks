@@ -20,11 +20,23 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         int clock;              // ticks in the current state
         float sentAim;
         int sinceSync;
+        Vector2 kick;           // the push from the last snap (recoil and tile launch), fading over RecoilTicks
+        int kickTicks;
+        int kickTotal;
+        bool bitten;            // this snap already recoiled
+        bool immuneGiven;       // this snap already gave its i-frames
 
         public override void PostUpdate()
         {
             if (Player.whoAmI != Main.myPlayer)
                 return;
+
+            if (kickTicks > 0)
+            {
+                // Dragged the way a grappling hook drags: no fall damage, vanilla collision still stops it at blocks.
+                PlayerPull.DragPlayer(Player, kick * (kickTicks / (float)Math.Max(1, kickTotal)), 0);
+                kickTicks--;
+            }
 
             // Only a fresh press snaps: a button held through the charge does nothing.
             bool press = Clicked && !heldBefore;
@@ -55,7 +67,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
 
             if (state == MandibleBladeProjectile.Charging && clock >= tune.ChargeTicks)
                 next = MandibleBladeProjectile.Loaded;
-            else if (state == MandibleBladeProjectile.Loaded && press)
+            else if (state == MandibleBladeProjectile.Loaded && (press || Touched((MandibleBladeProjectile)projectile.ModProjectile)))
                 next = MandibleBladeProjectile.Snapping;
             else if (state == MandibleBladeProjectile.Snapping && clock >= Math.Max(1, tune.SnapTicks))
                 next = MandibleBladeProjectile.Shut;
@@ -81,6 +93,48 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             }
         }
 
+        // A blade touching an enemy (or, with TileTouchSnaps, a tile) fires the snap by itself.
+        static bool Touched(MandibleBladeProjectile blade)
+        {
+            MandibleBladeTuning tune = MandibleBladeProjectile.Tune;
+            return (tune.TouchSnaps && blade.TouchesEnemy()) || (tune.TileTouchSnaps && blade.TouchesTile());
+        }
+
+        // The projectile calls this when a snap starts (owner only): the recoil and the i-frames may happen once again.
+        public void BeginSnap()
+        {
+            bitten = false;
+            immuneGiven = false;
+        }
+
+        // An enemy was bitten: the recoil happens once per snap, however many enemies were in the jaws (owner only).
+        public void Bitten(Vector2 recoil)
+        {
+            if (bitten)
+                return;
+            bitten = true;
+            Kick(recoil);
+        }
+
+        // Pushes the player (owner only). Pushes in the same snap add up, capped; the first one of a snap also gives the i-frames.
+        public void Kick(Vector2 velocity)
+        {
+            if (Player.whoAmI != Main.myPlayer)
+                return;
+            MandibleBladeTuning tune = MandibleBladeProjectile.Tune;
+            kick = kickTicks > 0 ? kick + velocity : velocity;
+            float max = Math.Max(tune.TileLaunchSpeed, tune.RecoilSpeed) * 1.4f;
+            if (kick.Length() > max)
+                kick = Vector2.Normalize(kick) * max;
+            kickTotal = Math.Max(1, tune.RecoilTicks);
+            kickTicks = kickTotal;
+            if (!immuneGiven)
+            {
+                immuneGiven = true;
+                Immunity.Grant(Player, tune.SnapImmuneTicks);
+            }
+        }
+
         Projectile Find(int type)
         {
             for (int i = 0; i < Main.maxProjectiles; i++)
@@ -96,6 +150,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         {
             Clicked = false;
             clock = 0;
+            kickTicks = 0;
         }
     }
 }
