@@ -16,37 +16,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             SoundEngine.PlaySound(SoundID.Dig with { Volume = 0.35f + 0.3f * charge, Pitch = -0.4f + 1f * charge, MaxInstances = 3 }, at);
         }
 
-        public static void Sand(Vector2 tip)
+        public static void Sand(Vector2 tip, Vector2 hinge)
         {
             if (Main.dedServ)
                 return;
-            Dust dust = Dust.NewDustPerfect(tip + Main.rand.NextVector2Circular(3f, 3f), DustID.Sand,
+            Vector2 offset = Vector2.Normalize(hinge - tip) * Main.rand.NextFloat(0f,24f);
+            Dust dust = Dust.NewDustPerfect(tip + Main.rand.NextVector2Circular(3f, 3f) + offset, DustID.Sand,
                 new Vector2(Main.rand.NextFloat(-0.4f, 0.4f), Main.rand.NextFloat(0.2f, 1f)));
             dust.scale = Main.rand.NextFloat(0.7f, 1.1f);
         }
 
-        public static void Loaded(Vector2 hinge, Vector2 topTip, Vector2 bottomTip)
+        public static void Loaded(Vector2 hinge)
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(SoundID.Unlock with { Volume = 0.8f, Pitch = 0.3f }, hinge);
-            Glint(topTip);
-            Glint(bottomTip);
-        }
-
-        static void Glint(Vector2 at)
-        {
-            // A small four pointed star.
-            for (int arm = 0; arm < 4; arm++)
-            {
-                Vector2 direction = (arm * MathHelper.PiOver2).ToRotationVector2();
-                for (int i = 1; i <= 3; i++)
-                {
-                    Dust dust = Dust.NewDustPerfect(at, DustID.GoldFlame, direction * i * 0.7f);
-                    dust.noGravity = true;
-                    dust.scale = 1.3f - i * 0.2f;
-                }
-            }
+            SoundEngine.PlaySound(new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Ratchet/RatchetClick") with { Volume = 0.8f, Pitch = 0.3f }, hinge);
         }
 
         public static void SnapStart(Vector2 hinge)
@@ -108,11 +92,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.35f, Pitch = 0.3f, MaxInstances = 2 }, point);
             MetalSparks.Burst(point, attacker, new Color(235, 200, 130), 16);
             Vector2 away = (point - attacker).SafeNormalize(Vector2.UnitX);
-            for (int i = 0; i < 10; i++)
-            {
-                Dust dust = Dust.NewDustPerfect(point, DustID.Blood, away * Main.rand.NextFloat(1f, 5f) + Main.rand.NextVector2Circular(2f, 2f), 0, default, Main.rand.NextFloat(1f, 1.6f));
-                dust.noGravity = Main.rand.NextBool(3);
-            }
+            //for (int i = 0; i < 10; i++)
+            //{
+            //    Dust dust = Dust.NewDustPerfect(point, DustID.Blood, away * Main.rand.NextFloat(1f, 5f) + Main.rand.NextVector2Circular(2f, 2f), 0, default, Main.rand.NextFloat(1f, 1.6f));
+            //    dust.noGravity = Main.rand.NextBool(3);
+            //}
             CameraShake.Punch(point, MandibleBladeProjectile.Tune.BiteShake, 14, "MandibleBite");
         }
 
@@ -144,7 +128,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             for (int i = 0; i < count; i++)
             {
                 Vector2 velocity = normal * Main.rand.NextFloat(1f, 6f * strength + 1f) + Main.rand.NextVector2Circular(2f, 2f);
-                Dust dust = Dust.NewDustPerfect(point, i % 2 == 0 ? DustID.Blood : DustID.Sand, velocity, 0, default, Main.rand.NextFloat(1f, 1.5f));
+                Dust dust = Dust.NewDustPerfect(point,DustID.Sand, velocity, 0, default, Main.rand.NextFloat(1f, 1.5f));
                 dust.noGravity = Main.rand.NextBool(3);
             }
         }

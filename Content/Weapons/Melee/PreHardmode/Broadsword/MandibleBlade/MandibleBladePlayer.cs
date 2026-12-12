@@ -27,6 +27,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         bool immuneGiven;       // this snap already gave its i-frames
         int pressBuffer;        // ticks a recent press still counts
         int needed;             // ticks the current charge or lock back takes
+        float aimNow;           // the eased aim (the player's own frame), what the blade is actually pointing at
 
         public override void PostUpdate()
         {
@@ -63,7 +64,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                 clock = 0;
                 Projectile.NewProjectile(Player.GetSource_ItemUse(Player.HeldItem), Player.MountedCenter, Vector2.Zero, type,
                     Player.GetWeaponDamage(Player.HeldItem), Player.GetWeaponKnockback(Player.HeldItem), Player.whoAmI,
-                    MandibleBladeProjectile.Idle, HeldAim.Capture(Player));
+                    MandibleBladeProjectile.Idle, aimNow = HeldAim.Capture(Player));
                 return;
             }
 
@@ -118,7 +119,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
 
             // The aim is locked from the snap until the jaws start to open again.
             bool locked = next == MandibleBladeProjectile.Snapping || next == MandibleBladeProjectile.Shut;
-            float aim = locked ? projectile.ai[1] : HeldAim.Capture(Player);
+            if (locked)
+                aimNow = projectile.ai[1];
+            else
+            {
+                // Eases toward the cursor: a fraction of the way each tick, never faster than AimMaxTurnDeg.
+                float toCursor = MathHelper.WrapAngle(HeldAim.Capture(Player) - aimNow);
+                float maxTurn = MathHelper.ToRadians(tune.AimMaxTurnDeg);
+                aimNow = MathHelper.WrapAngle(aimNow + MathHelper.Clamp(toCursor * tune.AimEase, -maxTurn, maxTurn));
+            }
+            float aim = aimNow;
 
             projectile.ai[0] = next;
             projectile.ai[1] = aim;

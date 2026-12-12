@@ -6,7 +6,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
     public class MandibleBladeTuning
     {
         // Timing (ticks).
-        public int ChargeTicks => 60;
+        public int ChargeTicks => 120;
         public int SnapTicks => 3;
         public int ShutTicks => 24;
 
@@ -31,10 +31,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         // Charge feedback.
         public int CreakEveryTicksStart => 14;
         public int CreakEveryTicksEnd => 5;
-        public int SandEveryTicks => 4;
+        public int SandEveryTicks => 6;
 
         // ---- Damage and fling (MB2) ----
-        public float DamageMultiplier => 4f;      // everything between the jaws takes this x the weapon's damage
+        public float DamageMultiplier => 8f;      // everything between the jaws takes this x the weapon's damage
         public float FlingSpeed => 18f;           // px per tick along the aim, for an enemy with full knockback
         public float FlingLift => 2.5f;           // a little upward so they leave the floor
         public float FlingResistFloor => 0.35f;   // an enemy with very little knockback is still flung at least this fraction of FlingSpeed
@@ -68,7 +68,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
 
         // ---- Hitboxes (MB2): every size and position the touch, the bite and the tile probe use ----
         // Bite (snapping): the wedge between the jaws, as they close, plus the blades themselves.
-        public float BiteLengthPx => 32f;         // hinge to tip of the wedge
+        public float BiteLengthPx => 40f;         // hinge to tip of the wedge
         public float BiteExtraDeg => 8f;          // the wedge counts this much wider on each side
         public float BiteEdgeThicknessPx => 8f;   // the two blades and the tip to tip line hit this thick
         public float BitePaddingPx => 2f;         // the enemy's box counts this much bigger
@@ -99,6 +99,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public float RingStartSize => 14f;        // the ring's height in world px at birth ...
         public float RingEndSize => 64f;          // ... and when it is gone
         public Vector2 RingStretch => Vector2.One;   // X along the snap, Y across
+
+        // ---- Aim (MB4): the blade turns toward the cursor with ease instead of snapping to it ----
+        public float AimEase => 0.28f;            // fraction of the way to the cursor covered per tick
+        public float AimMaxTurnDeg => 25f;        // and never faster than this per tick
+
+        // ---- Full charge look (MB4): a brief flash and a breathing outline while loaded ----
+        public int FlashTicks => 8;
+        public Color FlashColor => new Color(255, 245, 170);   // whitish yellow
+        public float FlashStrength => 0.85f;      // how much of the sprite the flash covers at its peak (0..1)
+        public Color OutlineColor => new Color(255, 140, 20);  // orange
+        public int OutlineFadeTicks => 6;         // fades in at full charge, out at the snap
+        public float OutlineWidthMin => 0;       // screen pixels, rounded to whole pixels while it breathes
+        public float OutlineWidthMax => 0f;
+        public float OutlineAlphaMin => 0.55f;    // the dimmest the breathing gets (1 = full)
+        public int OutlineBreathTicks => 70;      // one breath in and out
 
         public bool ShowHitboxDebug => false;     // magenta overlay: bite wedge (strong), tile probe lines (thin)
     }

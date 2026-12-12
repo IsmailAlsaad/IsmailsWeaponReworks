@@ -40,6 +40,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         float open;         // radians, each jaw
         float openAtSnap;
         float jitter;
+        float flash;        // 1 at full charge, fading out
+        float outline;      // 0..1, in while loaded
+        int breath;         // ticks since full charge, drives the outline's breathing
         Asset<Texture2D> handle, topJaw, bottomJaw;
         bool requested;
 
@@ -157,7 +160,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                     open = OpenAngle;
                     jitter = Main.rand.NextFloat(-1f, 1f) * MathHelper.ToRadians(Tune.LoadedJitterDeg);
                     if (entered)
-                        MandibleBladeFx.Loaded(hinge, topTip, bottomTip);
+                        MandibleBladeFx.Loaded(hinge);
                     break;
                 case Snapping:
                     if (entered)
@@ -184,6 +187,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                     }
                     break;
             }
+
+            // Full charge: a brief flash, then a breathing outline while it stays loaded. Every machine animates it from the state.
+            if (entered && State == Loaded)
+            {
+                flash = 1f;
+                breath = 0;
+            }
+            flash = Math.Max(0f, flash - 1f / Math.Max(1, Tune.FlashTicks));
+            float fadeStep = 1f / Math.Max(1, Tune.OutlineFadeTicks);
+            outline = State == Loaded ? Math.Min(1f, outline + fadeStep) : Math.Max(0f, outline - fadeStep);
+            breath++;
 
             Projectile.Center = hinge;
             stateTicks++;
@@ -213,7 +227,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             }
 
             if (stateTicks % Math.Max(1, Tune.SandEveryTicks) == 0 && charge < 1f)
-                MandibleBladeFx.Sand(Main.rand.NextBool() ? topTip : bottomTip);
+                MandibleBladeFx.Sand(Main.rand.NextBool() ? topTip : bottomTip,hinge);
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -396,12 +410,47 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             Vector2 hinge = Mirror(Tune.HingePoint, top, flip);
             Vector2 hingeAt = position + ((hinge - grip) * size).RotatedBy(rotation);
 
+            // The parts, back to front: (texture, position, rotation, pivot).
+            (Texture2D texture, Vector2 at, float turn, Vector2 pivot)[] parts = new (Texture2D, Vector2, float, Vector2)[3];
+            int count = 0;
             if (hasArt && !Tune.HandleOnTop)
-                drawInfo.DrawDataCache.Add(new DrawData(handle.Value, position, null, light, rotation, grip, size, effects, 0));
-            drawInfo.DrawDataCache.Add(new DrawData(bottom, hingeAt, null, light, rotation + open * side, hinge, size, effects, 0));
-            drawInfo.DrawDataCache.Add(new DrawData(top, hingeAt, null, light, rotation - open * side, hinge, size, effects, 0));
+                parts[count++] = (handle.Value, position, rotation, grip);
+            parts[count++] = (bottom, hingeAt, rotation + open * side, hinge);
+            parts[count++] = (top, hingeAt, rotation - open * side, hinge);
             if (hasArt && Tune.HandleOnTop)
-                drawInfo.DrawDataCache.Add(new DrawData(handle.Value, position, null, light, rotation, grip, size, effects, 0));
+                parts[count++] = (handle.Value, position, rotation, grip);
+
+            // The orange outline behind everything: each part's silhouette shifted in the eight directions, breathing in and out.
+            if (outline > 0.01f)
+            {
+                int width = (int)Math.Round(PixelOutline.Pulse(breath, Tune.OutlineBreathTicks, Tune.OutlineWidthMin, Tune.OutlineWidthMax));
+                Color tint = Tune.OutlineColor * (outline * PixelOutline.Pulse(breath, Tune.OutlineBreathTicks, Tune.OutlineAlphaMin, 1f));
+                for (int p = 0; p < count; p++)
+                {
+                    Texture2D shape = SpriteSilhouette.Of(parts[p].texture);
+                    if (shape == null)
+                        continue;
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dy = -1; dy <= 1; dy++)
+                            if (dx != 0 || dy != 0)
+                                drawInfo.DrawDataCache.Add(new DrawData(shape, parts[p].at + new Vector2(dx, dy) * width, null, tint, parts[p].turn, parts[p].pivot, size, effects, 0));
+                }
+            }
+
+            for (int p = 0; p < count; p++)
+                drawInfo.DrawDataCache.Add(new DrawData(parts[p].texture, parts[p].at, null, light, parts[p].turn, parts[p].pivot, size, effects, 0));
+
+            // The flash on top: the silhouettes in whitish yellow, fading fast.
+            if (flash > 0.01f)
+            {
+                Color glow = Tune.FlashColor * (flash * Tune.FlashStrength);
+                for (int p = 0; p < count; p++)
+                {
+                    Texture2D shape = SpriteSilhouette.Of(parts[p].texture);
+                    if (shape != null)
+                        drawInfo.DrawDataCache.Add(new DrawData(shape, parts[p].at, null, glow, parts[p].turn, parts[p].pivot, size, effects, 0));
+                }
+            }
         }
 
         static Vector2 Mirror(Vector2 point, Texture2D texture, bool flip)
