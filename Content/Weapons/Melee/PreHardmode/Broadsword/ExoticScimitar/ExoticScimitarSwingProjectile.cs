@@ -494,7 +494,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
 
             Main.instance.LoadItem(ItemID.DyeTradersScimitar);
             Texture2D texture = TextureAssets.Item[ItemID.DyeTradersScimitar].Value;
-            bool flip = !Down && segment > 0; // the up swing's spin
+            bool flip = Released ? returnTime >= ExoticScimitarTuning.ReturnTicks * 0.5f
+                : Down ? previousTime >= StartTicks(true) + ExoticScimitarTuning.SpinTicks
+                : previousTime < StartTicks(false) + ExoticScimitarTuning.SpinTicks;
             HeldSwordPose.Sprite(texture, flip ? -Projectile.spriteDirection : Projectile.spriteDirection, out Vector2 origin, out float offset, out SpriteEffects effects); float scale = Projectile.scale;
             Vector2 position = Projectile.Center - Main.screenPosition + HeldSwordPose.GripShift(Projectile.rotation, ExoticScimitarTuning.GripOffset, scale);
 

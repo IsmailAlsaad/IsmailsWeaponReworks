@@ -28,6 +28,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
 
         protected override void DrawBlade(Texture2D texture, Vector2 position, float rotation, Vector2 origin, float scale, SpriteEffects effects, Color lightColor)
         {
+            HeldSwordPose.Sprite(texture, -Projectile.spriteDirection, out origin, out float offset, out effects);
+            rotation = Projectile.rotation + offset;
             position += HeldSwordPose.GripShift(Projectile.rotation, ExoticScimitarTuning.GripOffset, scale);
             Main.EntitySpriteDraw(texture, position, null, lightColor, rotation, origin, scale, effects, 0);
         }
