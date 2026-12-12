@@ -79,13 +79,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static float BounceLift => 4f;                 // plus this much upward
         public static float BounceSpreadDeg => 20f;           // random turn either way
 
-        // ==== blade knocks blade ====
-        public static int KnockTargetSize => 36;              // the square around a tumbling blade that another one can hit
-        public static int KnockReadyTicks => 4;               // a fresh bounce cannot be knocked for this long
-        public static float KnockedSpeed => 14f;              // the hit blade
-        public static float KnockFollowSpeed => 12f;          // the blade that hit it
-        public static int KnockStraightTicks => 20;           // the hit blade flies without gravity this long
-        public static float KnockSeekTiles => 20f;            // how far the hit blade looks for an enemy
+        // ==== blade collides with blade ====
+        public static float CollideDistance => 18f;           // two hit lines this close (pixels) collide
+        public static int CollideReadyTicks => 4;             // a fresh bounce cannot be hit by another blade for this long
+        public static float CollideSpeed => 9f;               // both blades leave at this speed
         public static float KnockShake => 2f;
 
         // ==== stuck in a block ====

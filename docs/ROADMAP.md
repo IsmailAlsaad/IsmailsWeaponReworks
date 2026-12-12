@@ -1999,7 +1999,7 @@ Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E4 te
 
 Design (Ismail): left click swings up and down like the ore broadswords. The swing is animation only and hits nothing. At the apex of the swing the blade is thrown straight at the cursor, with no gravity for a while, then gravity returns and it tumbles down. A new blade grows from scale 0 to 1 in the hand, ready for the next swing. The thrown trail is the Rotted Fork javelin's, laid on the blade portion, so it spins with the blade.
 
-Design change (Ismail, 2026-12-13), REPLACES the bounce back to the player, the swing batting and the rethrow: a blade that hits an enemy just bounces off it and tumbles. Another thrown Falcon Blade can then hit it. The hit blade's tip turns to the nearest enemy while it is pushed away along the other blade's line, and the blade that hit it flies straight at it. No enemy within 20 tiles: the hit blade goes off in a random direction. Only a block or its lifetime ends a blade (no bounce limit).
+Design change (Ismail, 2026-12-13), REPLACES the bounce back to the player, the swing batting, the rethrow and the aim-at-enemy knock: a blade bounces off an enemy once and tumbles. A flying blade can collide with a tumbling one; each is thrown away from the contact point, along the line from it to that blade's center. A blade collides with another blade only once. After its enemy bounce it touches no other enemy; a blade collision arms one more enemy hit. Only a block or its lifetime ends a blade.
 
 Defaults (proposed, Ismail may change them):
 - Apex = the moment the blade crosses the aim line (`ReleaseProgress`).
@@ -2052,9 +2052,14 @@ F1c test: the swing never damages; the blade regrows before the next throw, also
 
 ### Patch F2 as built (2026-12-13, applied, untested)
 
-- An enemy hit bounces the blade off (`Falling`, `Bounce*` knobs). A flying blade that touches its owner's tumbling blade knocks it (`Knocked` state, `Knock*` knobs); both can hit every enemy again. Knocks chain.
+- An enemy hit bounces the blade off (`Falling`, `Bounce*` knobs). F2's aimed knock was replaced by F2b (below).
 - A blade that runs out of `LifeTicks` in the air shatters. The spin side comes from the projectile identity, so every machine matches.
 
-F2 test: bounce off enemies and dummies; knock a bounced and a gravity-dropped blade, with and without an enemy within 20 tiles; three or more blades chaining; knocked blade hitting a block; shatter at end of life; second player sees the same.
+### Patch F2b as built (2026-12-13, applied, untested)
 
-Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2 test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
+- Blade on blade (`Collide*` knobs): both tumble away from the contact point, from where each center was. Once per blade.
+- A blade hits and bounces off one enemy, then passes through the rest harmlessly. A blade collision re-arms that hit, once. Both limits are bits in `ai[2]`.
+
+F2b test: one enemy bounce then harmless pass through; re-armed by a collision; collisions from different angles; a blade that already collided ignores other blades; a collided blade can still spend its enemy bounce; blocks, shatter at end of life; second player sees the same.
+
+Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2b test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
