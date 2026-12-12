@@ -34,6 +34,8 @@ so that it works with hot reload
 
 ## Progress
 
+- [ ] Falcon Blade (section 40, planned 2026-12-13): swing, thrown blade, bounce back, rethrow; next is patch F1
+
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
 - [~] Burst rings (2026-12-12, shared effect `Common/BurstRings.cs`: squished half-ring sprites that expand, fly off along a direction while slowing and fading; styles work like `SparkStyle`; first user the Mandible Blade snap; applied, untested; art not made yet: `Assets/Effects/HalfRingAirBurst.png`, pointing right, a dotted arc is drawn until it exists)
 - [~] Mandible Blade (2026-12-11, section 38, patches MB1 and MB2 tested, passed; patch MB3 applied 2026-12-12, untested: no touch snap, hold to charge and release to snap, a released early charge locks slowly back, sand cone and burst rings along the snap, tuning values are properties so hot reload works; patch MB4 applied 2026-12-12, untested: the blade turns toward the cursor with ease, no glint at full charge, a whitish yellow flash and a breathing orange outline at full charge, `MandibleBladeItem.png` as the item sprite; patch MB5 applied 2026-12-12, untested: ratchet charge sound that fades out when the charge is dropped, the outline removed; patch MB6 applied 2026-12-12, untested: the sound also fades at full charge, the recoil and tile launch are one impulse, the air rings push enemies)
@@ -1992,3 +1994,31 @@ E3 test: count hits on a dummy per spin at 0.5, 0.65 and 1; same feel at 2 and 5
 E4 (2026-12-13): the hit timer counts independently (no reset between turns, arcs or spin). Each half is its own projectile, so it starts fresh. An arc hit therefore delays the first spin hit.
 
 Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E4 test results: <paste>."
+
+## 40. Falcon Blade (vanilla `ItemID.FalconBlade`, Broadsword) [planned 2026-12-13, no code yet]
+
+Design (Ismail): left click swings up and down like the ore broadswords. At the apex of the swing the blade is thrown straight at the cursor, with no gravity for 2 seconds, then gravity returns and it tumbles down. A thrown blade that hits an enemy bounces back to the player, tumbling, like the Starfury's stars. Another Falcon Blade swing touching a bounced blade rethrows it together with the newly thrown one. A blade bounces at most 2 times before it breaks.
+
+Defaults (proposed, Ismail may change them):
+- Apex = the moment the blade crosses the aim line (`ReleaseProgress`).
+- The sword stays in the hand; a copy flies off it with a flash. One throw per swing.
+- Straight flight is point first, no spin. A falling (not yet bounced) blade still damages and can bounce.
+- Bounce 1, bounce 2, and the next enemy hit shatters it. A block shatters it in any state.
+- A returning blade pierces enemies at 0.5x, does not use up a bounce, never hurts the player, and falls if missed.
+- A bounced blade touched before the release point sticks to the swing and leaves with the new blade (small spread); touched after it, it is rethrown at once toward the cursor. A rethrow restarts the 2 seconds.
+- Thrown damage 1x (`BounceDamage` multiplier per bounce starts at 1). Cap 12 blades per player; at the cap a swing throws none. Vanilla stats, recipe, drop and sprite.
+
+MULTIPLAYER: the owner's client decides the swing, release, hits, bounces, catches and breaking. Blades are owner-spawned projectiles; ai[0] state (straight, falling, returning, caught), ai[1] bounce count, ai[2] spot on the sword while caught; netUpdate on every change. Each machine runs the same flight and timers and plays effects when it sees the state or count change. No custom packets.
+
+Code: `Content/Weapons/Melee/PreHardmode/Broadsword/FalconBlade/`: `FalconBladeGlobalItem` and `FalconBladePlayer` (copy the OreSwords pair), `FalconBladeSwingProjectile : ChargedBladeProjectile`, `FalconBladeThrownProjectile`, `FalconBladeTuning`, `FalconBladeTune : IChargedBladeTuning`, `FalconBladeFx`, trail style.
+
+Reuse: `ChargedBladeProjectile` (`OnOwnerSwingBegan`, `StrikeProgress`, `InStrikePhase`; no charge, no stab), `StarfuryStarProjectile.SolveArc` (move it into `Common/` as the second user), `SegmentHit` (swept catch test), `PixelTrail` + `DetachedTrails`, `MetalSparks`, `CameraShake`, `ReworkToggle`. Check how R1 registers a new rework.
+
+Patches:
+- F1: item, player, swing (ore sword clone), throw at the apex, straight flight, gravity and tumble, block shatter, trail.
+- F2: bounce back (shared arc solver), returning pierce, third hit shatters.
+- F3: catch and rethrow, cap, sounds, dust, sparks and shake polish.
+
+Test checklist: swings alternate and hold smoothly; one blade per swing, toward the cursor in all directions and both facings; flies straight for 2 s, then tumbles; bounce returns to a moving or jumping player; a swing catches it before and after the release point; two bounces then shatter; several blades caught by one swing; swapping items or dying mid-flight or mid-catch; flipped gravity; Starfury bounce unchanged; a second player sees the same throws, bounces, catches and breaks.
+
+Next prompt for a new chat: "Implement Falcon Blade patch F1 (docs/ROADMAP.md section 40)."
