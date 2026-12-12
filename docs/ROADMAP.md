@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E2 applied, E2 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
+- [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E3 applied, E3 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
 - [~] Burst rings (2026-12-12, shared effect `Common/BurstRings.cs`: squished half-ring sprites that expand, fly off along a direction while slowing and fading; styles work like `SparkStyle`; first user the Mandible Blade snap; applied, untested; art not made yet: `Assets/Effects/HalfRingAirBurst.png`, pointing right, a dotted arc is drawn until it exists)
 - [~] Mandible Blade (2026-12-11, section 38, patches MB1 and MB2 tested, passed; patch MB3 applied 2026-12-12, untested: no touch snap, hold to charge and release to snap, a released early charge locks slowly back, sand cone and burst rings along the snap, tuning values are properties so hot reload works; patch MB4 applied 2026-12-12, untested: the blade turns toward the cursor with ease, no glint at full charge, a whitish yellow flash and a breathing orange outline at full charge, `MandibleBladeItem.png` as the item sprite; patch MB5 applied 2026-12-12, untested: ratchet charge sound that fades out when the charge is dropped, the outline removed; patch MB6 applied 2026-12-12, untested: the sound also fades at full charge, the recoil and tile launch are one impulse, the air rings push enemies)
 - [~] Umbrella and Tragic Umbrella (2026-12-11, section 37, patches U1 to U6 applied, untested)
@@ -1985,4 +1985,8 @@ E2 (2026-12-13): turns per spin = SpinTurns (3) x melee speed, rounded, clamped 
 
 E2 test: debug lines match the blade; the turn label counts 1 to N and each turn damages a dummy once; 2 turns when slowed, 5 with big melee speed buffs; several dummies make one metal sound per turn; tap-release return stays in front both facings; second player sees the same turn count.
 
-Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E2 test results: <paste>."
+E3 (2026-12-13): replaces E2's per-turn cooldown reset with a timer: ticks = time of one turn / SpinHitsPerTurn (0.5, Ismail tunes it). It is cleared only between an arc and the spin. The hit sound stays one per turn. Remote hit effects follow the timer (approximate). The blade moves faster mid-spin than at the ends (SpinEase), so values that land right on a turn boundary can lose a hit.
+
+E3 test: count hits on a dummy per spin at 0.5, 0.65 and 1; same feel at 2 and 5 turns.
+
+Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E3 test results: <paste>."

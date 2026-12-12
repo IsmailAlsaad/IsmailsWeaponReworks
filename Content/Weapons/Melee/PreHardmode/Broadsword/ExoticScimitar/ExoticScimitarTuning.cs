@@ -42,13 +42,14 @@
         public static float HitEnd => 1f;             // where it ends (above 1 reaches past the tip)
         public static float HitWidth => 20f;          // full thickness of the hit line (x the sword's scale)
         public static int SweepHitSteps => 10;        // lines tested across one tick's motion; raise it if fast spins skip enemies
-        public static bool ShowHitboxDebug => true;  // DEBUG: the tested hit lines, one color per turn, with the turn number
+        public static bool ShowHitboxDebug => false;  // DEBUG: the tested hit lines, one color per turn, with the turn number
 
         // ---- sound ----
         public static float HitSoundVolume => 0.6f;   // the metal hit; at most one per turn of the blade
 
         // ---- damage ----
-        public static float SpinDamageMultiplier => 0.4f;   // every turn of the spin can hit again, this hard
+        public static float SpinDamageMultiplier => 1f;   // every hit of the spin, this hard
+        public static float SpinHitsPerTurn => 2f;        // one enemy's hit timer in the spin: hits per the time of 1 full turn (0.5 = every 2 turns)
         public static float SpinKnockbackMultiplier => 0.3f;
 
         // ---- the heavy white trail ----

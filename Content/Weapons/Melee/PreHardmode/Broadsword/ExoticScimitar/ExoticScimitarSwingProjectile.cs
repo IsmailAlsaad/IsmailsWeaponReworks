@@ -37,7 +37,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
         int Turns => Math.Clamp((int)MathF.Round(ExoticScimitarTuning.SpinTurns * speed, MidpointRounding.AwayFromZero),
             ExoticScimitarTuning.MinSpinTurns, Math.Max(ExoticScimitarTuning.MinSpinTurns, ExoticScimitarTuning.MaxSpinTurns));
         float Rate => ExoticScimitarTuning.SpeedScalesTiming ? speed : 1f;
-        bool hitSoundPlayed;   // cleared with the hit cooldowns on every new turn
+        bool hitSoundPlayed;   // cleared on every new turn
+        int spinClock;         // ticks since this spin started
+        // Ticks between two hits on one enemy: the time of one turn / SpinHitsPerTurn.
+        int HitCooldown => Math.Max(1, (int)MathF.Round(ExoticScimitarTuning.SpinTicks / Rate / Turns
+            / Math.Max(0.05f, ExoticScimitarTuning.SpinHitsPerTurn), MidpointRounding.AwayFromZero));
 
         // Per machine, never synced.
         int ticks;
@@ -71,7 +75,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 10000;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = -1; // cleared by hand whenever the segment changes
+            Projectile.localNPCHitCooldown = -1; // set from the turn time every tick (AI)
             Projectile.ownerHitCheck = true;
         }
 
@@ -327,9 +331,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
             hitFrom = previousTime;
             hitTo = Math.Min(time, end);
             segment = Released || time >= end ? -1 : SegmentAt(time);
+            Projectile.localNPCHitCooldown = HitCooldown;
+            if (segment > 0)
+                spinClock++;
             if (segment != announced)
             {
-                Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
+                // Turns don't reset the timer; only going between an arc and the spin starts it fresh.
+                if (segment <= 0 || announced <= 0)
+                {
+                    Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
+                    spinClock = 0;
+                }
                 hitSoundPlayed = false;
                 if (segment > 0)
                     ExoticScimitarFx.PlayTurn(tip, segment - 1);
@@ -344,7 +356,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
                 ExoticScimitarFx.Sparkle(tip,owner.Center, (Projectile.rotation + Facing * (Down ? MathHelper.PiOver2 : -MathHelper.PiOver2)).ToRotationVector2() * 14f);
                 Lighting.AddLight(tip, Color.White.ToVector3() * ExoticScimitarTuning.Light);
                 if (!IsOwner)
-                    remoteHits.Update(Projectile, segment, npc =>
+                    remoteHits.Update(Projectile, segment == 0 ? 0 : 1 + spinClock / HitCooldown, npc =>
                     {
                         if (segment != 0 || arcHits.Add(npc.whoAmI))
                             HitEffects(npc);
