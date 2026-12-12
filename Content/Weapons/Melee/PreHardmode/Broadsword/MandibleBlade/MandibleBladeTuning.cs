@@ -31,6 +31,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         // Charge feedback.
         public float ChargeSoundVolume => 0.8f;   // the ratchet clip
         public int ChargeSoundFadeTicks => 30;    // fade out when the charge is dropped (30 = 0.5 s)
+        public int ChargeSoundFullFadeTicks => 15;   // fade out of whatever is left once the charge is full (15 = 0.25 s)
         public int CreakEveryTicksStart => 14;
         public int CreakEveryTicksEnd => 5;
         public int SandEveryTicks => 6;
@@ -42,11 +43,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public float FlingResistFloor => 0.35f;   // an enemy with very little knockback is still flung at least this fraction of FlingSpeed
 
         // ---- The player (MB2) ----
-        public float RecoilSpeed => 16f;           // pushed back against the aim after a bite (bosses included)
-        public int RecoilTicks => 8;
-        public float TileLaunchSpeed => 12f;      // blades touching a tile when the jaws shut: launched away from it
-        public float TileLaunchLift => 2f;
-        public int SnapImmuneTicks => 15;         // about 0.25 s of no damage after a snap that bit or hit a tile
+        public float RecoilSpeed => 10f;           // pushed back against the aim after a bite (bosses included)
+        public float TileLaunchSpeed => 16f;      // blades touching a tile when the jaws shut: launched away from it
+        public float TileLaunchLift => 1f;
+        public int SnapImmuneTicks => 0;         // about 0.25 s of no damage after a snap that bit or hit a tile
 
         // ---- Shake (MB2) ----
         public float ClackShake => 3f;
@@ -101,6 +101,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public float RingStartSize => 14f;        // the ring's height in world px at birth ...
         public float RingEndSize => 64f;          // ... and when it is gone
         public Vector2 RingStretch => Vector2.One;   // X along the snap, Y across
+
+        // ---- The rings' hitbox (MB6): a line across each ring as tall as it looks; it pushes, no damage ----
+        public float RingHitThicknessPx => 24f;
+        public float RingHitLifeFraction => 1f;  // hits only during this first part of its life (after that it is faded)
+        public float RingPushSpeed => 10f;          // px per tick along the ring's flight, for an enemy with full knockback
+        public float RingPushLift => 2f;
+        public int RingPushAiOffTicks => 12;        // the pushed enemy cannot steer back for this long
 
         // ---- Aim (MB4): the blade turns toward the cursor with ease instead of snapping to it ----
         public float AimEase => 0.28f;            // fraction of the way to the cursor covered per tick

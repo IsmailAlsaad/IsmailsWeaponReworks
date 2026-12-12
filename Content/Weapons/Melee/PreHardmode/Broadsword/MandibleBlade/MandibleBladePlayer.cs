@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using IsmailsWeaponReworks.Common;
 using IsmailsWeaponReworks.Common.Rework;
 using Microsoft.Xna.Framework;
@@ -20,11 +21,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         int clock;              // ticks in the current state
         float sentAim;
         int sinceSync;
-        Vector2 kick;           // the push from the last snap (recoil and tile launch), fading over RecoilTicks
-        int kickTicks;
-        int kickTotal;
+        Vector2 kick;           // the push of the last snap (recoil and tile launch together)
+        bool launched;          // thrown and not landed yet: no fall damage
+        int groundTicks;        // ticks in a row without vertical speed while launched
         bool bitten;            // this snap already recoiled
         bool immuneGiven;       // this snap already gave its i-frames
+        readonly List<BurstRing> rings = new List<BurstRing>();   // the air rings of the last snap: their hitbox
+        readonly HashSet<int> ringPushed = new HashSet<int>();     // enemies already pushed by this snap's rings
         int pressBuffer;        // ticks a recent press still counts
         int needed;             // ticks the current charge or lock back takes
         float aimNow;           // the eased aim (the player's own frame), what the blade is actually pointing at
@@ -34,12 +37,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             if (Player.whoAmI != Main.myPlayer)
                 return;
 
-            if (kickTicks > 0)
+            if (launched)
             {
-                // Dragged the way a grappling hook drags: no fall damage, vanilla collision still stops it at blocks.
-                PlayerPull.DragPlayer(Player, kick * (kickTicks / (float)Math.Max(1, kickTotal)), 0);
-                kickTicks--;
+                // Vanilla physics carry the throw; only the fall damage is held off until he lands (two ticks, the top of an arc is one).
+                PlayerPull.HoldFall(Player);
+                groundTicks = Player.velocity.Y == 0f ? groundTicks + 1 : 0;
+                if (groundTicks >= 2)
+                    launched = false;
             }
+
+            PushWithRings();
 
             // A fresh press starts a charge (Clicked comes from a real click, never from the UI); the button staying down keeps it going.
             bool press = Clicked && !heldBefore;
@@ -147,6 +154,60 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         {
             bitten = false;
             immuneGiven = false;
+            rings.Clear();
+            ringPushed.Clear();
+        }
+
+        public IReadOnlyList<BurstRing> Rings => rings;
+
+        public void TrackRing(BurstRing ring) => rings.Add(ring);
+
+        public override void OnEnterWorld() => rings.Clear();
+
+        // The ring's hitbox: a line across its flight, as tall as the ring looks now. False once it is too faded to hit.
+        public static bool RingLine(BurstRing ring, Vector2 center, out Vector2 from, out Vector2 to)
+        {
+            Vector2 half = (ring.Rotation + MathHelper.PiOver2).ToRotationVector2() * (ring.CurrentSize * ring.Style.Stretch.Y * 0.5f);
+            from = center - half;
+            to = center + half;
+            return ring.Progress < MandibleBladeProjectile.Tune.RingHitLifeFraction;
+        }
+
+        // Owner only: every enemy an air ring passes over is shoved the way the ring flies, once per snap. No damage.
+        void PushWithRings()
+        {
+            MandibleBladeTuning tune = MandibleBladeProjectile.Tune;
+            for (int i = rings.Count - 1; i >= 0; i--)
+            {
+                BurstRing ring = rings[i];
+                if (!RingLine(ring, ring.Position, out Vector2 from, out Vector2 to))
+                {
+                    rings.RemoveAt(i);
+                    continue;
+                }
+                RingLine(ring, ring.Position - ring.Velocity, out Vector2 prevFrom, out Vector2 prevTo);
+                Vector2 direction = ring.Rotation.ToRotationVector2();
+
+                for (int n = 0; n < Main.maxNPCs; n++)
+                {
+                    NPC npc = Main.npc[n];
+                    // Bosses, worms and knockback immune enemies stay put; a bitten enemy keeps its own (stronger) fling.
+                    if (!npc.active || npc.life <= 0 || npc.friendly || npc.townNPC || npc.dontTakeDamage || npc.immortal || npc.boss
+                        || npc.knockBackResist <= 0f || npc.realLife >= 0 || ringPushed.Contains(n))
+                        continue;
+                    if (npc.GetGlobalNPC<ThrownNPC>().Launched || npc.GetGlobalNPC<CarriedNPC>().Held)
+                        continue;
+                    if (!SegmentHit.Sweep(npc.Hitbox, prevFrom, prevTo, from, to, tune.RingHitThicknessPx, 3))
+                        continue;
+                    if (!Collision.CanHit(Player.position, Player.width, Player.height, npc.position, npc.width, npc.height))
+                        continue;   // no pushing through walls
+
+                    ringPushed.Add(n);
+                    float resist = MathHelper.Lerp(tune.FlingResistFloor, 1f, MathHelper.Clamp(npc.knockBackResist, 0f, 1f));
+                    Vector2 push = direction * tune.RingPushSpeed * resist + new Vector2(0f, -tune.RingPushLift * Player.gravDir);
+                    MandibleBladeNet.Push(Player, npc, push);
+                }
+            }
         }
 
         // An enemy was bitten: the recoil happens once per snap, however many enemies were in the jaws (owner only).
@@ -164,12 +225,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             if (Player.whoAmI != Main.myPlayer)
                 return;
             MandibleBladeTuning tune = MandibleBladeProjectile.Tune;
-            kick = kickTicks > 0 ? kick + velocity : velocity;
+            kick = immuneGiven ? kick + velocity : velocity;   // a second push of the same snap adds to the first
             float max = Math.Max(tune.TileLaunchSpeed, tune.RecoilSpeed) * 1.4f;
             if (kick.Length() > max)
                 kick = Vector2.Normalize(kick) * max;
-            kickTotal = Math.Max(1, tune.RecoilTicks);
-            kickTicks = kickTotal;
+            Player.velocity = kick;   // set once: gravity, air drag and tile collision are vanilla's from here
+            launched = true;
+            groundTicks = 0;
+            PlayerPull.HoldFall(Player);
             if (!immuneGiven)
             {
                 immuneGiven = true;
@@ -192,7 +255,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         {
             Clicked = false;
             clock = 0;
-            kickTicks = 0;
+            launched = false;
         }
     }
 }

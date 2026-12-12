@@ -183,7 +183,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                     if (entered)
                     {
                         Jaws(owner, aim, 0f, out _, out Vector2 closedTip, out _);
-                        MandibleBladeFx.Clack(closedTip, owner.Center, HeldAim.ToWorldDirection(owner, aim));
+                        MandibleBladeFx.Clack(closedTip, owner, HeldAim.ToWorldDirection(owner, aim));
                     }
                     break;
             }
@@ -240,6 +240,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             DrawLine(hinge, topTip, Tune.BiteEdgeThicknessPx, 0.55f);
             DrawLine(hinge, bottomTip, Tune.BiteEdgeThicknessPx, 0.55f);
             DrawLine(topTip, bottomTip, Tune.BiteEdgeThicknessPx, 0.55f);
+
+            if (Projectile.owner == Main.myPlayer)
+                foreach (BurstRing ring in owner.GetModPlayer<MandibleBladePlayer>().Rings)
+                    if (MandibleBladePlayer.RingLine(ring, ring.Position, out Vector2 from, out Vector2 to))
+                        DrawLine(from, to, Tune.RingHitThicknessPx, 0.45f);
 
             Wedge(owner, Aim, open, Tune.TileProbeLengthPx, Vector2.Zero, out hinge, out topTip, out bottomTip);
             DrawLine(hinge + (topTip - hinge).SafeNormalize(Vector2.UnitX) * Tune.TileProbeStartPx, topTip, 2f, 0.9f);

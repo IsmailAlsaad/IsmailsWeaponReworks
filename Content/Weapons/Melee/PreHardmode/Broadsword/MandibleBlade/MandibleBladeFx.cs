@@ -28,7 +28,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         }
 
         // One of the 5 ratchet clips, once per charge. The sound watches the blade itself, so it fades out when the charge is
-        // dropped (let go early, weapon switched, death) even if the blade is gone by then.
+        // dropped (let go early, weapon switched, death) even if the blade is gone by then, and faster once the charge is full.
         public static void ChargeSound(Projectile blade)
         {
             if (Main.dedServ)
@@ -39,7 +39,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             int owner = blade.owner;
             int type = blade.type;
             float level = 1f;
-            bool dropped = false;
+            int fadeTicks = 0;   // 0 = still charging
             SoundStyle style = new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Ratchet/RatchetCharge", 1, 5)
             {
                 Volume = tune.ChargeSoundVolume,
@@ -52,10 +52,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                 bool mine = p.active && p.type == type && p.owner == owner && p.identity == identity;
                 if (mine)
                     sound.Position = p.Center;
-                if (!mine || (int)p.ai[0] == MandibleBladeProjectile.Closing || (int)p.ai[0] == MandibleBladeProjectile.Idle)
-                    dropped = true;
-                if (dropped)
-                    level = Math.Max(0f, level - 1f / Math.Max(1, tune.ChargeSoundFadeTicks));
+                if (fadeTicks == 0 && (!mine || (int)p.ai[0] != MandibleBladeProjectile.Charging))
+                {
+                    bool dropped = !mine || (int)p.ai[0] == MandibleBladeProjectile.Closing || (int)p.ai[0] == MandibleBladeProjectile.Idle;
+                    fadeTicks = Math.Max(1, dropped ? tune.ChargeSoundFadeTicks : tune.ChargeSoundFullFadeTicks);
+                }
+                if (fadeTicks > 0)
+                    level = Math.Max(0f, level - 1f / fadeTicks);
                 sound.Volume = level;
                 return level > 0f;
             });
@@ -91,14 +94,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         }
 
         // The squished rings (Common/BurstRings) flying out along the snap, each one behind the last a bit bigger.
-        static void Rings(Vector2 at, Vector2 direction)
+        static void Rings(Vector2 at, Vector2 direction, Player owner)
         {
             MandibleBladeTuning tune = MandibleBladeProjectile.Tune;
             for (int i = 0; i < tune.RingCount; i++)
             {
                 BurstRing ring = BurstRings.Spawn<MandibleSnapRingStyle>(at + direction * (i * tune.RingGapPx), direction, new Color(235, 200, 130));
-                if (ring != null)
-                    ring.SizeScale = 1f + i * tune.RingSizeStep;
+                if (ring == null)
+                    continue;
+                ring.SizeScale = 1f + i * tune.RingSizeStep;
+                if (owner.whoAmI == Main.myPlayer)
+                    owner.GetModPlayer<MandibleBladePlayer>().TrackRing(ring);   // the hitbox is the owner's job
             }
         }
 
@@ -123,8 +129,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(SoundID.NPCHit1 with { Volume = 0.9f, Pitch = -0.4f, MaxInstances = 4 }, point);
-            SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.35f, Pitch = 0.3f, MaxInstances = 2 }, point);
+            SoundEngine.PlaySound(SoundID.NPCHit1 with { Volume = 1.2f, Pitch = -0.4f, MaxInstances = 4 }, point);
+            SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.95f, Pitch = 0.3f, MaxInstances = 2 }, point);
             MetalSparks.Burst(point, attacker, new Color(235, 200, 130), 16);
             Vector2 away = (point - attacker).SafeNormalize(Vector2.UnitX);
             //for (int i = 0; i < 10; i++)
@@ -168,18 +174,33 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             }
         }
 
+        // An air ring shoves an enemy: a puff of sand along the push.
+        public static void Push(Vector2 at, Vector2 velocity)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item7 with { Volume = 0.6f, Pitch = -0.4f, MaxInstances = 3 }, at);
+            Vector2 direction = velocity.SafeNormalize(Vector2.UnitX);
+            for (int i = 0; i < 8; i++)
+            {
+                Dust dust = Dust.NewDustPerfect(at, DustID.Sand, direction * Main.rand.NextFloat(1f, 5f) + Main.rand.NextVector2Circular(1.5f, 1.5f));
+                dust.noGravity = true;
+                dust.scale = Main.rand.NextFloat(1f, 1.3f);
+            }
+        }
+
         // The jaws meet. 'direction' is where the snap points: the sand and the rings go that way.
-        public static void Clack(Vector2 tip, Vector2 ownerCenter, Vector2 direction)
+        public static void Clack(Vector2 tip, Player owner, Vector2 direction)
         {
             if (Main.dedServ)
                 return;
             SandBurst(tip, direction);
-            Rings(tip, direction);
+            Rings(tip, direction, owner);
             CameraShake.Punch(tip, MandibleBladeProjectile.Tune.ClackShake, 14, "MandibleClack");
             //SoundEngine.PlaySound(SoundID.NPCHit1 with { Volume = 1f, Pitch = -0.2f }, tip);
             SoundEngine.PlaySound(new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/MetalSword/MetalSword",1,3) with { Volume = 0.4f, Pitch = 0.8f }, tip);
-            SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.5f, Pitch = 0.4f }, tip);
-            MetalSparks.Burst(tip, ownerCenter, new Color(235, 200, 130), 10);
+            SoundEngine.PlaySound(SoundID.Item14 with { Volume = 1f, Pitch = 0.4f }, tip);
+            MetalSparks.Burst(tip, owner.Center, new Color(235, 200, 130), 10);
         }
     }
 }

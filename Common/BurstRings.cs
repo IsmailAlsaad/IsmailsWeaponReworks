@@ -23,6 +23,9 @@ namespace IsmailsWeaponReworks.Common
         public string TexturePath;
 
         public float Progress => MathHelper.Clamp(Age / (float)Life, 0f, 1f);
+
+        // The ring's height (across its flight) in world px right now: what is drawn, and what a weapon that gives it a hitbox tests.
+        public float CurrentSize => MathHelper.Lerp(Style.StartSize, Style.EndSize, 1f - (float)Math.Pow(1f - Progress, Math.Max(0.1f, Style.ExpandPower))) * SizeScale * Size;
     }
 
     /// <summary>
@@ -190,8 +193,7 @@ namespace IsmailsWeaponReworks.Common
         {
             BurstRingStyle style = ring.Style;
             float life = ring.Progress;
-            float expand = 1f - (float)Math.Pow(1f - life, Math.Max(0.1f, style.ExpandPower));
-            float size = MathHelper.Lerp(style.StartSize, style.EndSize, expand) * ring.SizeScale * ring.Size;
+            float size = ring.CurrentSize;
             if (size <= 0.01f)
                 return;
 

@@ -38,6 +38,9 @@ namespace IsmailsWeaponReworks.Common.Net
                 case IwrPacket.MandibleSnap:
                     Content.Weapons.Melee.PreHardmode.Broadsword.MandibleBlade.MandibleBladeNet.Read(reader, whoAmI);
                     break;
+                case IwrPacket.MandibleRingPush:
+                    Content.Weapons.Melee.PreHardmode.Broadsword.MandibleBlade.MandibleBladeNet.ReadPush(reader, whoAmI);
+                    break;
             }
         }
     }
