@@ -41,8 +41,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         float openAtSnap;
         float jitter;
         float flash;        // 1 at full charge, fading out
-        float outline;      // 0..1, in while loaded
-        int breath;         // ticks since full charge, drives the outline's breathing
         Asset<Texture2D> handle, topJaw, bottomJaw;
         bool requested;
 
@@ -140,6 +138,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             switch (State)
             {
                 case Charging:
+                    if (entered)
+                        MandibleBladeFx.ChargeSound(Projectile);
                     Charge(hinge, topTip, bottomTip);
                     break;
                 case Idle:
@@ -188,16 +188,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
                     break;
             }
 
-            // Full charge: a brief flash, then a breathing outline while it stays loaded. Every machine animates it from the state.
+            // Full charge: a brief flash. Every machine animates it from the state.
             if (entered && State == Loaded)
-            {
                 flash = 1f;
-                breath = 0;
-            }
             flash = Math.Max(0f, flash - 1f / Math.Max(1, Tune.FlashTicks));
-            float fadeStep = 1f / Math.Max(1, Tune.OutlineFadeTicks);
-            outline = State == Loaded ? Math.Min(1f, outline + fadeStep) : Math.Max(0f, outline - fadeStep);
-            breath++;
 
             Projectile.Center = hinge;
             stateTicks++;
@@ -419,23 +413,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             parts[count++] = (top, hingeAt, rotation - open * side, hinge);
             if (hasArt && Tune.HandleOnTop)
                 parts[count++] = (handle.Value, position, rotation, grip);
-
-            // The orange outline behind everything: each part's silhouette shifted in the eight directions, breathing in and out.
-            if (outline > 0.01f)
-            {
-                int width = (int)Math.Round(PixelOutline.Pulse(breath, Tune.OutlineBreathTicks, Tune.OutlineWidthMin, Tune.OutlineWidthMax));
-                Color tint = Tune.OutlineColor * (outline * PixelOutline.Pulse(breath, Tune.OutlineBreathTicks, Tune.OutlineAlphaMin, 1f));
-                for (int p = 0; p < count; p++)
-                {
-                    Texture2D shape = SpriteSilhouette.Of(parts[p].texture);
-                    if (shape == null)
-                        continue;
-                    for (int dx = -1; dx <= 1; dx++)
-                        for (int dy = -1; dy <= 1; dy++)
-                            if (dx != 0 || dy != 0)
-                                drawInfo.DrawDataCache.Add(new DrawData(shape, parts[p].at + new Vector2(dx, dy) * width, null, tint, parts[p].turn, parts[p].pivot, size, effects, 0));
-                }
-            }
 
             for (int p = 0; p < count; p++)
                 drawInfo.DrawDataCache.Add(new DrawData(parts[p].texture, parts[p].at, null, light, parts[p].turn, parts[p].pivot, size, effects, 0));

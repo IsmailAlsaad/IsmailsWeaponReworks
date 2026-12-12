@@ -1,4 +1,5 @@
-﻿using IsmailsWeaponReworks.Common;
+﻿using System;
+using IsmailsWeaponReworks.Common;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -13,7 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         {
             if (Main.dedServ)
                 return;
-            SoundEngine.PlaySound(SoundID.Dig with { Volume = 0.35f + 0.3f * charge, Pitch = -0.4f + 1f * charge, MaxInstances = 3 }, at);
+            //SoundEngine.PlaySound(SoundID.Dig with { Volume = 0.35f + 0.3f * charge, Pitch = -0.4f + 1f * charge, MaxInstances = 3 }, at);
         }
 
         public static void Sand(Vector2 tip, Vector2 hinge)
@@ -24,6 +25,40 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             Dust dust = Dust.NewDustPerfect(tip + Main.rand.NextVector2Circular(3f, 3f) + offset, DustID.Sand,
                 new Vector2(Main.rand.NextFloat(-0.4f, 0.4f), Main.rand.NextFloat(0.2f, 1f)));
             dust.scale = Main.rand.NextFloat(0.7f, 1.1f);
+        }
+
+        // One of the 5 ratchet clips, once per charge. The sound watches the blade itself, so it fades out when the charge is
+        // dropped (let go early, weapon switched, death) even if the blade is gone by then.
+        public static void ChargeSound(Projectile blade)
+        {
+            if (Main.dedServ)
+                return;
+            MandibleBladeTuning tune = MandibleBladeProjectile.Tune;
+            int index = blade.whoAmI;
+            int identity = blade.identity;
+            int owner = blade.owner;
+            int type = blade.type;
+            float level = 1f;
+            bool dropped = false;
+            SoundStyle style = new SoundStyle("IsmailsWeaponReworks/Assets/Sounds/Ratchet/RatchetCharge", 1, 5)
+            {
+                Volume = tune.ChargeSoundVolume,
+                MaxInstances = 0   // a new charge must not cut off the one still fading
+            };
+
+            SoundEngine.PlaySound(style, blade.Center, sound =>
+            {
+                Projectile p = Main.projectile[index];
+                bool mine = p.active && p.type == type && p.owner == owner && p.identity == identity;
+                if (mine)
+                    sound.Position = p.Center;
+                if (!mine || (int)p.ai[0] == MandibleBladeProjectile.Closing || (int)p.ai[0] == MandibleBladeProjectile.Idle)
+                    dropped = true;
+                if (dropped)
+                    level = Math.Max(0f, level - 1f / Math.Max(1, tune.ChargeSoundFadeTicks));
+                sound.Volume = level;
+                return level > 0f;
+            });
         }
 
         public static void Loaded(Vector2 hinge)

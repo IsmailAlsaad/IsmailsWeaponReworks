@@ -29,6 +29,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public float JawLength => 28f;
 
         // Charge feedback.
+        public float ChargeSoundVolume => 0.8f;   // the ratchet clip
+        public int ChargeSoundFadeTicks => 30;    // fade out when the charge is dropped (30 = 0.5 s)
         public int CreakEveryTicksStart => 14;
         public int CreakEveryTicksEnd => 5;
         public int SandEveryTicks => 6;
@@ -104,16 +106,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public float AimEase => 0.28f;            // fraction of the way to the cursor covered per tick
         public float AimMaxTurnDeg => 25f;        // and never faster than this per tick
 
-        // ---- Full charge look (MB4): a brief flash and a breathing outline while loaded ----
+        // ---- Full charge look (MB4): a brief flash ----
         public int FlashTicks => 8;
         public Color FlashColor => new Color(255, 245, 170);   // whitish yellow
         public float FlashStrength => 0.85f;      // how much of the sprite the flash covers at its peak (0..1)
-        public Color OutlineColor => new Color(255, 140, 20);  // orange
-        public int OutlineFadeTicks => 6;         // fades in at full charge, out at the snap
-        public float OutlineWidthMin => 0;       // screen pixels, rounded to whole pixels while it breathes
-        public float OutlineWidthMax => 0f;
-        public float OutlineAlphaMin => 0.55f;    // the dimmest the breathing gets (1 = full)
-        public int OutlineBreathTicks => 70;      // one breath in and out
 
         public bool ShowHitboxDebug => false;     // magenta overlay: bite wedge (strong), tile probe lines (thin)
     }
