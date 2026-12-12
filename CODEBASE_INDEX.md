@@ -900,7 +900,7 @@ tModLoader/other bases -> project types:
 ### Content/Weapons/Melee/PreHardmode/Broadsword/ExoticScimitar/
 **ExoticScimitarFx.cs** uses: ExoticScimitarTuning
   static class ExoticScimitarFx
-    +PlayArc(Vector2,bool)[s] +PlayTurn(Vector2,int)[s] +Sparkle(Vector2,Vector2)[s]
+    +PlayArc(Vector2,bool)[s] +PlayTurn(Vector2,int)[s] +Sparkle(Vector2,Vector2,Vector2)[s]
 **ExoticScimitarGlobalItem.cs** uses: ExoticScimitarSwingProjectile, ReworkToggle
   class ExoticScimitarGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov]
@@ -915,7 +915,7 @@ tModLoader/other bases -> project types:
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +GetColor(float,float)[ov]
 **ExoticScimitarTuning.cs**
   static class ExoticScimitarTuning
-    +ReadyArmDeg:float[s] +ReadyBladeDeg:float[s] +FaceArmDeg:float[s] +FaceArmEndDeg:float[s] +TopArmDeg:float[s] +TopBladeDeg:float[s] +CockArmDeg:float[s] +CockBladeDeg:float[s] +DropArmDeg:float[s] +DropArmEndDeg:float[s] +DropBladeDeg:float[s] +AimTiltMaxDeg:float[s] +RiseTicks:int[s] +SpinTicks:int[s] +FinishUpTicks:int[s] +ReturnTicks:int[s] +CockTicks:int[s] +DropTicks:int[s] +FinishDownTicks:int[s] +SpinTurns:int[s] +SpinEase:float[s] +SwordScale:float[s] +BladeLengthScale:float[s] +GripOffset:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +SpinDamageMultiplier:float[s] +SpinKnockbackMultiplier:float[s] +TrailSamplesPerTick:int[s] +TrailLifeTicks:int[s] +TrailPixel:float[s] +TrailOpacity:float[s] +TrailInnerFade:float[s] +TrailOuter:float[s] +TrailInner:float[s] +TrailExpandTicks:int[s] +TrailRails:int[s] +SpinGhosts:int[s] +SpinGhostSpacing:float[s] +SpinGhostOpacity:float[s] +DustChance:float[s] +Light:float[s] +RemoteLingerTicks:int[s]
+    +ReadyArmDeg:float[s] +ReadyBladeDeg:float[s] +FaceArmDeg:float[s] +FaceArmEndDeg:float[s] +TopArmDeg:float[s] +TopBladeDeg:float[s] +CockArmDeg:float[s] +CockBladeDeg:float[s] +DropArmDeg:float[s] +DropArmEndDeg:float[s] +DropBladeDeg:float[s] +AimTiltMaxDeg:float[s] +RiseTicks:int[s] +SpinTicks:int[s] +FinishUpTicks:int[s] +ReturnTicks:int[s] +CockTicks:int[s] +DropTicks:int[s] +FinishDownTicks:int[s] +SpinTurns:int[s] +MinSpinTurns:int[s] +MaxSpinTurns:int[s] +SpeedScalesTiming:bool[s] +SpinEase:float[s] +SwordScale:float[s] +BladeLengthScale:float[s] +GripOffset:float[s] +HitStart:float[s] +HitEnd:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +ShowHitboxDebug:bool[s] +HitSoundVolume:float[s] +SpinDamageMultiplier:float[s] +SpinKnockbackMultiplier:float[s] +TrailSamplesPerTick:int[s] +TrailLifeTicks:int[s] +TrailPixel:float[s] +TrailOpacity:float[s] +TrailInnerFade:float[s] +TrailOuter:float[s] +TrailInner:float[s] +TrailExpandTicks:int[s] +TrailRails:int[s] +SpinGhosts:int[s] +SpinGhostSpacing:float[s] +SpinGhostOpacity:float[s] +DustChance:float[s] +Light:float[s] +RemoteLingerTicks:int[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/IceBlade/
 **IceBladeFx.cs** uses: IceFx

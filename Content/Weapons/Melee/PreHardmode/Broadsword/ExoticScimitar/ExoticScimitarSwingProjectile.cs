@@ -33,6 +33,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
         bool IsOwner => Projectile.owner == Main.myPlayer;
 
         float speed = 1f;      // melee speed, captured at the spawn and synced
+        // From the synced speed, so every machine gets the same numbers.
+        int Turns => Math.Clamp((int)MathF.Round(ExoticScimitarTuning.SpinTurns * speed, MidpointRounding.AwayFromZero),
+            ExoticScimitarTuning.MinSpinTurns, Math.Max(ExoticScimitarTuning.MinSpinTurns, ExoticScimitarTuning.MaxSpinTurns));
+        float Rate => ExoticScimitarTuning.SpeedScalesTiming ? speed : 1f;
+        bool hitSoundPlayed;   // cleared with the hit cooldowns on every new turn
 
         // Per machine, never synced.
         int ticks;
@@ -118,7 +123,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
         // Arm and blade angle (degrees, facing right) and how much the aim tilts the pose (0 tucked or overhead, 1 at the face).
         void PoseAt(float t, out float arm, out float blade, out float weight)
         {
-            float turns = 360f * ExoticScimitarTuning.SpinTurns;
+            float turns = 360f * Turns;
             int start = StartTicks(Down);
             float spinPart = Part(t - start, ExoticScimitarTuning.SpinTicks);
             float finishPart = Smooth(Part(t - start - ExoticScimitarTuning.SpinTicks, Down ? ExoticScimitarTuning.FinishDownTicks : ExoticScimitarTuning.FinishUpTicks));
@@ -175,12 +180,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
             }
         }
 
-        // Released at the top: the hand comes down to tucked, the blade stays pointing back.
+        // Released at the top: the hand and the blade both come down in front of the player to tucked.
         void ReturnPose(float t, out float arm, out float blade, out float weight)
         {
             float p = Smooth(Part(t, ExoticScimitarTuning.ReturnTicks));
             arm = MathHelper.Lerp(ExoticScimitarTuning.TopArmDeg, ExoticScimitarTuning.ReadyArmDeg, p);
-            blade = MathHelper.Lerp(ExoticScimitarTuning.TopBladeDeg, ExoticScimitarTuning.ReadyBladeDeg - 360f, p);
+            blade = MathHelper.Lerp(ExoticScimitarTuning.TopBladeDeg, ExoticScimitarTuning.ReadyBladeDeg, p);
             weight = 0f;
         }
 
@@ -193,7 +198,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
                 return 0;
             float spin = (t - start) / Math.Max(1, ExoticScimitarTuning.SpinTicks);
             if (spin < 1f)
-                return 1 + Math.Min(ExoticScimitarTuning.SpinTurns - 1, (int)(SpinProgress(spin) * ExoticScimitarTuning.SpinTurns));
+                return 1 + Math.Min(Turns - 1, (int)(SpinProgress(spin) * Turns));
             float finish = (t - start - ExoticScimitarTuning.SpinTicks) / Math.Max(1, Down ? ExoticScimitarTuning.FinishDownTicks : ExoticScimitarTuning.FinishUpTicks);
             return finish < 0.75f ? 0 : -1;
         }
@@ -325,6 +330,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
             if (segment != announced)
             {
                 Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
+                hitSoundPlayed = false;
                 if (segment > 0)
                     ExoticScimitarFx.PlayTurn(tip, segment - 1);
                 else if (segment == 0 && announced == -1)
@@ -349,9 +355,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
             flares?.Tick();
             previousTime = time;
             if (Released)
-                returnTime += speed;
+                returnTime += Rate;
             else
-                time += speed;
+                time += Rate;
             ticks++;
         }
 
@@ -418,13 +424,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
             {
                 float fraction = i / (float)steps;
                 Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
-                BladeAt(MathHelper.Lerp(hitFrom, hitTo, fraction), shift,
-                    out Vector2 from, out Vector2 to, out _, out _);
+                HitLineAt(MathHelper.Lerp(hitFrom, hitTo, fraction), shift, out Vector2 from, out Vector2 to);
                 float point = 0f;
                 if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), from, to, ExoticScimitarTuning.HitWidth * Projectile.scale, ref point))
                     return true;
             }
             return false;
+        }
+
+        // The line the hit test uses at swing time t (also what the debug overlay draws).
+        void HitLineAt(float t, Vector2 shift, out Vector2 start, out Vector2 end)
+        {
+            BladeAt(t, shift, out Vector2 from, out _, out Vector2 direction, out float length);
+            start = from + direction * (length * ExoticScimitarTuning.HitStart);
+            end = from + direction * (length * ExoticScimitarTuning.HitEnd);
         }
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
@@ -453,7 +466,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
             flares ??= new FlareParticleSet(new OreSwordFlareStyle());
             flares.Add(contact, Color.White);
             MetalSparks.Burst(contact, Owner.MountedCenter, Color.White);
-            OreSwordFx.PlayHit(contact, OreSwordTuning.HitSoundVolume, OreSwordTuning.HitSoundPitch, OreSwordTuning.HitSoundPitchVariance);
+            if (!hitSoundPlayed)
+            {
+                hitSoundPlayed = true;
+                OreSwordFx.PlayHit(contact, ExoticScimitarTuning.HitSoundVolume, OreSwordTuning.HitSoundPitch, OreSwordTuning.HitSoundPitchVariance);
+            }
             CameraShake.Punch(contact, OreSwordTuning.HitShake * 0.6f, 8);
         }
 
@@ -492,7 +509,59 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
 
             Main.EntitySpriteDraw(texture, position, null, lightColor, Projectile.rotation + offset, origin, scale, effects, 0);
             flares?.Draw();
+            if (ExoticScimitarTuning.ShowHitboxDebug)
+                DrawDebug();
             return false;
+        }
+
+        // ExoticScimitarTuning.ShowHitboxDebug: every line tested this tick with its two edges. White = arcs, one color per turn,
+        // grey = can't hit (the current blade only).
+        void DrawDebug()
+        {
+            float width = ExoticScimitarTuning.HitWidth * Projectile.scale;
+            if (segment < 0)
+            {
+                float length = BladeLength;
+                Vector2 direction = Projectile.rotation.ToRotationVector2();
+                DrawHitLine(Projectile.Center + direction * (length * ExoticScimitarTuning.HitStart),
+                    Projectile.Center + direction * (length * ExoticScimitarTuning.HitEnd), width, Color.Gray);
+                return;
+            }
+
+            Color color = segment switch
+            {
+                0 => Color.White,
+                1 => Color.Magenta,
+                2 => Color.Cyan,
+                3 => Color.Yellow,
+                4 => Color.Lime,
+                _ => Color.Orange
+            };
+            int steps = Math.Max(1, ExoticScimitarTuning.SweepHitSteps);
+            for (int i = 1; i <= steps; i++)
+            {
+                float fraction = i / (float)steps;
+                Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
+                HitLineAt(MathHelper.Lerp(hitFrom, hitTo, fraction), shift, out Vector2 from, out Vector2 to);
+                DrawHitLine(from, to, width, color * (0.25f + 0.75f * fraction));
+            }
+
+            string label = segment == 0 ? "arc" : "turn " + segment + "/" + Turns;
+            Vector2 above = Owner.Top - Main.screenPosition + new Vector2(-24f, -34f);
+            Utils.DrawBorderString(Main.spriteBatch, label, above, color);
+        }
+
+        static void DrawHitLine(Vector2 from, Vector2 to, float width, Color color)
+        {
+            Vector2 along = to - from;
+            Vector2 side = along.SafeNormalize(Vector2.UnitX).RotatedBy(MathHelper.PiOver2) * (width * 0.5f);
+            Texture2D pixel = TextureAssets.MagicPixel.Value;
+            Rectangle source = new Rectangle(0, 0, 1, 1);
+            float rotation = along.ToRotation();
+            Vector2 origin = new Vector2(0f, 0.5f);
+            Main.spriteBatch.Draw(pixel, from - Main.screenPosition, source, color, rotation, origin, new Vector2(along.Length(), 2f), SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(pixel, from + side - Main.screenPosition, source, color * 0.5f, rotation, origin, new Vector2(along.Length(), 1f), SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(pixel, from - side - Main.screenPosition, source, color * 0.5f, rotation, origin, new Vector2(along.Length(), 1f), SpriteEffects.None, 0f);
         }
     }
 }

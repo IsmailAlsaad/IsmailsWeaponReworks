@@ -28,15 +28,24 @@
         public static int CockTicks => 4;
         public static int DropTicks => 8;
         public static int FinishDownTicks => 10;
-        public static int SpinTurns => 3;
+        public static int SpinTurns => 3;              // turns at 1x melee speed: SpinTurns x speed, rounded, then clamped
+        public static int MinSpinTurns => 2;
+        public static int MaxSpinTurns => 5;
+        public static bool SpeedScalesTiming => true;  // false: melee speed changes only the number of turns, not how fast the swing plays
         public static float SpinEase => 0.4f;          // 0 = the blade spins at a constant speed, 1 = eases in and out
 
         // ---- blade ----
         public static float SwordScale => 1.3f;
         public static float BladeLengthScale => 0.9f; // of the sprite's diagonal
         public static float GripOffset => 0f;          // how far up the handle the hand holds it (sprite pixels)
-        public static float HitWidth => 20f;
-        public static int SweepHitSteps => 6;
+        public static float HitStart => 0f;           // where the hit line begins along the blade (0 = hand, 1 = tip)
+        public static float HitEnd => 1f;             // where it ends (above 1 reaches past the tip)
+        public static float HitWidth => 20f;          // full thickness of the hit line (x the sword's scale)
+        public static int SweepHitSteps => 10;        // lines tested across one tick's motion; raise it if fast spins skip enemies
+        public static bool ShowHitboxDebug => true;  // DEBUG: the tested hit lines, one color per turn, with the turn number
+
+        // ---- sound ----
+        public static float HitSoundVolume => 0.6f;   // the metal hit; at most one per turn of the blade
 
         // ---- damage ----
         public static float SpinDamageMultiplier => 0.4f;   // every turn of the spin can hit again, this hard
