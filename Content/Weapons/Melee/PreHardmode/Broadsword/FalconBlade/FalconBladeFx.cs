@@ -26,7 +26,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             for (int i = 0; i < FalconBladeTuning.ReleaseDustCount; i++)
             {
                 Vector2 velocity = direction.RotatedByRandom(0.5f) * Main.rand.NextFloat(1.5f, 7f);
-                Dust dust = Dust.NewDustPerfect(position, Main.rand.NextBool() ? DustID.GoldFlame : DustID.Silver, velocity, 80, default, Main.rand.NextFloat(0.9f, 1.4f));
+                Dust dust = Dust.NewDustPerfect(position, DustID.GoldFlame, velocity, 80, default, Main.rand.NextFloat(0.9f, 1.4f));
+                //Dust dust = Dust.NewDustPerfect(position, Main.rand.NextBool() ? DustID.GoldFlame : DustID.Silver, velocity, 80, default, Main.rand.NextFloat(0.9f, 1.4f));
                 dust.noGravity = true;
             }
         }
@@ -35,8 +36,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         {
             if (Main.dedServ || Main.rand.NextFloat() >= FalconBladeTuning.FlyDustChance)
                 return;
-            Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(10f, 10f), DustID.GoldFlame, velocity * 0.1f, 100, default, Main.rand.NextFloat(0.6f, 1f));
-            dust.noGravity = true;
+            //Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(10f, 10f), DustID.GoldFlame, velocity * 0.1f, 100, default, Main.rand.NextFloat(0.6f, 1f));
+            //dust.noGravity = true;
         }
 
         // One per turn while the blade tumbles.
@@ -86,8 +87,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         {
             if (Main.dedServ || Main.rand.NextFloat() >= FalconBladeTuning.FadeDustChance)
                 return;
-            Dust dust = Dust.NewDustPerfect(position, DustID.GoldFlame, new Vector2(0f, -Main.rand.NextFloat(0.3f, 1.2f)), 120, default, Main.rand.NextFloat(0.7f, 1.1f));
-            dust.noGravity = true;
+            //Dust dust = Dust.NewDustPerfect(position, DustID.GoldFlame, new Vector2(0f, -Main.rand.NextFloat(0.3f, 1.2f)), 120, default, Main.rand.NextFloat(0.7f, 1.1f));
+            //dust.noGravity = true;
         }
 
         // The blade breaks into pieces (for the third enemy hit, patch F2).
@@ -99,12 +100,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             SoundEngine.PlaySound(SoundID.Shatter with { Volume = 0.45f, Pitch = 0.2f, PitchVariance = 0.15f, MaxInstances = 3 }, position);
             MetalSparks.Burst(position, position + direction * 16f, FalconBladeTuning.SparkColor, FalconBladeTuning.ShatterSparkCount);
             CameraShake.Punch(position, FalconBladeTuning.ShatterShake, 8);
-            for (int i = 0; i < FalconBladeTuning.ShatterDustCount; i++)
-            {
-                Vector2 velocity = Main.rand.NextVector2Circular(4f, 4f) - direction * 1.5f;
-                Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(12f, 12f), i % 3 == 0 ? DustID.GoldFlame : DustID.Silver, velocity, 60, default, Main.rand.NextFloat(0.8f, 1.4f));
-                dust.noGravity = i % 3 == 0;
-            }
+            //for (int i = 0; i < FalconBladeTuning.ShatterDustCount; i++)
+            //{
+            //    Vector2 velocity = Main.rand.NextVector2Circular(4f, 4f) - direction * 1.5f;
+            //    Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(12f, 12f), i % 3 == 0 ? DustID.GoldFlame : DustID.Silver, velocity, 60, default, Main.rand.NextFloat(0.8f, 1.4f));
+            //    dust.noGravity = i % 3 == 0;
+            //}
         }
     }
 }

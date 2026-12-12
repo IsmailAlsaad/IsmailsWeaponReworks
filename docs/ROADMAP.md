@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Falcon Blade (section 40): patches F1 (swing, throw, tumble, trail) and F1b (aim at the click, empty hand, stick and fade, no swing trail) applied 2026-12-13, untested; next is F2 (bounce back)
+- [~] Falcon Blade (section 40): patches F1 (swing, throw, tumble, trail), F1b (aim at the click, empty hand, stick and fade, no swing trail) and F1c (swing is animation only, blade regrows in the hand, javelin trail on the blade) applied 2026-12-13, untested; next is F2 (blades tumble off enemies and knock each other)
 
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
 - [~] Burst rings (2026-12-12, shared effect `Common/BurstRings.cs`: squished half-ring sprites that expand, fly off along a direction while slowing and fading; styles work like `SparkStyle`; first user the Mandible Blade snap; applied, untested; art not made yet: `Assets/Effects/HalfRingAirBurst.png`, pointing right, a dotted arc is drawn until it exists)
@@ -1995,17 +1995,19 @@ E4 (2026-12-13): the hit timer counts independently (no reset between turns, arc
 
 Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E4 test results: <paste>."
 
-## 40. Falcon Blade (vanilla `ItemID.FalconBlade`, Broadsword) [patches F1, F1b applied 2026-12-13, untested]
+## 40. Falcon Blade (vanilla `ItemID.FalconBlade`, Broadsword) [patches F1, F1b, F1c applied 2026-12-13, untested]
 
-Design (Ismail): left click swings up and down like the ore broadswords. At the apex of the swing the blade is thrown straight at the cursor, with no gravity for 2 seconds, then gravity returns and it tumbles down. A thrown blade that hits an enemy bounces back to the player, tumbling, like the Starfury's stars. Another Falcon Blade swing touching a bounced blade rethrows it together with the newly thrown one. A blade bounces at most 2 times before it breaks.
+Design (Ismail): left click swings up and down like the ore broadswords. The swing is animation only and hits nothing. At the apex of the swing the blade is thrown straight at the cursor, with no gravity for a while, then gravity returns and it tumbles down. A new blade grows from scale 0 to 1 in the hand, ready for the next swing. The thrown trail is the Rotted Fork javelin's, laid on the blade portion, so it spins with the blade.
+
+Design change (Ismail, 2026-12-13), REPLACES the bounce back to the player, the swing batting and the rethrow: a blade that hits an enemy just bounces off it and tumbles. Another thrown Falcon Blade can then hit it. On that hit, the hit blade points at the nearest enemy and flies straight away from it, while the blade that hit it flies straight at it. No enemy within 20 tiles: bounce off in a random direction.
+
+To settle before F2: what "it" means in "flies straight away from it" and "straight at it" (the enemy or the other blade); how many knocks or enemy hits a blade takes before it breaks (the old limit was 2 bounces).
 
 Defaults (proposed, Ismail may change them):
 - Apex = the moment the blade crosses the aim line (`ReleaseProgress`).
 - The blade leaves the hand with a flash and is back when that swing ends or the next begins. One throw per swing. The direction is taken when the swing begins. No swing trail.
 - Straight flight is point first, no spin. A falling (not yet bounced) blade still damages and can bounce.
 - Bounce 1, bounce 2, and the next enemy hit shatters it. A block takes the tip: it rattles, rests and fades.
-- A returning blade pierces enemies at 0.5x, does not use up a bounce, never hurts the player, and falls if missed.
-- A bounced blade touched before the release point sticks to the swing and leaves with the new blade (small spread); touched after it, it is rethrown at once toward the cursor. A rethrow restarts the 2 seconds.
 - Thrown damage 1x (`BounceDamage` multiplier per bounce starts at 1). Cap 12 blades per player; at the cap a swing throws none. Vanilla stats, recipe, drop and sprite.
 
 MULTIPLAYER: the owner's client decides the swing, release, hits, bounces, catches and breaking. Blades are owner-spawned projectiles; ai[0] state (straight, falling, returning, caught), ai[1] bounce count, ai[2] spot on the sword while caught; netUpdate on every change. Each machine runs the same flight and timers and plays effects when it sees the state or count change. No custom packets.
@@ -2016,8 +2018,8 @@ Reuse: `ChargedBladeProjectile` (`OnOwnerSwingBegan`, `StrikeProgress`, `InStrik
 
 Patches:
 - F1: item, player, swing (ore sword clone), throw at the apex, straight flight, gravity and tumble, block shatter, trail.
-- F2: bounce back (shared arc solver), returning pierce, third hit shatters.
-- F3: catch and rethrow, cap, sounds, dust, sparks and shake polish.
+- F2: tumble off enemies, blade hits blade (see the design change).
+- F3: cap, sounds, dust, sparks and shake polish.
 
 Test checklist: swings alternate and hold smoothly; one blade per swing, toward the cursor in all directions and both facings; flies straight for 2 s, then tumbles; bounce returns to a moving or jumping player; a swing catches it before and after the release point; two bounces then shatter; several blades caught by one swing; swapping items or dying mid-flight or mid-catch; flipped gravity; Starfury bounce unchanged; a second player sees the same throws, bounces, catches and breaks.
 
@@ -2043,4 +2045,12 @@ Replaces the F1 notes above where they differ.
 
 F1b test: move the cursor right after clicking (the throw keeps the click's direction); empty hand until the swing ends; stick in floor, wall, ceiling, straight and tumbling, grazing hits; hand against a wall; mine the block under a stuck blade; second player sees the same.
 
-Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F1b test results: <paste>. If they pass, implement patch F2 (bounce back, returning pierce, third hit shatters)."
+### Patch F1c as built (2026-12-13, applied, untested)
+
+- The held swing hits no enemy and cuts no grass or pots. Its hit flare, sparks, hit sound and hitbox knobs are gone.
+- After a throw the hand is empty for `GrowDelayTicks` (3), then the blade grows 0 to 1 over `GrowTicks` (12), both scaled by swing speed. New shared hooks on `ChargedBladeProjectile`: `BladeGrow`, `SwingTimeScale`.
+- The thrown trail is a `SweepTrail` in the javelin's look: across the flight path while straight, along the blade while tumbling. Falcon colors, not the fork's red.
+
+F1c test: the swing never damages; the blade regrows before the next throw, also at high melee speed and when the button is released; trail straight, tumbling, stuck and fading, both facings; second player sees the same.
+
+Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F1c test results: <paste>. If they pass, settle the two open questions in the design change, then implement patch F2 (tumble off enemies, blade hits blade)."

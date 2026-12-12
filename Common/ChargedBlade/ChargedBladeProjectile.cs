@@ -84,6 +84,10 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         protected virtual void OnOwnerStrikeStart(Vector2 hand, Vector2 direction) { }
         /// <summary>True = the hand is empty: the sword, its glow and outline are not drawn (the Falcon Blade after it throws). Default: never.</summary>
         protected virtual bool BladeHidden => false;
+        /// <summary>Size of the drawn sword alone, grown about the hand (0..1; the reach and the pose stay). The Falcon Blade regrows with it.</summary>
+        protected virtual float BladeGrow => 1f;
+        /// <summary>1 / the running swing's speed, for a weapon that times something alongside its swing.</summary>
+        protected float SwingTimeScale => timeScale;
 
         /// <summary>Every machine, every time a new swing begins (also a chained one). OnOwnerSwingBegan is the owner-only one.</summary>
         protected virtual void OnSwingBegan() { }
@@ -855,7 +859,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
 
             Vector2 position = Projectile.Center + SpriteGripShift() - Main.screenPosition;
             float rotation = Projectile.rotation + rotationOffset;
-            float scale = Projectile.scale;
+            float scale = Projectile.scale * BladeGrow;
             if (stabBlend > 0f)
             {
                 // The stab's reversed grip: the sprite keeps its full size and slides back through the fist (draw only), so the fist holds the

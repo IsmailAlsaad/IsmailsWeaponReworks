@@ -35,7 +35,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         bool landed;
         int stuckTicks;
         float spinTravel;
-        PixelTrail trail;
+        SweepTrail trail;
+        Vector2 trailCenter;    // where the last trail sample was laid from
+        float trailRotation;
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
 
         public override void SetDefaults()
@@ -60,13 +62,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
                 landed = false;
             if (ticks == 0)
             {
-                spinSide = velocity.X >= 0f ? 1 : -1;
+                spinSide = Main.rand.NextBool() ? 1 : -1;// velocity.X >= 0f ? 1 : -1;
                 Projectile.rotation = velocity.ToRotation();
                 if (!Main.dedServ)
                 {
                     Main.instance.LoadItem(ItemID.FalconBlade);
-                    trail = new PixelTrail(new FalconBladeThrownTrailStyle(), IsOwner);
-                    trail.Add(Projectile.Center);
+                    trail = new SweepTrail(new FalconBladeThrownTrailStyle(), IsOwner);
+                    trailCenter = Projectile.Center;
+                    trailRotation = Projectile.rotation;
                 }
                 if (State != Stuck)
                     FalconBladeFx.Throw(Projectile.Center, velocity.SafeNormalize(Vector2.UnitX));
@@ -112,8 +115,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             else
                 Projectile.rotation = velocity.ToRotation();
 
+            LayTrail(Projectile.Center + Projectile.velocity); // where the blade is after this tick's move
             trail?.Tick();
-            trail?.Add(Projectile.Center + Projectile.velocity); // where the blade is after this tick's move
             FalconBladeFx.Fly(Projectile.Center, Projectile.velocity);
             if (!Main.dedServ)
                 Lighting.AddLight(Projectile.Center, FalconBladeTuning.SparkColor.ToVector3() * FalconBladeTuning.ThrownLight);
@@ -124,6 +127,31 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             if (Projectile.Center.Y > Main.maxTilesY * 16f - 200f)
                 Projectile.Kill();
             ticks++;
+        }
+
+        // ---- trail ----
+
+        // Samples from the last pose to this one, on the blade portion. Straight: a pair across the blade, so the flight leaves the javelin's
+        // streak. Tumbling: the pair turns to lie along the blade (eased in with the spin), so the trail sweeps round with it.
+        void LayTrail(Vector2 center)
+        {
+            if (trail == null)
+                return;
+            float turn = MathHelper.WrapAngle(Projectile.rotation - trailRotation);
+            float tumble = MathHelper.Clamp(fallTicks / (float)Math.Max(1, FalconBladeTuning.TumbleEaseTicks), 0f, 1f);
+            int samples = Math.Max(1, FalconBladeTuning.ThrownTrailSamplesPerTick);
+            for (int i = 1; i <= samples; i++)
+            {
+                float f = i / (float)samples;
+                Vector2 way = (trailRotation + turn * f).ToRotationVector2();
+                Vector2 middle = Vector2.Lerp(trailCenter, center, f) + way * (FalconBladeTuning.ThrownTrailAlong * FalconBladeTuning.ThrownScale);
+                Vector2 across = new Vector2(-way.Y, way.X) * (spinSide * FalconBladeTuning.ThrownTrailWidth * 0.5f);
+                Vector2 along = way * (FalconBladeTuning.ThrownTrailBladeLength * 0.5f);
+                Vector2 half = Vector2.Lerp(across, along, tumble) * FalconBladeTuning.ThrownScale;
+                trail.Add(middle + half, middle - half);
+            }
+            trailCenter = center;
+            trailRotation = Projectile.rotation;
         }
 
         // ---- blocks ----
@@ -206,7 +234,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             Projectile.velocity = way;
             Projectile.rotation = way.ToRotation();
             Projectile.ai[0] = Stuck;
-            trail?.Add(Projectile.Center);
+            LayTrail(Projectile.Center);
             Land(contact, normal);
             if (IsOwner)
                 Projectile.netUpdate = true;

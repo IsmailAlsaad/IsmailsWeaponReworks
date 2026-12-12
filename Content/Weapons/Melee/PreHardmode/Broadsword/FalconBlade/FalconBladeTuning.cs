@@ -9,16 +9,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
     public static class FalconBladeTuning
     {
         // ==== DAMAGE ====
-        public static float SwingDamageMultiplier => 1f;      // of the item's damage
-        public static float SwingKnockbackMultiplier => 1f;
         public static float ThrownDamageMultiplier => 1f;     // a thrown blade, of the item's damage
         public static float ThrownKnockbackMultiplier => 1f;
-
-        // ==== SWING HITBOX (does not change what you see) ====
-        public static float HitLengthScale => 1f;             // how far the sword hits, as a fraction of the blade length (1.5 = 50% further)
-        public static float HitWidth => 18f;                  // thickness of the hit line (pixels at scale 1)
-        public static int SweepHitSteps => 6;                 // poses checked between two ticks
-        public static bool EmptyHandHits => false;            // true: the swing keeps hitting after the blade has left the hand
 
         // ==== THROWN HITBOX (does not change what you see) ====
         public static float ThrownHitLength => 44f;           // the hit line along the flying blade, centered on it
@@ -28,7 +20,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static int ThrownSweepSteps => 4;
 
         // ==== DEBUG ====
-        public static bool ShowHitboxDebug => false;          // magenta: swing hit line, thrown hit line, thrown block box
+        public static bool ShowHitboxDebug => false;          // magenta: thrown hit line, thrown block box
 
         // ==== swing and pose (angles: 0 = at the cursor, negative = above it) ====
         public static float ReadyArmDeg => 30f;
@@ -53,11 +45,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static float AttackSpeedInfluence => 1f;
         public static float MinSpeed => 0.3f;
         public static float MaxSpeed => 6f;
-        public static float HitShake => 2f;
 
         // ==== colors and light ====
         public static Color SparkColor => new Color(255, 215, 130);
-        public static float SwingLight => 0.5f;
+        public static float SwingLight => 0f;
+
+        // ==== the new blade growing in the hand (ticks at normal swing speed, after the throw) ====
+        public static int GrowDelayTicks => 3;                // the hand stays empty this long
+        public static int GrowTicks => 16;                    // then the blade grows from 0 to full size
 
         // ==== the throw ====
         public static float ReleaseProgress => 0.33f;         // part of the strike's time when the copy leaves (0.33 = the blade crosses the aim)
@@ -69,7 +64,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static int TumbleEaseTicks => 18;              // the spin builds up over this long
         public static int LifeTicks => 420;
         public static float ThrownScale => 1f;
-        public static float ThrownLight => 0.35f;
+        public static float ThrownLight => 0f;
         public static int ReleaseFlashTicks => 12;
         public static float ReleaseFlashGrow => 0.45f;        // the flash is this much bigger than the sprite, fading
         public static int ReleaseDustCount => 10;
@@ -92,12 +87,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static int StickSparkCount => 5;
         public static float StickShake => 1f;
 
-        // ==== thrown trail ====
+        // ==== thrown trail (the Rotted Fork javelin's, laid on the blade) ====
         public static int ThrownTrailLifeTicks => 16;
-        public static float ThrownTrailHeadWidth => 3f;
-        public static float ThrownTrailTailWidth => 12f;
-        public static float ThrownTrailOpacity => 0.7f;
-        public static Color ThrownTrailHeadColor => new Color(255, 235, 180, 0);
-        public static Color ThrownTrailTailColor => new Color(90, 125, 200, 0);
+        public static int ThrownTrailRails => 6;
+        public static float ThrownTrailOpacity => 0.8f;
+        public static float ThrownTrailPixelSize => 2f;
+        public static float ThrownTrailWidth => 10f;          // straight flight: the width across the flight path
+        public static float ThrownTrailAlong => 11f;          // the trail's middle, this far from the sprite's middle toward the tip
+        public static float ThrownTrailBladeLength => 28f;    // tumbling: the length of blade that sweeps the trail
+        public static int ThrownTrailSamplesPerTick => 4;     // more = a rounder trail while spinning
+        public static Color ThrownTrailCoreColor => new Color(255, 235, 180, 0);
+        public static Color ThrownTrailMidColor => new Color(215, 175, 100, 0) * 0.6f;
+        public static Color ThrownTrailHaloColor => new Color(90, 125, 200, 0) * 0.3f;
     }
 }

@@ -2,6 +2,7 @@
 using IsmailsWeaponReworks.Common.ChargedBlade;
 using IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.OreSwords;
 using Microsoft.Xna.Framework;
+using System;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
@@ -13,18 +14,17 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.FalconBlade
 {
     /// <summary>
-    /// The held Falcon Blade: the ore broadswords' swing (the shared charged blade with no charge, no stab and no trail). ReleaseProgress into
-    /// every strike the owner throws a FalconBladeThrownProjectile, in the direction taken when the swing began, and the hand stays empty
-    /// until that swing is over or the next one begins.
-    /// MULTIPLAYER: the base syncs the swing; the throw is a normal owner-spawned projectile. No custom packets.
+    /// The held Falcon Blade: the ore broadswords' swing as ANIMATION ONLY (no hits, no charge, no stab, no trail). ReleaseProgress into
+    /// every strike the owner throws a FalconBladeThrownProjectile, in the direction taken when the swing began; a new blade then grows from
+    /// nothing in the empty hand, ready for the next swing.
+    /// MULTIPLAYER: the base syncs the swing; the throw is a normal owner-spawned projectile. The regrowth is timed by each machine. No custom packets.
     /// </summary>
     public class FalconBladeSwingProjectile : ChargedBladeProjectile
     {
         public override string Texture => "Terraria/Images/Item_" + ItemID.FalconBlade;
 
-        FlareParticleSet flares;
         bool thrown;              // every machine: this swing already let go of the blade
-        uint releasedAt;          // the tick it did (that tick's sweep still hits)
+        int sinceThrow = -1;      // every machine: ticks since the last throw (-1 = never thrown)
         Vector2 throwDirection = Vector2.UnitX; // owner: from the player to the cursor when the swing began
         IChargedBladeTuning tune;
 
@@ -41,33 +41,42 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public override void AI()
         {
             base.AI();
-            if (!Projectile.active || thrown)
+            if (!Projectile.active)
+                return;
+            if (sinceThrow >= 0 && sinceThrow < 10000)
+                sinceThrow++;
+            if (thrown)
                 return;
             if (!InStrikePhase || StrikeProgress < FalconBladeTuning.ReleaseProgress)
                 return;
             thrown = true;
-            releasedAt = Main.GameUpdateCount;
+            sinceThrow = 0;
             if (Projectile.owner == Main.myPlayer)
                 Throw(Main.player[Projectile.owner]);
         }
 
-        // From the release until the swing is over (InStrikePhase covers the recovery too) or a new one begins.
-        protected override bool BladeHidden => thrown && InStrikePhase;
-
-        // An empty hand cuts nothing (the release tick itself still does).
-        bool EmptyHanded => BladeHidden && releasedAt != Main.GameUpdateCount && !FalconBladeTuning.EmptyHandHits;
-
-        public override bool? CanDamage()
+        // 0 right after a throw, then eased up to 1. Both times shrink with the swing speed, so the blade is whole before the next release.
+        protected override float BladeGrow
         {
-            return EmptyHanded ? false : base.CanDamage();
+            get
+            {
+                if (sinceThrow < 0)
+                    return 1f;
+                float delay = FalconBladeTuning.GrowDelayTicks * SwingTimeScale;
+                float grow = Math.Max(1f, FalconBladeTuning.GrowTicks * SwingTimeScale);
+                float left = 1f - MathHelper.Clamp((sinceThrow - delay) / grow, 0f, 1f);
+                return 1f - left * left;
+            }
         }
 
-        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
-        {
-            if (EmptyHanded)
-                return false; // also keeps the other machines' hit effects away
-            return base.Colliding(projHitbox, targetHitbox);
-        }
+        protected override bool BladeHidden => BladeGrow <= 0f;
+
+        // The swing is animation only: it hits no enemy and cuts no grass or pots.
+        public override bool? CanDamage() => false;
+
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => false;
+
+        public override bool? CanCutTiles() => false;
 
         // Owner only. From the middle of the blade (from the player when a block is in between, so it sticks in that block).
         void Throw(Player owner)
@@ -111,56 +120,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
 
         protected override Vector3 SwingLight(float charge)
         {
-            return BladeHidden ? Vector3.Zero : FalconBladeTuning.SparkColor.ToVector3() * FalconBladeTuning.SwingLight;
+            return FalconBladeTuning.SparkColor.ToVector3() * (FalconBladeTuning.SwingLight * BladeGrow);
         }
 
-        // Every machine, for every swing hit it sees: the ore swords' flare, metal sparks and metal sound.
-        protected override void FxHitSpark(Vector2 position, float charge)
-        {
-            if (Main.dedServ)
-                return;
-            if (flares == null)
-                flares = new FlareParticleSet(new OreSwordFlareStyle());
-            Vector2 contact = ContactPoint(position);
-            flares.Add(contact, FalconBladeTuning.SparkColor);
-            MetalSparks.Burst(contact, Main.player[Projectile.owner].MountedCenter, FalconBladeTuning.SparkColor);
-            OreSwordFx.PlayHit(contact, OreSwordTuning.HitSoundVolume, OreSwordTuning.HitSoundPitch, OreSwordTuning.HitSoundPitchVariance);
-        }
-
-        // The hit position handed over is the enemy's center: the point where the blade line enters its box.
-        Vector2 ContactPoint(Vector2 enemyCenter)
-        {
-            for (int i = 0; i < Main.maxNPCs; i++)
-            {
-                NPC npc = Main.npc[i];
-                if (!npc.active || npc.Center != enemyCenter)
-                    continue;
-                Vector2 hand = Projectile.Center;
-                Vector2 tip = hand + Projectile.rotation.ToRotationVector2() * (Tune.BladeLength * Projectile.scale * Tune.HitLengthScale);
-                return Contact.EntryPoint(hand, tip, npc.Hitbox);
-            }
-            return enemyCenter;
-        }
-
-        protected override void TickVisuals(ChargedBladePose pose)
-        {
-            flares?.Tick();
-        }
-
-        protected override void DrawAfterBlade(ChargedBladePose pose)
-        {
-            flares?.Draw();
-            if (!FalconBladeTuning.ShowHitboxDebug || BladeHidden)
-                return;
-            float length = Tune.BladeLength * Projectile.scale * Tune.HitLengthScale;
-            FalconBladeThrownProjectile.DrawDebugLine(pose.Hand, pose.Hand + pose.Direction * length, Tune.HitWidth * Projectile.scale);
-        }
-
-        public override void OnKill(int timeLeft)
-        {
-            base.OnKill(timeLeft);
-            DetachedFlares.Hand(flares);
-            flares = null;
-        }
+        protected override void FxHitSpark(Vector2 position, float charge) { } // the swing never hits
     }
 }
