@@ -39,7 +39,7 @@
         public static float BladeLengthScale => 0.9f; // of the sprite's diagonal
         public static float GripOffset => 0f;          // how far up the handle the hand holds it (sprite pixels)
         public static float HitStart => 0f;           // where the hit line begins along the blade (0 = hand, 1 = tip)
-        public static float HitEnd => 1f;             // where it ends (above 1 reaches past the tip)
+        public static float HitEnd => 1.1f;             // where it ends (above 1 reaches past the tip)
         public static float HitWidth => 20f;          // full thickness of the hit line (x the sword's scale)
         public static int SweepHitSteps => 10;        // lines tested across one tick's motion; raise it if fast spins skip enemies
         public static bool ShowHitboxDebug => false;  // DEBUG: the tested hit lines, one color per turn, with the turn number
@@ -49,7 +49,7 @@
 
         // ---- damage ----
         public static float SpinDamageMultiplier => 1f;   // every hit of the spin, this hard
-        public static float SpinHitsPerTurn => 3f;        // one enemy's hit timer in the spin: hits per the time of 1 full turn (0.5 = every 2 turns)
+        public static float SpinHitsPerTurn => 1.5f;        // one enemy's hit timer in the spin: hits per the time of 1 full turn (0.5 = every 2 turns)
         public static float SpinKnockbackMultiplier => 0.8f;
 
         // ---- the heavy white trail ----
