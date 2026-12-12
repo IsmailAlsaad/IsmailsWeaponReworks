@@ -8,8 +8,8 @@ using Terraria.ID;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.FalconBlade
 {
     /// <summary>
-    /// Hands the numbers to the shared charged blade: the swing, hit line and trail are FalconBladeTuning's, the unused charge / stab / outline
-    /// knobs are the wooden swords'. Every property forwards live (hot reload).
+    /// Hands the numbers to the shared charged blade: the swing and hit line are FalconBladeTuning's, the unused trail / charge / stab /
+    /// outline knobs are the wooden swords'. Every property forwards live (hot reload).
     /// </summary>
     public class FalconBladeTune : IChargedBladeTuning
     {
@@ -66,12 +66,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public float AttackSpeedInfluence => FalconBladeTuning.AttackSpeedInfluence;
         public float MinSpeed => FalconBladeTuning.MinSpeed;
         public float MaxSpeed => FalconBladeTuning.MaxSpeed;
-        public int TrailSamplesPerTick => FalconBladeTuning.TrailSamplesPerTick;
-        public float TrailLagTicks => FalconBladeTuning.TrailLagTicks;
-        public float TrailOuter => FalconBladeTuning.TrailOuter;
-        public float TrailInnerLow => FalconBladeTuning.TrailInnerLow;
-        public float TrailInnerHigh => FalconBladeTuning.TrailInnerHigh;
-        public float TrailExpandBy => FalconBladeTuning.TrailExpandBy;
+        public int TrailSamplesPerTick => WoodenSwordTuning.TrailSamplesPerTick;
+        public float TrailLagTicks => WoodenSwordTuning.TrailLagTicks;
+        public float TrailOuter => WoodenSwordTuning.TrailOuter;
+        public float TrailInnerLow => WoodenSwordTuning.TrailInnerLow;
+        public float TrailInnerHigh => WoodenSwordTuning.TrailInnerHigh;
+        public float TrailExpandBy => WoodenSwordTuning.TrailExpandBy;
         public int SweepHitSteps => FalconBladeTuning.SweepHitSteps;
         public float HitLengthScale => FalconBladeTuning.HitLengthScale;
         public float HitWidth => FalconBladeTuning.HitWidth;

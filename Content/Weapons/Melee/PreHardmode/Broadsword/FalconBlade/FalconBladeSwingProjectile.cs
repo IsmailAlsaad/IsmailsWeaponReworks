@@ -13,8 +13,9 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.FalconBlade
 {
     /// <summary>
-    /// The held Falcon Blade: the ore broadswords' swing (the shared charged blade with no charge and no stab). ReleaseProgress into every
-    /// strike the owner throws a FalconBladeThrownProjectile at the cursor; the sword stays in the hand.
+    /// The held Falcon Blade: the ore broadswords' swing (the shared charged blade with no charge, no stab and no trail). ReleaseProgress into
+    /// every strike the owner throws a FalconBladeThrownProjectile, in the direction taken when the swing began, and the hand stays empty
+    /// until that swing is over or the next one begins.
     /// MULTIPLAYER: the base syncs the swing; the throw is a normal owner-spawned projectile. No custom packets.
     /// </summary>
     public class FalconBladeSwingProjectile : ChargedBladeProjectile
@@ -22,7 +23,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public override string Texture => "Terraria/Images/Item_" + ItemID.FalconBlade;
 
         FlareParticleSet flares;
-        bool thrown;              // owner: this swing already threw its copy
+        bool thrown;              // every machine: this swing already let go of the blade
+        uint releasedAt;          // the tick it did (that tick's sweep still hits)
+        Vector2 throwDirection = Vector2.UnitX; // owner: from the player to the cursor when the swing began
         IChargedBladeTuning tune;
 
         protected override IChargedBladeTuning Tune => tune ?? (tune = new FalconBladeTune());
@@ -38,24 +41,41 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public override void AI()
         {
             base.AI();
-            if (!Projectile.active || Projectile.owner != Main.myPlayer || thrown)
+            if (!Projectile.active || thrown)
                 return;
             if (!InStrikePhase || StrikeProgress < FalconBladeTuning.ReleaseProgress)
                 return;
             thrown = true;
-            Throw(Main.player[Projectile.owner]);
+            releasedAt = Main.GameUpdateCount;
+            if (Projectile.owner == Main.myPlayer)
+                Throw(Main.player[Projectile.owner]);
         }
 
-        // Owner only. From the middle of the blade (from the player when a block is in between, so it breaks on that block), at the cursor.
+        // From the release until the swing is over (InStrikePhase covers the recovery too) or a new one begins.
+        protected override bool BladeHidden => thrown && InStrikePhase;
+
+        // An empty hand cuts nothing (the release tick itself still does).
+        bool EmptyHanded => BladeHidden && releasedAt != Main.GameUpdateCount && !FalconBladeTuning.EmptyHandHits;
+
+        public override bool? CanDamage()
+        {
+            return EmptyHanded ? false : base.CanDamage();
+        }
+
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+        {
+            if (EmptyHanded)
+                return false; // also keeps the other machines' hit effects away
+            return base.Colliding(projHitbox, targetHitbox);
+        }
+
+        // Owner only. From the middle of the blade (from the player when a block is in between, so it sticks in that block).
         void Throw(Player owner)
         {
             Vector2 from = Projectile.Center + Projectile.rotation.ToRotationVector2() * (Tune.BladeLength * Projectile.scale * 0.5f);
             if (!Collision.CanHitLine(owner.MountedCenter, 1, 1, from, 1, 1))
                 from = owner.MountedCenter;
-            Vector2 toMouse = Main.MouseWorld - from;
-            if (toMouse.LengthSquared() < 32f * 32f)
-                toMouse = Main.MouseWorld - owner.MountedCenter; // a cursor on top of the blade: aim from the player
-            Vector2 velocity = toMouse.SafeNormalize(Vector2.UnitX * owner.direction) * FalconBladeTuning.ThrowSpeed;
+            Vector2 velocity = throwDirection * FalconBladeTuning.ThrowSpeed;
 
             int index = Projectile.NewProjectile(Projectile.GetSource_FromThis(), from, velocity, ModContent.ProjectileType<FalconBladeThrownProjectile>(),
                 Projectile.damage, Projectile.knockBack, Projectile.owner);
@@ -65,13 +85,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
 
         protected override void OnOwnerSwingBegan()
         {
+            Player owner = Main.player[Projectile.owner];
+            throwDirection = (Main.MouseWorld - owner.MountedCenter).SafeNormalize(Vector2.UnitX * owner.direction);
+        }
+
+        protected override void OnSwingBegan()
+        {
             thrown = false;
         }
 
         protected override float OwnerCharge(Player owner) { return 0f; }
         protected override void AddOwnerCharge(Player owner, float amount) { }
-        protected override bool DrawsTrail => true;
-        protected override ChargedBladeTrailStyle CreateTrailStyle() { return new FalconBladeSweepTrailStyle(); }
+        protected override bool DrawsTrail => false;
+        protected override ChargedBladeTrailStyle CreateTrailStyle() { return null; } // never asked for
         protected override bool StabAvailable(Player owner) { return false; }
         protected override void OnStabImpacted(Player owner) { }
 
@@ -85,7 +111,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
 
         protected override Vector3 SwingLight(float charge)
         {
-            return FalconBladeTuning.SparkColor.ToVector3() * FalconBladeTuning.SwingLight;
+            return BladeHidden ? Vector3.Zero : FalconBladeTuning.SparkColor.ToVector3() * FalconBladeTuning.SwingLight;
         }
 
         // Every machine, for every swing hit it sees: the ore swords' flare, metal sparks and metal sound.
@@ -124,7 +150,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         protected override void DrawAfterBlade(ChargedBladePose pose)
         {
             flares?.Draw();
-            if (!FalconBladeTuning.ShowHitboxDebug)
+            if (!FalconBladeTuning.ShowHitboxDebug || BladeHidden)
                 return;
             float length = Tune.BladeLength * Projectile.scale * Tune.HitLengthScale;
             FalconBladeThrownProjectile.DrawDebugLine(pose.Hand, pose.Hand + pose.Direction * length, Tune.HitWidth * Projectile.scale);

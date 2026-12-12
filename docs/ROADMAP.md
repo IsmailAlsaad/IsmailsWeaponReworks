@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Falcon Blade (section 40): patch F1 (swing, thrown blade, tumble, block shatter, trails) applied 2026-12-13, untested; next is F2 (bounce back)
+- [~] Falcon Blade (section 40): patches F1 (swing, throw, tumble, trail) and F1b (aim at the click, empty hand, stick and fade, no swing trail) applied 2026-12-13, untested; next is F2 (bounce back)
 
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
 - [~] Burst rings (2026-12-12, shared effect `Common/BurstRings.cs`: squished half-ring sprites that expand, fly off along a direction while slowing and fading; styles work like `SparkStyle`; first user the Mandible Blade snap; applied, untested; art not made yet: `Assets/Effects/HalfRingAirBurst.png`, pointing right, a dotted arc is drawn until it exists)
@@ -1995,15 +1995,15 @@ E4 (2026-12-13): the hit timer counts independently (no reset between turns, arc
 
 Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E4 test results: <paste>."
 
-## 40. Falcon Blade (vanilla `ItemID.FalconBlade`, Broadsword) [patch F1 applied 2026-12-13, untested]
+## 40. Falcon Blade (vanilla `ItemID.FalconBlade`, Broadsword) [patches F1, F1b applied 2026-12-13, untested]
 
 Design (Ismail): left click swings up and down like the ore broadswords. At the apex of the swing the blade is thrown straight at the cursor, with no gravity for 2 seconds, then gravity returns and it tumbles down. A thrown blade that hits an enemy bounces back to the player, tumbling, like the Starfury's stars. Another Falcon Blade swing touching a bounced blade rethrows it together with the newly thrown one. A blade bounces at most 2 times before it breaks.
 
 Defaults (proposed, Ismail may change them):
 - Apex = the moment the blade crosses the aim line (`ReleaseProgress`).
-- The sword stays in the hand; a copy flies off it with a flash. One throw per swing.
+- The blade leaves the hand with a flash and is back when that swing ends or the next begins. One throw per swing. The direction is taken when the swing begins. No swing trail.
 - Straight flight is point first, no spin. A falling (not yet bounced) blade still damages and can bounce.
-- Bounce 1, bounce 2, and the next enemy hit shatters it. A block shatters it in any state.
+- Bounce 1, bounce 2, and the next enemy hit shatters it. A block takes the tip: it rattles, rests and fades.
 - A returning blade pierces enemies at 0.5x, does not use up a bounce, never hurts the player, and falls if missed.
 - A bounced blade touched before the release point sticks to the swing and leaves with the new blade (small spread); touched after it, it is rethrown at once toward the cursor. A rethrow restarts the 2 seconds.
 - Thrown damage 1x (`BounceDamage` multiplier per bounce starts at 1). Cap 12 blades per player; at the cap a swing throws none. Vanilla stats, recipe, drop and sprite.
@@ -2032,4 +2032,15 @@ Test checklist: swings alternate and hold smoothly; one blade per swing, toward 
 
 F1 test: one blade per swing, also at high melee speed; all directions, both facings, flipped gravity; straight 2 s then tumbles; shatters on blocks, not on platforms; throwing with the hand against a wall; the swing hits as before; damage numbers of swing and throw; second player sees the same swing, throw, trail, hits and shatter.
 
-Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F1 test results: <paste>. If they pass, implement patch F2 (bounce back, returning pierce, third hit shatters)."
+### Patch F1b as built (2026-12-13, applied, untested)
+
+Replaces the F1 notes above where they differ.
+
+- The throw direction is from the player to the cursor when the swing begins (held button: each chained swing takes its own).
+- After the release the hand is empty and does not hit (`EmptyHandHits` false; the release tick still hits). New shared hooks on `ChargedBladeProjectile`: `BladeHidden`, `OnSwingBegan`.
+- The swing lays no trail (`FalconBladeSweepTrailStyle` deleted). The thrown trail stays.
+- A block (not a platform) sticks the blade (`ai[0]` 4, velocity = tip direction): behind tiles, `VibrateTicks`, `StuckHoldTicks`, `FadeTicks`. No damage while stuck. Mined out = fades at once. The owner syncs it.
+
+F1b test: move the cursor right after clicking (the throw keeps the click's direction); empty hand until the swing ends; stick in floor, wall, ceiling, straight and tumbling, grazing hits; hand against a wall; mine the block under a stuck blade; second player sees the same.
+
+Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F1b test results: <paste>. If they pass, implement patch F2 (bounce back, returning pierce, third hit shatters)."

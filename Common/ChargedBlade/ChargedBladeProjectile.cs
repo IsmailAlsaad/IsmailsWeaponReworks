@@ -82,6 +82,12 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         }
         /// <summary>Owner's client, once per swing at the moment the strike begins (the blade starts to cut): 'hand' is the owner's center, 'direction' the swing's aim as a unit vector. The Night's Edge throws its flame wave from here.</summary>
         protected virtual void OnOwnerStrikeStart(Vector2 hand, Vector2 direction) { }
+        /// <summary>True = the hand is empty: the sword, its glow and outline are not drawn (the Falcon Blade after it throws). Default: never.</summary>
+        protected virtual bool BladeHidden => false;
+
+        /// <summary>Every machine, every time a new swing begins (also a chained one). OnOwnerSwingBegan is the owner-only one.</summary>
+        protected virtual void OnSwingBegan() { }
+
         /// <summary>The sprite the sword is drawn with (and measured from). By default the projectile's own texture; the wooden swords return the held item's sprite.</summary>
         protected virtual ReLogic.Content.Asset<Texture2D> SpriteAsset => TextureAssets.Projectile[Type];
 
@@ -634,6 +640,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             DetachedTrails.Hand(trail);
             trail = null;
             trailStyle = null;
+            OnSwingBegan();
 
             if (IsOwner)
             {
@@ -835,6 +842,13 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         void DrawBlade(Color lightColor)
         {
             trail?.Draw();
+
+            if (BladeHidden)
+            {
+                DrawAfterBlade(MakePose());
+                DrawBladeDebug();
+                return;
+            }
 
             Texture2D texture = SpriteOverride ?? SpriteAsset.Value;
             HeldSwordPose.Sprite(texture, Projectile.spriteDirection, out Vector2 origin, out float rotationOffset, out SpriteEffects effects);

@@ -18,6 +18,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static float HitLengthScale => 1f;             // how far the sword hits, as a fraction of the blade length (1.5 = 50% further)
         public static float HitWidth => 18f;                  // thickness of the hit line (pixels at scale 1)
         public static int SweepHitSteps => 6;                 // poses checked between two ticks
+        public static bool EmptyHandHits => false;            // true: the swing keeps hitting after the blade has left the hand
 
         // ==== THROWN HITBOX (does not change what you see) ====
         public static float ThrownHitLength => 44f;           // the hit line along the flying blade, centered on it
@@ -54,28 +55,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static float MaxSpeed => 6f;
         public static float HitShake => 2f;
 
-        // ==== swing trail ====
-        public static int TrailSamplesPerTick => 8;
-        public static float TrailLagTicks => 0.4f;
-        public static float TrailOuter => 1f;
-        public static float TrailInnerLow => 0.65f;
-        public static float TrailInnerHigh => 0.3f;           // only a charged blade uses it (unused here)
-        public static float TrailExpandBy => 0.8f;
-        public static float SwingTrailPixelSize => 2f;
-        public static int SwingTrailLifeTicks => 13;
-        public static float SwingTrailTailLifeScale => 0.45f;
-        public static int SwingTrailRails => 6;
-        public static float SwingTrailOpacity => 0.4f;
-        public static Color SwingTrailCore => new Color(255, 245, 215, 0);
-        public static Color SwingTrailMid => new Color(225, 190, 110, 0);
-        public static Color SwingTrailDeep => new Color(90, 120, 175, 0);
+        // ==== colors and light ====
         public static Color SparkColor => new Color(255, 215, 130);
         public static float SwingLight => 0.5f;
 
         // ==== the throw ====
         public static float ReleaseProgress => 0.33f;         // part of the strike's time when the copy leaves (0.33 = the blade crosses the aim)
         public static float ThrowSpeed => 14f;                // pixels per tick
-        public static int StraightTicks => 120;               // no gravity for this long
+        public static int StraightTicks => 20;               // no gravity for this long
         public static float Gravity => 0.35f;
         public static float MaxFallSpeed => 15f;
         public static float TumbleDegPerTick => 17f;
@@ -91,6 +78,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static int ShatterSparkCount => 8;
         public static float ShatterShake => 2f;
         public static float ThrownHitShake => 2f;
+
+        // ==== stuck in a block ====
+        public static float SinkPx => 12f;                    // how far the tip sinks into the block
+        public static float MinStickAngleDeg => 25f;          // a grazing hit is tipped into the surface at least this much
+        public static int VibrateTicks => 28;
+        public static float VibrateDeg => 13f;
+        public static float VibrateSpeed => 1.9f;             // radians of the shake cycle per tick
+        public static float VibrateJitterPx => 1f;
+        public static int StuckHoldTicks => 30;               // rests still after the rattle
+        public static int FadeTicks => 45;                    // then fades out over this long
+        public static float FadeDustChance => 0f;           // per tick while fading
+        public static int StickSparkCount => 5;
+        public static float StickShake => 1f;
 
         // ==== thrown trail ====
         public static int ThrownTrailLifeTicks => 16;

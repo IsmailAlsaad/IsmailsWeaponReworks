@@ -56,7 +56,41 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
             CameraShake.Punch(contact, FalconBladeTuning.ThrownHitShake, 8);
         }
 
-        // The blade breaks into pieces.
+        // The tip bites into a block. 'normal' points out of the block.
+        public static void Stick(Vector2 contact, Vector2 normal)
+        {
+            if (Main.dedServ)
+                return;
+            if (!TileSound.PlayHit((int)(contact.X / 16f), (int)(contact.Y / 16f)))
+                SoundEngine.PlaySound(SoundID.Dig, contact);
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.8f, Pitch = -0.2f }, contact);
+            CameraShake.Punch(contact, FalconBladeTuning.StickShake, 10);
+            MetalSparks.Burst(contact + normal * 3f, contact - normal * 16f, FalconBladeTuning.SparkColor, FalconBladeTuning.StickSparkCount);
+            for (int i = 0; i < 10; i++)
+            {
+                Vector2 velocity = normal * Main.rand.NextFloat(0.5f, 2f) + Main.rand.NextVector2Circular(2f, 2f);
+                Dust dust = Dust.NewDustPerfect(contact, DustID.Smoke, velocity, 80, default, 1.1f);
+                dust.noGravity = true;
+            }
+        }
+
+        public static void Rattle(Vector2 contact, float left)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.35f * left, Pitch = 0.5f, MaxInstances = 4 }, contact);
+        }
+
+        // A gold mote rising off the fading blade.
+        public static void Fade(Vector2 position)
+        {
+            if (Main.dedServ || Main.rand.NextFloat() >= FalconBladeTuning.FadeDustChance)
+                return;
+            Dust dust = Dust.NewDustPerfect(position, DustID.GoldFlame, new Vector2(0f, -Main.rand.NextFloat(0.3f, 1.2f)), 120, default, Main.rand.NextFloat(0.7f, 1.1f));
+            dust.noGravity = true;
+        }
+
+        // The blade breaks into pieces (for the third enemy hit, patch F2).
         public static void Shatter(Vector2 position, Vector2 direction)
         {
             if (Main.dedServ)
