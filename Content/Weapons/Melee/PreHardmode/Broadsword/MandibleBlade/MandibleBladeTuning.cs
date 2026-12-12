@@ -49,8 +49,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public int SnapImmuneTicks => 0;         // about 0.25 s of no damage after a snap that bit or hit a tile
 
         // ---- Shake (MB2) ----
-        public float ClackShake => 3f;
-        public float BiteShake => 3f;
+        public float ClackShake => 6f;
+        public float BiteShake => 6f;
 
         // ---- The flung enemy, as Common/ThrownNPC reads it (MB2) ----
         public int ThrowAiOffTicks => 30;

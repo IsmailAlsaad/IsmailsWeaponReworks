@@ -36,7 +36,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
 
         // ---------------- DURABILITY ----------------
         // Counted as the hit the player would have taken, before defense.
-        public virtual int DeflectCapacity => 80;           // deflected damage that breaks it
+        public virtual int DeflectCapacity => 120;           // deflected damage that breaks it
 
         public virtual int BrokenTicks => 300;              // broken: can't be used for this long
         public virtual float BreakShake => 6f;
