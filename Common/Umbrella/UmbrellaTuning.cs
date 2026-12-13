@@ -12,7 +12,7 @@ namespace IsmailsWeaponReworks.Common.Umbrella
     public class UmbrellaTuning
     {
         // ---------------- DAMAGE ----------------
-        public virtual float OpenDamageMult => 1f;          // the opening burst, times the item's damage
+        public virtual float OpenDamageMult => 0.7f;          // the opening burst, times the item's damage
         public virtual float OpenKnockbackMult => 2.5f;     // times the item's knockback
         public virtual float DeflectDamageMult => 2f;       // a deflected projectile: times the enemy projectile's own damage number
         public virtual float DeflectMinDamageMult => 1f;    // but never below this times the item's damage

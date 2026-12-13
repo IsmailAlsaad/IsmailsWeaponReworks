@@ -44,8 +44,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Zomb
         // ---- the throw's damage (all of it, in one place): the thrown enemy and what it hits take the impact damage; the grab itself never does ----
         public static float ImpactReferenceSpeed => 15f;    // pixels per tick: an impact at this speed does ImpactDamageMultiplier x the weapon's damage
         public static float ImpactMinSpeed => 5f;           // pixels per tick lost to a tile; less than this does nothing
-        public static float ImpactDamageMultiplier => 2f;   // scales with the speed lost
-        public static float ImpactMaxMultiplier => 4f;
+        public static float ImpactDamageMultiplier => 1f;   // scales with the speed lost
+        public static float ImpactMaxMultiplier => 2f;
         public static int ImpactCooldownTicks => 6;
         public static float ImpactShake => 4f;              // camera punch at an impact (scales with the speed)
         public static float CollisionMinSpeed => 3f;        // a thrown enemy slower than this hurts nothing it touches

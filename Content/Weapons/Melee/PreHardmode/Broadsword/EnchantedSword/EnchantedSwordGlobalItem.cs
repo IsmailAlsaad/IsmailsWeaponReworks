@@ -28,6 +28,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Ench
             item.UseSound = null;                 // the projectile plays its own sounds
             item.shoot = ProjectileID.None;       // the vanilla sword beam is gone
             item.shootSpeed = 0f;
+            item.damage = 13;
         }
 
         // The item is never "used": the held blade watches the button itself.

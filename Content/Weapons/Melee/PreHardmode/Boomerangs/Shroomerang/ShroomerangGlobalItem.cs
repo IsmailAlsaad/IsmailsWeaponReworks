@@ -24,6 +24,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Shro
             item.shoot = ModContent.ProjectileType<ShroomerangProjectile>();
             item.shootSpeed = ShroomerangTuning.ThrowSpeed;
             item.autoReuse = true;
+            item.damage = 15;
         }
 
         public override bool CanUseItem(Item item, Player player)

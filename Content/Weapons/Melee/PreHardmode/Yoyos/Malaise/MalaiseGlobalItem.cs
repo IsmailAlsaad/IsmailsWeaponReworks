@@ -11,7 +11,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.Malaise
     public class MalaiseGlobalItem : YoyoGlobalItem
     {
         protected override int YoyoItemType => ItemID.CorruptYoyo;
-
+        public override void SetDefaults(Item item)
+        {
+            base.SetDefaults(item);
+            item.damage = 14;
+        }
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
             tooltips.Add(new TooltipLine(Mod, "Malaise1", "Left click to perform Rock the Baby"));

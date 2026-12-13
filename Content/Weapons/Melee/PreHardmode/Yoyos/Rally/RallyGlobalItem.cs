@@ -11,7 +11,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.Rally
     public class RallyGlobalItem : YoyoGlobalItem
     {
         protected override int YoyoItemType => ItemID.Rally;
-
+        public override void SetDefaults(Item item)
+        {
+            base.SetDefaults(item);
+            item.damage = 14;
+        }
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
             tooltips.Add(new TooltipLine(Mod, "Rally1", "Left click to perform a Forward Pass"));

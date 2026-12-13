@@ -37,7 +37,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
         public int SandEveryTicks => 6;
 
         // ---- Damage and fling (MB2) ----
-        public float DamageMultiplier => 8f;      // everything between the jaws takes this x the weapon's damage
+        public float DamageMultiplier => 1f;      // everything between the jaws takes this x the weapon's damage
         public float FlingSpeed => 18f;           // px per tick along the aim, for an enemy with full knockback
         public float FlingLift => 2.5f;           // a little upward so they leave the floor
         public float FlingResistFloor => 0.35f;   // an enemy with very little knockback is still flung at least this fraction of FlingSpeed

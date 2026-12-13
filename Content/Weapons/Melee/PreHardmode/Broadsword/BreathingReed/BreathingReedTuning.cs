@@ -6,7 +6,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Brea
     public static class BreathingReedTuning
     {
         // ---- water bubbles ----
-        public static float BubbleDamageMult => 1f;     // times the reed's (vanilla) weapon damage
+        public static float BubbleDamageMult => 0.3f;     // times the reed's (vanilla) weapon damage
         public static float BubbleKnockback => 1f;
         public static int BubbleEveryTicks => 6;
         public static int MaxBubbles => 30;             // per player

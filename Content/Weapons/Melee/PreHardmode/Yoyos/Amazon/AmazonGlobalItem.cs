@@ -12,6 +12,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.Amazon
     {
         protected override int YoyoItemType => ItemID.JungleYoyo;
 
+        public override void SetDefaults(Item item)
+        {
+            base.SetDefaults(item);
+            item.damage = 14;
+        }
+
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
             tooltips.Add(new TooltipLine(Mod, "Amazon1", "Left click to perform a Forward Pass"));

@@ -11,7 +11,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.HiveFive
     public class HiveFiveGlobalItem : YoyoGlobalItem
     {
         protected override int YoyoItemType => ItemID.HiveFive;
-
+        public override void SetDefaults(Item item)
+        {
+            base.SetDefaults(item);
+            item.damage = 14;
+        }
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
             tooltips.RemoveAll(line => line.Mod == "Terraria" && line.Name.StartsWith("Tooltip"));

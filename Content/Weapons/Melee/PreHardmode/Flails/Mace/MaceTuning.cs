@@ -25,8 +25,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Mace
         public override int AfterimageTicks => 14;
 
         // ---- damage ----
-        public override float TierDamageMultiplier(int tier) { return Pick(tier, 1f, 1.7f, 2.6f); }
-        public override float SpecialPathDamageMultiplier => 0.7f;  // of the tier 3 damage, for the head's own hit before it explodes
+        public override float TierDamageMultiplier(int tier) { return Pick(tier, 1f, 1f, 1f); }
+        public override float SpecialPathDamageMultiplier => 2.5f;  // of the tier 3 damage, for the head's own hit before it explodes
         public float ShardDamageMultiplier => 0.8f;                 // of the tier 3 damage, for every hit of every shard
         public float ShardKnockbackMultiplier => 0.6f;              // of the head's knockback
 

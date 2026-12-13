@@ -11,7 +11,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.Artery
     public class ArteryGlobalItem : YoyoGlobalItem
     {
         protected override int YoyoItemType => ItemID.CrimsonYoyo;
-
+        public override void SetDefaults(Item item)
+        {
+            base.SetDefaults(item);
+            item.damage = 14;
+        }
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
             tooltips.Add(new TooltipLine(Mod, "Artery1", "Left click to perform Man on Trapeze"));

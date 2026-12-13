@@ -24,6 +24,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.IceB
             item.shoot = ModContent.ProjectileType<IceBoomerangProjectile>();
             item.shootSpeed = IceBoomerangTuning.ThrowSpeed;
             item.autoReuse = true;
+            item.damage = 14;
         }
 
         // Only one boomerang in flight: it counts as in flight until it has become a crystal.

@@ -157,7 +157,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Blad
         // ---- the spiny section stuck on the enemy ----
         public static int SegmentLifeTicks => 360;
         public static int SegmentFadeTicks => 24;      // the coil unwinds over the last ticks
-        public static int HitIntervalTicks => 12;      // damage tick of one section
+        public static int HitIntervalTicks => 20;      // damage tick of one section
         public static int PoisonTicks => 30;           // Poisoned is topped up to this on the damage ticks of a latched coil, so it lasts as long as a coil is on the enemy and about this long after the last one
         public static float SegmentDamageScale => 0.3f; // damage of one tick, as a fraction of the weapon's damage
         public static float SegmentMinLengthFactor => 0.7f; // a short section deals this times the scale ...

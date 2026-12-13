@@ -17,7 +17,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.FlamingM
         public override float MaxReach => 18f * 16f;
         public override float SpecialMinReach => 5f * 16f;  // the special's own range
         public override float SpecialMaxReach => 30f * 16f;
-        public override float SpecialPathDamageMultiplier => 0.7f;  // of the tier 3 damage, for every pass of the head during the special
+        public override float SpecialPathDamageMultiplier => 0.5f;  // of the tier 3 damage, for every pass of the head during the special
         public override int SpecialHangTicks => 0;                  // the head is never hidden: it is the one doing the hitting
         public override float RetractSpeed => 40f;
         public override int TrailLifeTicks => 10;

@@ -25,6 +25,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Frui
             item.shoot = ModContent.ProjectileType<FruitcakeChakramProjectile>();
             item.shootSpeed = FruitcakeChakramTuning.ThrowSpeed;
             item.autoReuse = true;
+            item.damage = 10;
         }
 
         public override bool CanUseItem(Item item, Player player)

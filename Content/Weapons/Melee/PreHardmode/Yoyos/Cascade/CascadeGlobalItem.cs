@@ -11,7 +11,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.Cascade
     public class CascadeGlobalItem : YoyoGlobalItem
     {
         protected override int YoyoItemType => ItemID.Cascade;
-
+        public override void SetDefaults(Item item)
+        {
+            base.SetDefaults(item);
+            item.damage = 14;
+        }
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
             tooltips.Add(new TooltipLine(Mod, "Cascade1", "Hold left click to Pop the Clutch"));

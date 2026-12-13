@@ -27,6 +27,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Ench
             item.shoot = ModContent.ProjectileType<EnchantedBoomerangProjectile>();
             item.shootSpeed = EnchantedBoomerangTuning.ThrowSpeed;
             item.autoReuse = true;
+            item.damage = 9;
         }
 
         public override bool AltFunctionUse(Item item, Player player)

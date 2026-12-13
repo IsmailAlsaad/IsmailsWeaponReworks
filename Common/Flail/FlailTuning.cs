@@ -21,7 +21,7 @@ namespace IsmailsWeaponReworks.Common.Flail
         public virtual int MinHalfTicks => 10;
 
         // ---- damage (locked in the moment the tier's charge completes) ----
-        public virtual float TierDamageMultiplier(int tier) { return Pick(tier, 1f, 1.7f, 2.6f); }
+        public virtual float TierDamageMultiplier(int tier) { return Pick(tier, 1f, 1f, 1f); }
         public virtual int HitCooldownTicks => 10;
         public virtual float SpinWhooshAngle => MathHelper.TwoPi;  // the spin sound plays once per this much rotation (radians; a full circle = once per lap)
         public virtual float SpinHitPeriodFraction => 0.85f;  // an enemy can be hit again after this fraction of one full circle (below 1 so the next pass never arrives early)

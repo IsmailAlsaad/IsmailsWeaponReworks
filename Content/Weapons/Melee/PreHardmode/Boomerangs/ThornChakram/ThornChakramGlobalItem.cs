@@ -25,6 +25,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Thor
             item.shoot = ModContent.ProjectileType<ThornChakramProjectile>();
             item.shootSpeed = ThornChakramTuning.ThrowSpeed;
             item.autoReuse = true;
+            item.damage = 15;
         }
 
         public override bool CanUseItem(Item item, Player player)

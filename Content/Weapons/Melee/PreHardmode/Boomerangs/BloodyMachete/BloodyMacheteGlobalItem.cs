@@ -28,6 +28,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Bloo
             item.autoReuse = true;
             item.channel = false;
             item.UseSound = null;
+            item.damage = 12;
         }
 
         public override bool CanUseItem(Item item, Player player)

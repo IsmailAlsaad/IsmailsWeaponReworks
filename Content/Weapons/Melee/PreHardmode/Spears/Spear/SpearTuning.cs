@@ -21,7 +21,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Spear
         public static int GapTicks => 0;         // extra pause between two thrusts
         public static float SpreadDeg => 12f;    // each thrust points up to this far off the cursor, leaning the other way each time
         public static int CooldownTicks => 30;   // after the burst
-        public static float DamageMultiplier => 0.8f; // per thrust (three thrusts per burst, so the burst stays near vanilla damage per second)
+        public static float DamageMultiplier => 1f; // per thrust (three thrusts per burst, so the burst stays near vanilla damage per second)
 
         public static ThrustChain Chain => new ThrustChain(
             new ThrustTimeline(WindupTicks, ThrustTicks, HoldTicks, RecoverTicks, PullBack, EasePower),

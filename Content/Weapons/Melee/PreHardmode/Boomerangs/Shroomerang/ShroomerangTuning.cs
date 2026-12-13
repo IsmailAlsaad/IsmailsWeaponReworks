@@ -45,7 +45,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Shro
 
         // ---- spore burst (the explosion) ----
         public static float BurstRadius => 80f;
-        public static float BurstDamageMultiplier => 0.8f; // of the boomerang's damage at the moment the mushroom was dropped
+        public static float BurstDamageMultiplier => 0.5f; // of the boomerang's damage at the moment the mushroom was dropped
         public static int BurstLifeTicks => 12;
 
         // ---- look ----

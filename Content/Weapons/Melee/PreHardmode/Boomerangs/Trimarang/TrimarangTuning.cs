@@ -42,7 +42,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Trim
 
         // ---- ethereal forms ----
         public static int HitsPerEthereal => 10;            // every 10th hit of the main boomerang
-        public static float EtherealDamageMultiplier => 0.7f;
+        public static float EtherealDamageMultiplier => 0.5f;
         public static int EtherealMaxAlive => 8;           // the oldest fizzles when a new one would be the 9th
         public static int EtherealHitsToExplode => 3;
         public static float EtherealLaunchSpeed => 11f;    // the impulse it is shot out with

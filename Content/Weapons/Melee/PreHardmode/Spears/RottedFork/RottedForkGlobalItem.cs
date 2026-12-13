@@ -33,6 +33,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.RottedFo
             item.channel = false;                 // the projectile watches the button itself (controlUseItem)
             item.autoReuse = true;                // hold the button to spin again as soon as the cooldown ends
             item.UseSound = null;                 // the projectile plays its own sounds
+            item.damage = 12;
         }
 
         public override bool AltFunctionUse(Item item, Player player)

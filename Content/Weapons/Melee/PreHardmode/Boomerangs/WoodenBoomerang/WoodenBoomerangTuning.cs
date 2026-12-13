@@ -24,7 +24,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Wood
         public static int AfterimageTicks => 10;          // how long an afterimage lasts (it keeps fading after the boomerang is gone)
 
         // ---- shards (it breaks in half on the first enemy or block it hits) ----
-        public static float ShardDamageMultiplier => 0.6f; // of the boomerang's damage, per hit
+        public static float ShardDamageMultiplier => 0.2f; // of the boomerang's damage, per hit
         public static int ShardMaxHits => 3;               // a shard breaks after this many hits
         public static int ShardLifeTicks => 100;           // how long they linger if nothing breaks them first (a bit under 2 s)
         public static int ShardHitCooldownTicks => 20;     // the same enemy can be hurt again after this long

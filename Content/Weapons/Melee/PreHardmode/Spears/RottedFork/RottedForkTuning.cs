@@ -20,7 +20,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.RottedFo
         public static int CooldownTicks => 12;           // after the spin ends, before the next one may start
 
         // ---- damage ----
-        public static float DamageMultiplier => 0.8f;    // per hit, times the item's damage (balance by damage per second)
+        public static float DamageMultiplier => 0.75f;    // per hit, times the item's damage (balance by damage per second)
         public static int HitCooldownTicks => 10;        // the same enemy can be hit again after this long
         public static float MinHitSpeed => 0.35f;        // the fork only hurts while it is at least this fast (fraction of full speed)
         public static float HitStart => 0f;              // where the spin hit line begins on the shaft: 0 = at the butt, 1 = only at the tip (fraction of the shaft)
@@ -34,7 +34,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.RottedFo
         // ---- the javelin (right click) ----
         public static float JavelinSpeed => 16f;            // pixels per tick (42 ticks = about 42 tiles)
         public static int JavelinLifeTicks => 42;           // the flight ends (in an explosion) after this long if nothing stops it
-        public static float JavelinDamageMultiplier => 2f;  // the pierce hit, times the item's damage
+        public static float JavelinDamageMultiplier => 0.5f;  // the pierce hit, times the item's damage
         public static float JavelinHitWidth => 20f;         // thickness of the hit line (pixels at scale 1)
         public static int JavelinCooldownTicks => 20;       // after the explosion, before the fork can be used again
         public static int MaxImpaled => 3;                  // enemies carried at once
@@ -43,7 +43,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.RottedFo
         public static float CarryFrontGap => 8f;            // from the tip to the front edge of the first impaled enemy
         public static float CarryGap => 4f;                 // between two impaled enemies
         public static float BlastRadius => 60f;            // the explosion at the tip hits every enemy this close
-        public static float BlastDamageMultiplier => 0.75f; // of the javelin hit's damage
+        public static float BlastDamageMultiplier => 0.5f; // of the javelin hit's damage
         public static float CarriedBlastMultiplier => 1.5f; // extra damage for each impaled enemy
         public static float BlastKnockback => 7f;
         public static float CarriedKnockback => 16f;        // speed (pixels per tick) an impaled enemy is flung at along the flight direction, times its knockback resistance factor

@@ -35,7 +35,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Wood
         public override bool Shoot(Item item, Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
             // Shoot only runs on the throwing player's own client; the projectile is then synced to everyone else.
-            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, 0f, WoodenBoomerangTuning.ThrowRange);
+            Projectile.NewProjectile(source, position, velocity, type, (int)(damage * 0.3f), knockback, player.whoAmI, 0f, WoodenBoomerangTuning.ThrowRange);
             return false;
         }
 

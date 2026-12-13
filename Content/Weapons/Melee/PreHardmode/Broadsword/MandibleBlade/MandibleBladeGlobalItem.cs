@@ -24,6 +24,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mand
             item.noMelee = true;
             item.noUseGraphic = true;
             item.UseSound = null;
+            item.damage = 43;
         }
 
         // The item is never "used". This is only asked for a real click (not on the UI).

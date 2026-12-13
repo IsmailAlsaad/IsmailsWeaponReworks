@@ -30,6 +30,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Blad
             item.noUseGraphic = true;             // the projectile draws the sword
             item.channel = false;
             item.UseSound = null;                 // the projectiles play their own sounds
+            item.damage = 8;
         }
 
         // The item is never "used": the held blade watches the button itself.

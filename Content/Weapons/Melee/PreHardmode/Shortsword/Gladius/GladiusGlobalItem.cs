@@ -31,6 +31,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Shortsword.Glad
             item.channel = false;
             item.autoReuse = true;                // hold the button to keep stabbing
             item.UseSound = null;                 // the projectile plays its own sounds
+            item.damage = 11;
         }
 
         // One burst at a time, and not during the cooldown after it.

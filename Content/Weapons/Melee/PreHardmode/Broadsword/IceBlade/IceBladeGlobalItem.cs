@@ -29,6 +29,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.IceB
             item.noUseGraphic = true;             // the projectile draws the blade
             item.channel = true;                  // player.channel tells the projectile when the button is released
             item.autoReuse = false;
+            item.damage = 12;
         }
 
         // One swing at a time.

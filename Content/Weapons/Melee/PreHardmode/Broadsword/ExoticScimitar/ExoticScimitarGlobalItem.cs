@@ -28,6 +28,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Exot
             item.channel = false;
             item.autoReuse = true;
             item.UseSound = null;
+            item.damage = 15;
         }
 
         public override bool CanUseItem(Item item, Player player)
