@@ -79,6 +79,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
         public static float BounceLift => 4f;                 // plus this much upward
         public static float BounceSpreadDeg => 20f;           // random turn either way
 
+        // ==== coming loose from a dead enemy ====
+        public static float LooseBackSpeed => 2f;             // back out, the way it came in
+        public static float LooseLift => 3f;                  // plus this much upward
+
         // ==== stuck in a block or latched in an enemy ====
         public static float SinkPx => 12f;                    // how far the tip sinks into the block
         public static float MinStickAngleDeg => 25f;          // a grazing hit is tipped into the surface at least this much

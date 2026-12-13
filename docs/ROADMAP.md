@@ -1999,7 +1999,7 @@ Next prompt for a new chat: "Exotic Scimitar (docs/ROADMAP.md section 39): E4 te
 
 Design (Ismail): left click swings up and down like the ore broadswords. The swing is animation only and hits nothing. At the apex of the swing the blade is thrown straight at the cursor, with no gravity for a while, then gravity returns and it tumbles down. A new blade grows from scale 0 to 1 in the hand, ready for the next swing. The thrown trail is the Rotted Fork javelin's, laid on the blade portion, so it spins with the blade.
 
-Design change (Ismail, 2026-12-13), REPLACES the bounce back to the player, the swing batting, the rethrow and all blade-on-blade collision: a blade bounces off one enemy and tumbles. The next enemy it touches it sticks into: it rattles there as it does in a block, damages that enemy once as it latches, then fades away.
+Design change (Ismail, 2026-12-13), REPLACES the bounce back to the player, the swing batting, the rethrow and all blade-on-blade collision: a blade bounces off one enemy and tumbles. The next enemy it touches it sticks into: it rattles there as it does in a block, damages that enemy once as it latches, then fades away. If that enemy dies before the fade ends, the blade tumbles on, touching nothing but blocks, until one takes it.
 
 Defaults (proposed, Ismail may change them):
 - Apex = the moment the blade crosses the aim line (`ReleaseProgress`).
@@ -2057,8 +2057,8 @@ F1c test: the swing never damages; the blade regrows before the next throw, also
 
 ### Patch F2c as built (2026-12-13, applied, untested)
 
-- No blade-on-blade collision. One enemy bounce, then `Latched` in the next enemy: rides on it behind its sprite, rattles, rests, fades (the `Vibrate*`, `StuckHoldTicks`, `FadeTicks`, `SinkPx` knobs shared with blocks). Fades at once if that enemy is gone.
+- No blade-on-blade collision. One enemy bounce, then `Latched` in the next enemy: rides on it behind its sprite, rattles, rests, fades (the `Vibrate*`, `StuckHoldTicks`, `FadeTicks`, `SinkPx` knobs shared with blocks). F2d (applied, untested): if that enemy is gone before the fade ends, the blade comes loose (`ai[1]` 2, `Loose*` knobs) and only blocks stop it.
 
-F2c test: bounce off the first enemy; latch into a second, moving one; one damage number at the latch; kill on the latch; a falling blade that never bounced only bounces; blocks as before; second player sees the same.
+F2c/F2d test: the enemy dies during the rattle, the rest and the fade (the blade tumbles on through other enemies and sticks in a block); bounce off the first enemy; latch into a second, moving one; one damage number at the latch; kill on the latch; a falling blade that never bounced only bounces; blocks as before; second player sees the same.
 
-Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2c test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
+Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2c and F2d test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
