@@ -9,7 +9,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Falc
     public static class FalconBladeTuning
     {
         // ==== DAMAGE ====
-        public static float ThrownDamageMultiplier => 1f;     // a thrown blade, of the item's damage
+        public static float ThrownDamageMultiplier => 0.5f;     // a thrown blade, of the item's damage
         public static float ThrownKnockbackMultiplier => 1f;
 
         // ==== THROWN HITBOX (does not change what you see) ====
