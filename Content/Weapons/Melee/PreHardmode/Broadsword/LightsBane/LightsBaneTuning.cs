@@ -18,7 +18,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Ligh
         public static bool ShowBladeDebug => false;   // true: a magenta square on the tip the hit test uses
 
         // ---- damage: everything that decides what a swing does to an enemy ----
-        public static float DamageMultiplier => 1f;     // of the item's damage (the speed is the reward for charging, so 1)
+        public static float DamageMultiplier => 0.9f;     // of the item's damage (the speed is the reward for charging, so 1)
         public static float KnockbackMultiplier => 1f;
         public static float HitLengthScale => 1.3f;     // how far the sword HITS along the blade, as a fraction of BladeLength (1.5 = 50% further). Does not change what you see
         public static float HitWidth => 18f;            // how thick the hit line is (pixels at scale 1; the line is that wide around the blade). Does not change what you see

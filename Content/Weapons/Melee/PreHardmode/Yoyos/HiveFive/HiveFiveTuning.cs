@@ -128,9 +128,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.HiveFive
 
         // ---- the bees of a charged Around the World (vanilla bees, sent out by the owner's client) ----
         public int BeeIntervalTicks => 6;                         // a bee leaves the yoyo this often while a charged spin flies
-        public int BeeMaxPerSpin => 24;                           // at most this many bees per spin
+        public int BeeMaxPerSpin => 12;                           // at most this many bees per spin
         public float BeeSpeed => 5f;                              // how fast a bee leaves the yoyo (it flies out and away from the player, then hunts)
-        public float BeeDamageFraction => 0.4f;                   // a bee's damage as a fraction of the yoyo's
+        public float BeeDamageFraction => 0.25f;                   // a bee's damage as a fraction of the yoyo's
         public float GiantBeeChance => 0.25f;                     // the chance that a bee is a giant bee ...
         public float GiantBeeDamageFraction => 0.7f;              // ... which hits harder
 

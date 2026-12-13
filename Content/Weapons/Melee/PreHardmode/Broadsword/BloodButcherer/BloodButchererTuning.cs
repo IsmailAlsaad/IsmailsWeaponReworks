@@ -26,7 +26,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bloo
         public static int ChompCount => 6;
         public static int ChompTicks => 6;            // one open-and-shut cycle: it opens over the first half and slams shut over the second (the closing is the only part that damages)
         public static float ChompOpenAmount => 0.7f;  // how far the jaws open in a chomp (1 = the full gape of the bite)
-        public static float ChompDamageMultiplier => 0.6f; // per close
+        public static float ChompDamageMultiplier => 1f; // per close
         public static float ChompShake => 2.5f;       // a small camera punch per close
         public static int RecoverTicks => 12;
         public static int DecideWaitTicks => 20;      // another machine waits this long for the owner's catch decision, then assumes a miss (real ticks, not scaled)

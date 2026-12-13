@@ -14,7 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.Malaise
         public override void SetDefaults(Item item)
         {
             base.SetDefaults(item);
-            item.damage = 14;
+            item.damage = 24;
         }
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {

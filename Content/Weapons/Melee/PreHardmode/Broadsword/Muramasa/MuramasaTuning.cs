@@ -84,10 +84,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Mura
         public static bool ShowBladeDebug => false;   // true: magenta square = the hit-test tip, green square = where the trail's outer edge is laid
 
         // ---- the draw window (patch 2): hold the button on a fully sheathed sword and draw a path with the cursor ----
-        public static int DrawWindowTicks => 25;       // how long the path can be drawn
+        public static int DrawWindowTicks => 35;       // how long the path can be drawn
         public static float DrawSampleSpacing => 6f;   // a new path point is only laid when the cursor moved this far (pixels)
         public static float DrawMinPathPixels => 32f;  // a path shorter than this (about 2 tiles) is a plain swing at the cursor instead
-        public static int DrawMaxStrokes => 8;         // the path is simplified into at most this many straight strokes
+        public static int DrawMaxStrokes => 16;         // the path is simplified into at most this many straight strokes
         public static float DrawSimplifyTolerance => 12f; // start tolerance of the simplification (pixels); it grows until the stroke limit holds
         public static float DrawLineWidth => 6f;       // thickness of the drawn path (pixels)
         public static float DrawRingMax => 22f;        // the time ring at the cursor: radius with the whole window left ...

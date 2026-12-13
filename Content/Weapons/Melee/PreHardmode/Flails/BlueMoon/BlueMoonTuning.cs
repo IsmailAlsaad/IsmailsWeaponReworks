@@ -17,7 +17,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.BlueMoon
         public override float SpinOmegaEnd(int tier) { return Pick(tier, 0.5f, 0.6f, 0.7f); }
         public override float SpecialMinReach => 6f * 16f;
         public override float SpecialMaxReach => 30f * 16f;
-        public override float SpecialPathDamageMultiplier => 0.7f;  // of the tier 3 damage, for every pass of the head during the special
+        public override float SpecialPathDamageMultiplier => 0.6f;  // of the tier 3 damage, for every pass of the head during the special
         public override int SpecialHangTicks => 0;                  // the head is never hidden: it is the one doing the hitting
         public override float RetractSpeed => 40f;
         public override int TrailLifeTicks => 16;
@@ -26,7 +26,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.BlueMoon
         public override float MaxReach => 30f * 16f;
 
         // ---- tier 3 special: six very fast throws of the regular arc, alternating the regular and the mirrored one ----
-        public int SpecialThrows => 6;
+        public int SpecialThrows => 10;
         public int SpecialThrowTicks => 10;              // one whole arc (out and back)
         public bool SpecialRetargets => true;            // each arc after the first aims at the cursor's position at that moment (false = all six use the release aim)
         public int SpecialHitCooldownTicks => 8;         // an enemy can be hit again by the next throw

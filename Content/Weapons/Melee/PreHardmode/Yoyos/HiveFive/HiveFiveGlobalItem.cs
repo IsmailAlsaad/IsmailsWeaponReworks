@@ -14,7 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Yoyos.HiveFive
         public override void SetDefaults(Item item)
         {
             base.SetDefaults(item);
-            item.damage = 14;
+            item.damage = 16;
         }
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {

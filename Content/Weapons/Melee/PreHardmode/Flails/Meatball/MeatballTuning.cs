@@ -52,7 +52,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Meatball
 
         // ---- the blood explosion ----
         public float BlastRadius => 140f;
-        public float BlastDamageMultiplier => 2.4f;      // of the tier 3 damage, once for every enemy in the circle
+        public float BlastDamageMultiplier => 4.5f;      // of the tier 3 damage, once for every enemy in the circle
         public float BlastKnockback => 6f;
         public int BleedTicks => 480;                    // 8 s of Bleeding
         public float ExplosionShake => 8f;

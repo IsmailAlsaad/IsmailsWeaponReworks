@@ -25,6 +25,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Volc
             item.noUseGraphic = true;             // the projectile draws the sword
             item.channel = false;
             item.UseSound = null;                 // the projectile plays its own sounds
+            item.damage = 30;
         }
 
         // The item is never "used": the held blade watches the button itself.

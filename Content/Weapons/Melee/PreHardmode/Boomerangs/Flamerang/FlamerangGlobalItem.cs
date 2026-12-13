@@ -24,6 +24,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Flam
             item.shoot = ModContent.ProjectileType<FlamerangProjectile>();
             item.shootSpeed = FlamerangTuning.ThrowSpeed;
             item.autoReuse = true;
+            item.useTime = 50;
+            item.useAnimation = 50;
+            item.damage = 20;
         }
 
         // Only one thrown boomerang at a time; the molten ones it turns into do not block the next throw.

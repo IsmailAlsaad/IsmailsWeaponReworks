@@ -21,11 +21,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Flam
 
         // ---- the fire explosion (end of range, and on an enemy or tile) ----
         public static float BlastRadius => 96f;
-        public static float BlastDamageMultiplier => 1f;   // of the boomerang's damage
+        public static float BlastDamageMultiplier => 0.6f;   // of the boomerang's damage
         public static int BlastLifeTicks => 8;
 
         // ---- molten boomerangs ----
-        public static float MoltenDamageMultiplier => 1f;
+        public static float MoltenDamageMultiplier => 1.5f;
         public static float MoltenArcSpeed => 20f;         // the sideways impulse of the two molten boomerangs from the open-space explosion
         public static float ReturnStartSpeed => 10f;        // the one from a contact explosion starts at this speed, straight at the player
         public static float ReturnAcceleration => 1.4f;      // pull toward the player's current position, per tick (BoomerangFlight.StepForceReturn)
@@ -47,7 +47,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Boomerangs.Flam
 
         // ---- obsidian shards (contact explosion only) ----
         public static int ShardCount => 3;
-        public static float ShardDamageMultiplier => 0.3f;
+        public static float ShardDamageMultiplier => 0.5f;
         public static float ShardMinSpeed => 4f;
         public static float ShardMaxSpeed => 9f;
         public static float ShardSpreadDeg => 70f;         // around straight up

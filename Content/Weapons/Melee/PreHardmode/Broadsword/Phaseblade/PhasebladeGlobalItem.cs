@@ -31,6 +31,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Phas
             item.channel = false;
             item.autoReuse = true;                // hold the button to keep swinging
             item.UseSound = null;                 // the projectile plays its own sounds
+            item.damage = 18;
         }
 
         public override bool AltFunctionUse(Item item, Player player)
