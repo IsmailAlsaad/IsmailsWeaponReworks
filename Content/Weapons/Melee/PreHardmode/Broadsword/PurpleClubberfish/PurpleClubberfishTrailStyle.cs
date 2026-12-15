@@ -10,6 +10,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
     public class PurpleClubberfishTrailStyle : SweepTrailStyle
     {
         public override int LifeTicks => PurpleClubberfishTuning.TrailLifeTicks;
+        public override int WidthRampTicks => PurpleClubberfishTuning.TrailRampTicks;
 
         public override Color GetColor(float across, float age)
         {

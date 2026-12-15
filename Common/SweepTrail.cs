@@ -14,6 +14,7 @@ namespace IsmailsWeaponReworks.Common
     {
         public virtual float Grid => 2f;
         public virtual int LifeTicks => 30;
+        public virtual int WidthRampTicks => 0;   // 0 = full width from the first sample; otherwise the width grows from 0 to full over this many ticks after the trail starts
         public virtual int Rails => 7;   // parallel pixel lines that fill the area between the outer and the inner edge
         public virtual float TaperFraction => 0f; // 0 = even width; otherwise the oldest samples narrow to a point, widening to full width this far (0 to 1) along the trail
         public virtual bool Smoothing => true;    // the fan's edges are smooth curves (like the Dark Lance strike); false = straight pieces
@@ -75,6 +76,8 @@ namespace IsmailsWeaponReworks.Common
         readonly List<Vector2> inners = new List<Vector2>();
         readonly List<int> births = new List<int>();
         readonly List<float> scales = new List<float>(); // per sample: how long it lives, as a fraction of Style.LifeTicks
+        readonly List<float> ramps = new List<float>();  // per sample: its width as a fraction of full (0 to 1), from Style.WidthRampTicks
+        float startTime = float.NaN;                     // when the first sample was laid (in ticks, with the sub-tick fraction)
         Vector2[] outerArray = new Vector2[0];
         Vector2[] innerArray = new Vector2[0];
         float[] expands = new float[0];
@@ -93,32 +96,39 @@ namespace IsmailsWeaponReworks.Common
         // 'along' (0..1) is where in the swing this sample is laid (0 = the start, 1 = the end). Only a TailFirst style uses it: the
         // sample then lives from Style.TailLifeScale (at 0) up to a full life (at 1), so the trailing end fades out first. A Uniform
         // style ignores it, so callers that do not care can leave the default.
-        public void Add(Vector2 outer, Vector2 inner, float along = 1f)
+        // 'subTick' (0..1) is where inside this tick the sample is laid, for a caller that lays several per tick (k / count). Only the width
+        // ramp (Style.WidthRampTicks) uses it: the first sample has width 0 and every later one grows linearly to full over the ramp.
+        public void Add(Vector2 outer, Vector2 inner, float along = 1f, float subTick = 0f)
         {
             float life = Style.Fade == SweepFade.TailFirst
                 ? MathHelper.Lerp(Style.TailLifeScale, 1f, MathHelper.Clamp(along, 0f, 1f))
                 : 1f;
+            float now = clock + subTick;
+            if (float.IsNaN(startTime))
+                startTime = now;
+            float ramp = Style.WidthRampTicks > 0 ? MathHelper.Clamp((now - startTime) / Style.WidthRampTicks, 0f, 1f) : 1f;
             outers.Add(outer);
             inners.Add(inner);
             births.Add(clock);
             scales.Add(MathHelper.Clamp(life, 0.05f, 1f));
+            ramps.Add(ramp);
         }
 
         // The usual swing sample, so a weapon does not write the same line again: 'length' is the blade (or streak) length; 'outer' and
         // 'inner' say where the two edges sit along it as fractions of that length (1 = the tip, 0 = the hand; outer above 1 reaches past
         // the tip). For a fan that opens up during the swing pass PixelFan.Expand(...) as 'inner'. 'along' as in Add.
-        public void AddBlade(Vector2 hand, Vector2 direction, float length, float outer, float inner, float along = 1f)
+        public void AddBlade(Vector2 hand, Vector2 direction, float length, float outer, float inner, float along = 1f, float subTick = 0f)
         {
-            Add(hand + direction * length * outer, hand + direction * length * inner, along);
+            Add(hand + direction * length * outer, hand + direction * length * inner, along, subTick);
         }
 
         // Same idea as AddBlade for a shaft given by its two end points instead of a hand and a direction (a javelin, a spear, a spinning
         // fork): 'outer' and 'inner' are fractions of the way from 'from' (the butt) to 'to' (the tip). No direction is computed, so a
         // shaft of length zero is harmless.
-        public void AddSegment(Vector2 from, Vector2 to, float outer, float inner, float along = 1f)
+        public void AddSegment(Vector2 from, Vector2 to, float outer, float inner, float along = 1f, float subTick = 0f)
         {
             Vector2 shaft = to - from;
-            Add(from + shaft * outer, from + shaft * inner, along);
+            Add(from + shaft * outer, from + shaft * inner, along, subTick);
         }
 
         public void Tick()
@@ -133,6 +143,7 @@ namespace IsmailsWeaponReworks.Common
                 inners.RemoveRange(0, expired);
                 births.RemoveRange(0, expired);
                 scales.RemoveRange(0, expired);
+                ramps.RemoveRange(0, expired);
             }
         }
 
@@ -156,7 +167,7 @@ namespace IsmailsWeaponReworks.Common
                 float along = i / (float)(count - 1);
                 outerArray[i] = outers[i];
                 innerArray[i] = inners[i];
-                expands[i] = taperFraction > 0f ? MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(along / taperFraction, 0f, 1f)) : 1f; // 0 at the oldest sample
+                expands[i] = (taperFraction > 0f ? MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(along / taperFraction, 0f, 1f)) : 1f) * ramps[i]; // taper: 0 at the oldest sample; ramp: 0 at the first sample laid
                 ages[i] = MathHelper.Clamp((clock - births[i]) / Math.Max(1f, Style.LifeTicks * scales[i]), 0f, 1f);
             }
 

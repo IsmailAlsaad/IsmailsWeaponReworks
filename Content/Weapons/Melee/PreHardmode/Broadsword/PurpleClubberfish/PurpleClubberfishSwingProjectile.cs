@@ -17,8 +17,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
     /// (then, when the button was let go, a short put-away). The fish is a spine: every point further from the hand copies the angle the
     /// handle had a little earlier, so the head drags and whips over. The same spine is used to draw, to hit, to test tiles and to lay the trail.
     /// The head touching a solid tile during the slam shakes the ground and bounces the fish back (once per swing).
+    /// A held button chains the next swing INSIDE this same projectile (it starts over, nothing is killed and respawned, so the fish is never missing).
+    /// After a tile impact the mouth opens at the top of the bounce and the owner sends one PurpleClubberfishBubbleProjectile out.
     /// MULTIPLAYER: the owner's client decides the click, the aim, the swing, the chained swing and the hits. ai[0] = aim, ai[1] = flags
-    /// (bit 0 the head has hit a tile, bit 1 this swing chains from the one before), ai[2] = the aim of the swing before; the melee speed and
+    /// (bit 0 the head has hit a tile, bit 1 this swing chains from the one before, bits 2 and up which swing of the chain this is: a change
+    /// tells the other machines to start over), ai[2] = the aim of the swing before; the melee speed and
     /// the point of the tile impact travel in SendExtraAI. Every machine runs the same pose functions; when the impact flag arrives each machine
     /// plays the shake, dust, sound and the bounce for itself. No custom packets.
     /// </summary>
@@ -30,6 +33,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         float PreviousAim => Projectile.ai[2];
         bool Impacted => ((int)Projectile.ai[1] & 1) != 0;
         bool Chained => ((int)Projectile.ai[1] & 2) != 0;
+        int SwingIndex => (int)Projectile.ai[1] >> 2;
         int Facing => Math.Cos(Aim) >= 0.0 ? 1 : -1;
         Player Owner => Main.player[Projectile.owner];
         bool IsOwner => Projectile.owner == Main.myPlayer;
@@ -50,6 +54,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         bool impactPlayed;
         bool hitSoundPlayed;
         bool endDecided;
+        bool burped;               // the burp at the top of the bounce has played (every machine); the owner has sent the bubble
+        Vector2 burpDirection;     // owner only: the club's direction reflected off the tile, the way the bubble leaves
+        int swingCount;            // the SwingIndex this machine is playing; a different one arriving means the owner started the next swing
         bool armFree;              // the put-away: the arm and the item pose have been handed back to the player
         Vector2 ownerFrom;
         Vector2 ownerTo;
@@ -86,16 +93,55 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             Projectile.ownerHitCheck = true;
         }
 
-        // Owner only. previousAim and chained are given by a swing that chains into the next one.
-        public static void Spawn(Player player, IEntitySource source, int damage, float knockback, float previousAim = float.NaN, bool chained = false)
+        // Owner only: the aim toward the cursor (mirrored in flipped gravity).
+        static float AimAt(Player player)
         {
             Vector2 toMouse = Main.MouseWorld - player.MountedCenter;
             float aim = toMouse.LengthSquared() > 1f ? toMouse.ToRotation() : (player.direction >= 0 ? 0f : MathHelper.Pi);
-            if (player.gravDir == -1f)
-                aim = -aim;
-            float before = float.IsNaN(previousAim) ? aim : previousAim;
+            return player.gravDir == -1f ? -aim : aim;
+        }
+
+        // Owner only: the first swing of a chain (the next ones restart inside this projectile, see Rechain).
+        public static void Spawn(Player player, IEntitySource source, int damage, float knockback)
+        {
+            float aim = AimAt(player);
             Projectile.NewProjectile(source, player.MountedCenter, Vector2.Zero, ModContent.ProjectileType<PurpleClubberfishSwingProjectile>(),
-                damage, knockback, player.whoAmI, aim, chained ? 2f : 0f, before);
+                damage, knockback, player.whoAmI, aim, 0f, aim);
+        }
+
+        // Owner: the button is still held at the end of a swing, so start the next one in this same projectile, straight from the hanging pose.
+        void Rechain(Player owner)
+        {
+            Projectile.ai[2] = Aim;
+            Projectile.ai[0] = AimAt(owner);
+            Projectile.ai[1] = (((SwingIndex + 1) & 0xFFF) << 2) | 2;
+            Projectile.damage = owner.GetWeaponDamage(owner.HeldItem);
+            Projectile.knockBack = owner.GetWeaponKnockback(owner.HeldItem, owner.HeldItem.knockBack);
+            speed = Math.Max(0.1f, owner.GetTotalAttackSpeed(DamageClass.Melee));
+            impactPoint = Vector2.Zero;
+            Projectile.netUpdate = true;
+            StartOver();
+        }
+
+        // Every machine: forget the swing before and begin the next one (the old trail keeps fading on its own).
+        void StartOver()
+        {
+            swingCount = SwingIndex;
+            if (trail != null)
+                DetachedTrails.Hand(trail);
+            trail = null;
+            time = 0f;
+            previousTime = 0f;
+            impactTime = -1f;
+            active = false;
+            slamAnnounced = false;
+            tileArmed = false;
+            impactPlayed = false;
+            hitSoundPlayed = false;
+            endDecided = false;
+            armFree = false;
+            burped = false;
+            Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
         }
 
         public override void OnSpawn(IEntitySource source)
@@ -287,17 +333,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 Projectile.Kill();
                 return;
             }
+            // Another machine: the owner started the next swing of the chain.
+            if (!IsOwner && SwingIndex != swingCount)
+                StartOver();
             if (time >= CycleEnd && !endDecided)
             {
                 endDecided = true;
-                // Still held: the owner starts the next swing in the same tick, straight from the hanging pose.
+                // Still held: the owner starts the next swing in this same tick, inside this same projectile, straight from the hanging pose.
                 if (IsOwner && CanHold(owner) && owner.controlUseItem && !owner.mouseInterface)
-                {
-                    Spawn(owner, Projectile.GetSource_FromThis(), owner.GetWeaponDamage(owner.HeldItem),
-                        owner.GetWeaponKnockback(owner.HeldItem, owner.HeldItem.knockBack), Aim, true);
-                    Projectile.Kill();
-                    return;
-                }
+                    Rechain(owner);
             }
             if (time >= CycleEnd + PurpleClubberfishTuning.PutAwayTicks)
             {
@@ -327,6 +371,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             BuildSpine(time, Vector2.Zero, ref spine);
             hitFrom = previousTime;
             hitTo = time;
+            UpdateBurp(owner);
 
             // The head keeps moving for LagTicks after the handle stops, so it can still hit for that long.
             active = impactTime < 0f && time >= HoldEnd && time < SlamEnd + PurpleClubberfishTuning.LagTicks && GrowAt(time) >= PurpleClubberfishTuning.MinHitSize;
@@ -420,6 +465,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                     continue; // the head started the slam inside a block (a low ceiling, a wall behind): not an impact
                 impactPoint = contact;
                 impactTime = MathHelper.Lerp(hitFrom, hitTo, fraction);
+                // The bubble leaves along the club's direction reflected off the surface, nudged outward so it does not pop on the tile.
+                Vector2 normal = SurfaceNormal(contact);
+                Vector2 club = (LagSpine.PointOn(sample, 1f) - LagSpine.PointOn(sample, PurpleClubberfishTuning.TileHitFromAlong)).SafeNormalize(normal);
+                Vector2 bounced = club - 2f * Vector2.Dot(club, normal) * normal;
+                burpDirection = (bounced + normal * PurpleClubberfishTuning.BurpOutward).SafeNormalize(normal);
                 Projectile.ai[1] = (int)Projectile.ai[1] | 1;
                 Projectile.netUpdate = true;
                 PlayImpact(contact);
@@ -455,6 +505,33 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             PurpleClubberfishFx.TileImpact(point, SurfaceNormal(point), (int)(point.X / 16f), (int)(point.Y / 16f));
         }
 
+        // ---- the burp ----
+
+        // The mouth is open from the top of the bounce through the hold (plus a little).
+        bool MouthOpen(float t)
+        {
+            float from = impactTime + PurpleClubberfishTuning.BounceTicks;
+            return impactTime >= 0f && t >= from && t < from + PurpleClubberfishTuning.BurpTicks + PurpleClubberfishTuning.MouthLingerTicks;
+        }
+
+        // Every machine plays the burp when the fish reaches the top of the bounce; only the owner sends the bubble (a synced projectile).
+        void UpdateBurp(Player owner)
+        {
+            if (burped || impactTime < 0f || spine.Length < 2 || time < impactTime + PurpleClubberfishTuning.BounceTicks)
+                return;
+            burped = true;
+            Vector2 tip = LagSpine.PointOn(spine, 1f);
+            Vector2 forward = (tip - LagSpine.PointOn(spine, 0.85f)).SafeNormalize(Vector2.UnitX * Facing);
+            Vector2 direction = IsOwner && burpDirection != Vector2.Zero ? burpDirection : forward;
+            Vector2 mouth = tip + forward * (PurpleClubberfishTuning.MouthForwardPx * Projectile.scale);
+            PurpleClubberfishFx.Burp(mouth, direction);
+            if (!IsOwner)
+                return;
+            int damage = Math.Max(1, (int)(Projectile.damage * PurpleClubberfishTuning.BlastDamageMultiplier));
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), mouth, direction * PurpleClubberfishTuning.BubbleSpeed,
+                ModContent.ProjectileType<PurpleClubberfishBubbleProjectile>(), damage, Projectile.knockBack * PurpleClubberfishTuning.BlastKnockbackMultiplier, Projectile.owner);
+        }
+
         // ---- trail and dust ----
 
         void StartTrail()
@@ -475,7 +552,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 float t = MathHelper.Lerp(previousTime, time, fraction);
                 Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
                 BuildSpine(t, shift, ref sample);
-                trail.Add(LagSpine.PointOn(sample, PurpleClubberfishTuning.TrailOuter), LagSpine.PointOn(sample, PurpleClubberfishTuning.TrailInner));
+                // A straight line from the base of the fish to the head tip (not the bent spine); 'fraction' feeds the width ramp.
+                trail.AddSegment(sample[0], sample[sample.Length - 1], PurpleClubberfishTuning.TrailOuter, PurpleClubberfishTuning.TrailInner, 1f, fraction);
             }
         }
 
@@ -573,7 +651,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
 
             float grow = GrowAt(previousTime);
             if (spine.Length >= 2 && grow > 0.02f)
-                PurpleClubberfishMesh.Draw(spine, spine.Length, Projectile.scale * grow, Facing * Owner.gravDir);
+                PurpleClubberfishMesh.Draw(spine, spine.Length, Projectile.scale * grow, Facing * Owner.gravDir, MouthOpen(previousTime));
 
             if (PurpleClubberfishTuning.ShowHitboxDebug)
                 DrawDebug();

@@ -2,6 +2,8 @@ Projectiles: {
 	TentacleSpikeSwingProjectile.DisplayName: Tentacle Spike
 	TentacleSpikeProjectile.DisplayName: Tentacle Spike
 	PurpleClubberfishSwingProjectile.DisplayName: Purple Clubberfish
+	PurpleClubberfishBubbleProjectile.DisplayName: Cursed Bubble
+	PurpleClubberfishBlastProjectile.DisplayName: Cursed Inferno Blast
 	MandibleBladeProjectile.DisplayName: Mandible Blade
 	ExoticScimitarSwingProjectile.DisplayName: Exotic Scimitar
 	ExoticScimitarIdleProjectile.DisplayName: Exotic Scimitar

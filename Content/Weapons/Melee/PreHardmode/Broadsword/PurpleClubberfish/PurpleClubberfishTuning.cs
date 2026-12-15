@@ -26,7 +26,7 @@
         public static int SlamTicks => 8;
         public static int RecoverTicks => 22;           // the fish eases back to hanging (a swing that hit nothing)
         public static int BounceTicks => 8;             // after a tile impact: the fish springs back off the tile
-        public static int BurpTicks => 10;              // ... holds at the top (the mouth opens and the bubble leaves here, in C2)
+        public static int BurpTicks => 10;              // ... holds at the top (the mouth is open and the bubble has just left)
         public static int BounceRecoverTicks => 16;     // ... and eases back to hanging
         public static int PutAwayTicks => 8;            // only when the button was let go: the fish shrinks away and the arm drops
         public static int ArmDropTicks => 6;            // the start of the put-away: the arm eases to hanging, then is the player's own again
@@ -76,5 +76,34 @@
         public static int TrailLifeTicks => 10;
         public static float TrailOpacity => 0.5f;
         public static float TrailWhiteAt => 0.7f;       // how far down the trail (0..1) the purple has turned fully white
+        public static int TrailRampTicks => 20;         // the trail starts as a point and widens to full over this many ticks (0 = full width at once; the shared default)
+
+        // ---- the burp: at the top of the bounce the mouth opens and one bubble leaves ----
+        public static int MouthLingerTicks => 6;        // the mouth stays open this long after the hold
+        public static float MouthForwardPx => 14f;      // the bubble starts this far past the head tip
+        public static float BurpOutward => 0.5f;        // how much of the surface normal is added to the reflected direction (keeps it off the tile)
+        public static float BubbleSpeed => 11f;
+        public static float BubbleDrag => 0.975f;       // the speed is multiplied by this every tick
+        public static float BubbleRise => 0.12f;        // the pull up per tick
+        public static int BubbleSafeTicks => 6;         // a tile touch is ignored this long after launch
+        public static int BubbleLifeTicks => 100;
+        public static int BubbleGrowTicks => 12;       // from BubbleStartScale to full size
+        public static float BubbleStartScale => 0.2f;
+        public static float BubbleScale => 1.1f;        // full size as a multiple of CursedBubble.png
+        public static float BubbleHitRadiusPx => 22f;   // an enemy this close to the center pops it (at full size)
+        public static float BubbleLaunchStretch => 0.6f;     // extra stretch at launch that settles ...
+        public static int BubbleLaunchSettleTicks => 14;     // ... over this many ticks
+        public static float BubbleStretchPerSpeed => 0.04f;  // stretch along the velocity per pixel/tick of speed
+        public static float BubbleStretchMax => 1.5f;
+        public static float BubbleWobble => 0.06f;
+        public static float BubbleWobbleSpeed => 0.35f;
+
+        // ---- the pop: a cursed inferno blast (damage numbers) ----
+        public static float BlastDamageMultiplier => 0.8f;   // of the swing's damage, once per enemy
+        public static float BlastKnockbackMultiplier => 0.5f;
+        public static float BlastRadiusPx => 70f;
+        public static int BlastHitTicks => 4;           // the blast can hurt for this long
+        public static int BlastCloudTicks => 70;        // the cloud of cursed flame dust lingers this long
+        public static int BlastDebuffTicks => 300;      // Cursed Inferno on every enemy hit
     }
 }

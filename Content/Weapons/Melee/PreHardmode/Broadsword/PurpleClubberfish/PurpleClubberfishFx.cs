@@ -101,5 +101,62 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             }
             CameraShake.Punch(point, PurpleClubberfishTuning.TileShake, PurpleClubberfishTuning.TileShakeFrames);
         }
+
+        // The burp: cursed flame puffs out of the mouth along 'direction'.
+        public static void Burp(Vector2 mouth, Vector2 direction)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item85 with { Volume = 0.8f, Pitch = -0.5f, PitchVariance = 0.1f }, mouth);
+            SoundEngine.PlaySound(SoundID.Item34 with { Volume = 0.5f, Pitch = -0.4f, PitchVariance = 0.1f }, mouth);
+            for (int i = 0; i < 16; i++)
+            {
+                Vector2 velocity = direction.RotatedByRandom(0.6) * Main.rand.NextFloat(1.5f, 6f);
+                Dust dust = Dust.NewDustPerfect(mouth, DustID.CursedTorch, velocity, 80, default, Main.rand.NextFloat(1.1f, 1.8f));
+                dust.noGravity = true;
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                Dust smoke = Dust.NewDustPerfect(mouth, DustID.Smoke, direction.RotatedByRandom(0.8) * Main.rand.NextFloat(0.5f, 2.5f), 120, new Color(110, 140, 60), Main.rand.NextFloat(1.1f, 1.8f));
+                smoke.noGravity = true;
+            }
+        }
+
+        // The bubble pops (every machine): a ring of cursed flame and a pop.
+        public static void Pop(Vector2 center)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item54 with { Volume = 0.9f, Pitch = -0.3f, PitchVariance = 0.1f }, center);
+            SoundEngine.PlaySound(SoundID.Item74 with { Volume = 0.6f, Pitch = -0.2f }, center);
+            for (int i = 0; i < 26; i++)
+            {
+                Vector2 velocity = (MathHelper.TwoPi * i / 26f).ToRotationVector2() * Main.rand.NextFloat(2f, 7f);
+                Dust dust = Dust.NewDustPerfect(center, DustID.CursedTorch, velocity, 60, default, Main.rand.NextFloat(1.3f, 2.2f));
+                dust.noGravity = true;
+            }
+        }
+
+        // The cloud: called every tick for the blast's life. 'life' runs 0 (just popped) to 1 (gone); it thins out as it ages.
+        public static void CloudTick(Vector2 center, float radius, float life)
+        {
+            if (Main.dedServ)
+                return;
+            int count = life < 0.5f ? 3 : 1;
+            for (int i = 0; i < count; i++)
+            {
+                if (Main.rand.NextFloat() < life)
+                    continue;
+                Vector2 spot = center + Main.rand.NextVector2Circular(radius * 0.8f, radius * 0.8f);
+                Dust dust = Dust.NewDustPerfect(spot, DustID.CursedTorch, new Vector2(Main.rand.NextFloat(-0.4f, 0.4f), Main.rand.NextFloat(-1.2f, -0.2f)), 70, default, Main.rand.NextFloat(1.3f, 2.2f));
+                dust.noGravity = true;
+            }
+            if (Main.rand.NextBool(3))
+            {
+                Vector2 spot = center + Main.rand.NextVector2Circular(radius * 0.7f, radius * 0.7f);
+                Dust smoke = Dust.NewDustPerfect(spot, DustID.Smoke, new Vector2(0f, -0.5f), 130, new Color(110, 150, 60), Main.rand.NextFloat(1.4f, 2.2f));
+                smoke.noGravity = true;
+            }
+        }
     }
 }
