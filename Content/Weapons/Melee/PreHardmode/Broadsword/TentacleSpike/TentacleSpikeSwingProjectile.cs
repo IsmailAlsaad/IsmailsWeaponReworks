@@ -61,15 +61,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         static int CycleEnd => DownStart + TentacleSpikeTuning.DownTicks;
         static int ShrinkStart => CycleEnd - TentacleSpikeTuning.ShrinkTicks;
 
-        static float Part(float t, int from, int length) => MathHelper.Clamp((t - from) / Math.Max(1, length), 0f, 1f);
-        static float Smooth(float x) => MathHelper.SmoothStep(0f, 1f, x);
-
-        // Speeds up evenly until 'peak', then slows evenly to a full stop.
-        static float Swing(float x, float peak)
-        {
-            peak = MathHelper.Clamp(peak, 0.05f, 0.95f);
-            return x < peak ? x * x / peak : 1f - (1f - x) * (1f - x) / (1f - peak);
-        }
+        // The easing helpers are Common/SwingMath (extracted when the Purple Clubberfish needed them).
+        static float Part(float t, int from, int length) => SwingMath.Part(t, from, length);
+        static float Smooth(float x) => SwingMath.Smooth(x);
+        static float Swing(float x, float peak) => SwingMath.Swing(x, peak);
 
         public override void SetDefaults()
         {
@@ -184,12 +179,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
 
         Vector2 ILagSpineSource.DirectionOf(float degrees, float t) => HeldSwordPose.BladeDirectionWorld(Owner, WorldOf(degrees, t));
 
-        static float PitchOf(float aim)
-        {
-            float local = MathHelper.WrapAngle(Math.Cos(aim) >= 0.0 ? aim : MathHelper.Pi - aim);
-            float max = MathHelper.ToRadians(TentacleSpikeTuning.AimTiltMaxDeg);
-            return MathHelper.Clamp(local, -max, max);
-        }
+        static float PitchOf(float aim) => SwingMath.PitchOf(aim, TentacleSpikeTuning.AimTiltMaxDeg);
 
         float Pitch(float t) => MathHelper.Lerp(PitchOf(PreviousAim), PitchOf(Aim), Smooth(Part(t, 0, TentacleSpikeTuning.GrowTicks)));
 

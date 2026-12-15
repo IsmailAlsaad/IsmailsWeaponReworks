@@ -1,0 +1,571 @@
+﻿using System;
+using System.IO;
+using IsmailsWeaponReworks.Common;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.Enums;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.PurpleClubberfish
+{
+    /// <summary>
+    /// One heavy swing of the Purple Clubberfish: a slow wind-up with the fish raised behind, a hold, a fast slam, a long recovery
+    /// (then, when the button was let go, a short put-away). The fish is a spine: every point further from the hand copies the angle the
+    /// handle had a little earlier, so the head drags and whips over. The same spine is used to draw, to hit, to test tiles and to lay the trail.
+    /// The head touching a solid tile during the slam freezes the swing briefly and shakes the ground (once per swing).
+    /// MULTIPLAYER: the owner's client decides the click, the aim, the swing, the chained swing and the hits. ai[0] = aim, ai[1] = flags
+    /// (bit 0 the head has hit a tile, bit 1 this swing chains from the one before), ai[2] = the aim of the swing before; the melee speed and
+    /// the point of the tile impact travel in SendExtraAI. Every machine runs the same pose functions; when the impact flag arrives each machine
+    /// plays the shake, dust, sound and hit stop for itself. No custom packets.
+    /// </summary>
+    public class PurpleClubberfishSwingProjectile : ModProjectile, ILagSpineSource
+    {
+        public override string Texture => "Terraria/Images/Item_" + ItemID.PurpleClubberfish;
+
+        float Aim => Projectile.ai[0];
+        float PreviousAim => Projectile.ai[2];
+        bool Impacted => ((int)Projectile.ai[1] & 1) != 0;
+        bool Chained => ((int)Projectile.ai[1] & 2) != 0;
+        int Facing => Math.Cos(Aim) >= 0.0 ? 1 : -1;
+        Player Owner => Main.player[Projectile.owner];
+        bool IsOwner => Projectile.owner == Main.myPlayer;
+
+        float speed = 1f;          // melee speed, captured at the spawn and synced
+        Vector2 impactPoint;       // where the head hit the tile, synced
+
+        // Per machine, never synced.
+        int ticks;
+        float time;
+        float previousTime;
+        float hitFrom;
+        float hitTo;
+        int stopLeft;              // ticks the swing is still frozen (hit stop)
+        bool active;               // the slam can hit now
+        bool slamAnnounced;
+        bool tileArmed;            // the head has been free of tiles once during the slam, so touching one now is a real impact
+        bool impactPlayed;
+        bool hitSoundPlayed;
+        bool endDecided;
+        bool armFree;              // the put-away: the arm and the item pose have been handed back to the player
+        Vector2 ownerFrom;
+        Vector2 ownerTo;
+        Vector2[] spine = Array.Empty<Vector2>();    // as posed this tick (drawn)
+        Vector2[] sample = Array.Empty<Vector2>();   // scratch for hits, tiles and the trail
+        SweepTrail trail;
+        readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
+
+        // ---- the timeline ----
+        static int WindEnd => PurpleClubberfishTuning.WindUpTicks;
+        static int HoldEnd => WindEnd + PurpleClubberfishTuning.HoldTicks;
+        static int SlamEnd => HoldEnd + PurpleClubberfishTuning.SlamTicks;
+        static int CycleEnd => SlamEnd + PurpleClubberfishTuning.RecoverTicks;
+
+        static float Part(float t, int from, int length) => SwingMath.Part(t, from, length);
+        static float Smooth(float x) => SwingMath.Smooth(x);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 40;
+            Projectile.height = 40;
+            Projectile.aiStyle = -1;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Melee;
+            Projectile.penetrate = -1;
+            Projectile.tileCollide = false;
+            Projectile.ignoreWater = true;
+            Projectile.timeLeft = 10000;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1; // once per swing; cleared when the slam starts
+            Projectile.ownerHitCheck = true;
+        }
+
+        // Owner only. previousAim and chained are given by a swing that chains into the next one.
+        public static void Spawn(Player player, IEntitySource source, int damage, float knockback, float previousAim = float.NaN, bool chained = false)
+        {
+            Vector2 toMouse = Main.MouseWorld - player.MountedCenter;
+            float aim = toMouse.LengthSquared() > 1f ? toMouse.ToRotation() : (player.direction >= 0 ? 0f : MathHelper.Pi);
+            if (player.gravDir == -1f)
+                aim = -aim;
+            float before = float.IsNaN(previousAim) ? aim : previousAim;
+            Projectile.NewProjectile(source, player.MountedCenter, Vector2.Zero, ModContent.ProjectileType<PurpleClubberfishSwingProjectile>(),
+                damage, knockback, player.whoAmI, aim, chained ? 2f : 0f, before);
+        }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Player owner = Owner;
+            speed = Math.Max(0.1f, owner.GetTotalAttackSpeed(DamageClass.Melee));
+            ApplyPose(owner);
+        }
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            writer.Write(speed);
+            writer.Write(impactPoint.X);
+            writer.Write(impactPoint.Y);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            speed = reader.ReadSingle();
+            impactPoint = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+        }
+
+        // ---- the pose functions ----
+
+        // The arm and the handle's angle (degrees, facing right) at swing time t.
+        static void PoseAt(float t, out float arm, out float blade)
+        {
+            float cockArm = PurpleClubberfishTuning.RaiseArmDeg + PurpleClubberfishTuning.CockDeg;
+            float cockBlade = PurpleClubberfishTuning.RaiseBladeDeg + PurpleClubberfishTuning.CockDeg;
+
+            if (t < WindEnd)
+            {
+                float p = Smooth(Part(t, 0, PurpleClubberfishTuning.WindUpTicks));
+                arm = MathHelper.Lerp(PurpleClubberfishTuning.RestArmDeg, PurpleClubberfishTuning.RaiseArmDeg, p);
+                blade = MathHelper.Lerp(PurpleClubberfishTuning.RestBladeDeg, PurpleClubberfishTuning.RaiseBladeDeg, p);
+            }
+            else if (t < HoldEnd)
+            {
+                float p = Smooth(Part(t, WindEnd, PurpleClubberfishTuning.HoldTicks));
+                arm = MathHelper.Lerp(PurpleClubberfishTuning.RaiseArmDeg, cockArm, p);
+                blade = MathHelper.Lerp(PurpleClubberfishTuning.RaiseBladeDeg, cockBlade, p);
+            }
+            else if (t < SlamEnd)
+            {
+                float p = SwingMath.Swing(Part(t, HoldEnd, PurpleClubberfishTuning.SlamTicks), PurpleClubberfishTuning.SlamPeak);
+                arm = MathHelper.Lerp(cockArm, PurpleClubberfishTuning.SlamArmDeg, p);
+                blade = MathHelper.Lerp(cockBlade, PurpleClubberfishTuning.SlamBladeDeg, p);
+            }
+            else
+            {
+                float p = Smooth(Part(t, SlamEnd, PurpleClubberfishTuning.RecoverTicks));
+                arm = MathHelper.Lerp(PurpleClubberfishTuning.SlamArmDeg, PurpleClubberfishTuning.RestArmDeg, p);
+                blade = MathHelper.Lerp(PurpleClubberfishTuning.SlamBladeDeg, PurpleClubberfishTuning.RestBladeDeg, p);
+            }
+        }
+
+        // 0 = not there, 1 = full size. The first swing pops the fish out of the hand; a chained one has it already; the put-away shrinks it.
+        float GrowAt(float t)
+        {
+            if (t < CycleEnd)
+            {
+                if (Chained)
+                    return 1f;
+                float x = Part(t, 0, PurpleClubberfishTuning.GrowTicks) - 1f;
+                return Math.Max(0f, 1f + 2.4f * x * x * x + 1.4f * x * x);
+            }
+            return 1f - Smooth(Part(t, CycleEnd, PurpleClubberfishTuning.PutAwayTicks));
+        }
+
+        // The bend is Common/LagSpine: each point of the spine copies the handle's angle from a moment earlier.
+        float ILagSpineSource.LagTicks => PurpleClubberfishTuning.LagTicks;
+        float ILagSpineSource.LagPower => PurpleClubberfishTuning.LagPower;
+        float ILagSpineSource.MaxBendDeg => PurpleClubberfishTuning.MaxBendDeg;
+        float ILagSpineSource.CurlDeg => PurpleClubberfishTuning.CurlDeg;
+
+        float ILagSpineSource.DraggedAngle(float past, float along)
+        {
+            PoseAt(past, out _, out float dragged);
+            return dragged;
+        }
+
+        Vector2 ILagSpineSource.DirectionOf(float degrees, float t) => HeldSwordPose.BladeDirectionWorld(Owner, WorldOf(degrees, t));
+
+        static float PitchOf(float aim) => SwingMath.PitchOf(aim, PurpleClubberfishTuning.AimTiltMaxDeg);
+
+        float Pitch(float t) => MathHelper.Lerp(PitchOf(PreviousAim), PitchOf(Aim), Smooth(Part(t, 0, PurpleClubberfishTuning.WindUpTicks)));
+
+        float WorldOf(float degrees, float t) => HeldSwordPose.ToWorld(Facing, MathHelper.ToRadians(degrees) + Pitch(t));
+
+        static int Points => Math.Max(4, PurpleClubberfishTuning.Segments) + 1;
+
+        // Fills 'points' with the spine at swing time t, with the owner shifted to where they were then.
+        void BuildSpine(float t, Vector2 shift, ref Vector2[] points)
+        {
+            int count = Points;
+            if (points.Length != count)
+                points = new Vector2[count];
+
+            PoseAt(t, out float arm, out float handle);
+            float grow = GrowAt(t);
+            float scale = Projectile.scale * grow;
+            float step = PurpleClubberfishMesh.SpineLength * scale / (count - 1);
+            Vector2 first = HeldSwordPose.BladeDirectionWorld(Owner, WorldOf(handle, t));
+            Vector2 start = HeldSwordPose.HandWorld(Owner, WorldOf(arm, t)) + shift - first * (PurpleClubberfishTuning.GripOffset * scale);
+            LagSpine.Build(this, t, start, step, handle, grow, ref points, count);
+        }
+
+        static bool CanHold(Player owner) => !owner.noItems && !owner.CCed && owner.HeldItem.type == ItemID.PurpleClubberfish;
+
+        // The put-away: ease the arm from the end of the recovery to hanging, then stop posing the player.
+        void DropArm(Player owner)
+        {
+            if (armFree)
+                return;
+            // Swapped away or stunned: the arm and itemAnimation belong to something else now, so don't write either.
+            if (!CanHold(owner))
+            {
+                armFree = true;
+                return;
+            }
+            int length = Math.Max(1, Math.Min(PurpleClubberfishTuning.ArmDropTicks, PurpleClubberfishTuning.PutAwayTicks));
+            float p = Part(time, CycleEnd, length);
+            PoseAt(CycleEnd, out float arm, out _);
+            float from = WorldOf(arm, CycleEnd);
+            float worldArm = from + MathHelper.WrapAngle(MathHelper.PiOver2 - from) * Smooth(p); // PiOver2 = hanging
+            owner.ChangeDir(Facing);
+            owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, worldArm - MathHelper.PiOver2);
+            Projectile.Center = HeldSwordPose.HandWorld(owner, worldArm);
+            armFree = p >= 1f;
+            // 0 ends the use pose. CanUseItem still blocks the next swing, because this projectile is alive until the put-away ends.
+            owner.itemAnimation = armFree ? 0 : 2;
+            owner.itemTime = armFree ? 0 : 2;
+        }
+
+        void ApplyPose(Player owner)
+        {
+            float t = Math.Min(time, CycleEnd);
+            PoseAt(t, out float arm, out _);
+            float worldArm = WorldOf(arm, t);
+            owner.ChangeDir(Facing);
+            owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, worldArm - MathHelper.PiOver2);
+            Projectile.Center = HeldSwordPose.HandWorld(owner, worldArm);
+            Projectile.spriteDirection = Facing;
+            Projectile.scale = PurpleClubberfishTuning.FishScale * owner.GetAdjustedItemScale(owner.HeldItem);
+            // Not the owner's heldProj on purpose: the mesh draws in the normal projectile pass, so the hand stays over the grip.
+            owner.itemAnimation = 2;
+            owner.itemTime = 2;
+        }
+
+        // ---- AI ----
+
+        public override void AI()
+        {
+            Player owner = Owner;
+            // During the put-away it stays alive whatever is held: it is what blocks the next swing, so swapping away and back can't skip it.
+            if (!owner.active || owner.dead || (time < CycleEnd && !CanHold(owner)))
+            {
+                Projectile.Kill();
+                return;
+            }
+            if (time >= CycleEnd && !endDecided)
+            {
+                endDecided = true;
+                // Still held: the owner starts the next swing in the same tick, straight from the hanging pose.
+                if (IsOwner && CanHold(owner) && owner.controlUseItem && !owner.mouseInterface)
+                {
+                    Spawn(owner, Projectile.GetSource_FromThis(), owner.GetWeaponDamage(owner.HeldItem),
+                        owner.GetWeaponKnockback(owner.HeldItem, owner.HeldItem.knockBack), Aim, true);
+                    Projectile.Kill();
+                    return;
+                }
+            }
+            if (time >= CycleEnd + PurpleClubberfishTuning.PutAwayTicks)
+            {
+                if (!armFree && CanHold(owner))
+                {
+                    owner.itemAnimation = 0;
+                    owner.itemTime = 0;
+                }
+                Projectile.Kill();
+                return;
+            }
+
+            if (ticks == 0)
+            {
+                ownerTo = owner.Center;
+                previousTime = time;
+                if (!Chained)
+                    PurpleClubberfishFx.PlayGrow(owner.Center);
+            }
+            ownerFrom = ownerTo;
+            ownerTo = owner.Center;
+
+            if (time < CycleEnd)
+                ApplyPose(owner);
+            else
+                DropArm(owner);
+            BuildSpine(time, Vector2.Zero, ref spine);
+            hitFrom = previousTime;
+            hitTo = time;
+
+            // The head keeps moving for LagTicks after the handle stops, so it can still hit for that long.
+            active = time >= HoldEnd && time < SlamEnd + PurpleClubberfishTuning.LagTicks && GrowAt(time) >= PurpleClubberfishTuning.MinHitSize;
+            if (active && !slamAnnounced)
+            {
+                slamAnnounced = true;
+                hitSoundPlayed = false;
+                Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
+                PurpleClubberfishFx.PlaySlam(owner.Center);
+                StartTrail();
+            }
+
+            if (active)
+            {
+                if (time != previousTime)
+                {
+                    LayTrail();
+                    FlingDust();
+                }
+                if (IsOwner)
+                    CheckTileContact();
+                else
+                    remoteHits.Update(Projectile, 1, HitEffects);
+            }
+            // Another machine's swing: the owner told us the head hit a tile.
+            if (!IsOwner && Impacted && !impactPlayed)
+                PlayImpact(impactPoint == Vector2.Zero ? spine[spine.Length - 1] : impactPoint);
+
+            trail?.Tick();
+            previousTime = time;
+            if (stopLeft > 0)
+                stopLeft--; // hit stop: the swing holds its pose
+            else
+                time += speed;
+            ticks++;
+        }
+
+        // ---- tiles ----
+
+        static bool SolidTile(int x, int y)
+        {
+            if (!WorldGen.InWorld(x, y, 10))
+                return false;
+            Tile tile = Main.tile[x, y];
+            return tile.HasTile && !tile.IsActuated && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType];
+        }
+
+        static bool SolidAt(Vector2 position) => SolidTile((int)(position.X / 16f), (int)(position.Y / 16f));
+
+        // The head part of the spine (TileHitFromAlong to the tip, a little wide) touches a solid tile; 'contact' is the point nearest the tip.
+        bool HeadTouchesTile(Vector2[] points, out Vector2 contact)
+        {
+            contact = default;
+            if (points.Length < 2)
+                return false;
+            int steps = Math.Max(2, PurpleClubberfishTuning.TileProbeSteps);
+            float radius = PurpleClubberfishTuning.TileHitRadius * Projectile.scale;
+            for (int s = 0; s <= steps; s++)
+            {
+                float along = MathHelper.Lerp(1f, PurpleClubberfishTuning.TileHitFromAlong, s / (float)steps);
+                Vector2 point = LagSpine.PointOn(points, along);
+                Vector2 tangent = (LagSpine.PointOn(points, along + 0.05f) - LagSpine.PointOn(points, along - 0.05f)).SafeNormalize(Vector2.UnitX);
+                Vector2 side = new Vector2(-tangent.Y, tangent.X) * radius;
+                if (SolidAt(point))
+                {
+                    contact = point;
+                    return true;
+                }
+                if (SolidAt(point + side))
+                {
+                    contact = point + side;
+                    return true;
+                }
+                if (SolidAt(point - side))
+                {
+                    contact = point - side;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Owner only: the slam's poses between last tick and now, so a thin tile is not skipped. Once per swing.
+        void CheckTileContact()
+        {
+            if (Impacted)
+                return;
+            int steps = Math.Max(1, PurpleClubberfishTuning.TileSweepSteps);
+            for (int s = 1; s <= steps; s++)
+            {
+                float fraction = s / (float)steps;
+                Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
+                BuildSpine(MathHelper.Lerp(hitFrom, hitTo, fraction), shift, ref sample);
+                if (!HeadTouchesTile(sample, out Vector2 contact))
+                {
+                    tileArmed = true;
+                    continue;
+                }
+                if (!tileArmed)
+                    continue; // the head started the slam inside a block (a low ceiling, a wall behind): not an impact
+                impactPoint = contact;
+                Projectile.ai[1] = (int)Projectile.ai[1] | 1;
+                Projectile.netUpdate = true;
+                PlayImpact(contact);
+                return;
+            }
+        }
+
+        // The open side of the surface at 'point': away from the solid tiles around it.
+        Vector2 SurfaceNormal(Vector2 point)
+        {
+            int cx = (int)(point.X / 16f);
+            int cy = (int)(point.Y / 16f);
+            Vector2 open = Vector2.Zero;
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                for (int dy = -2; dy <= 2; dy++)
+                {
+                    if ((dx != 0 || dy != 0) && !SolidTile(cx + dx, cy + dy))
+                        open += new Vector2(dx, dy);
+                }
+            }
+            return open.SafeNormalize(new Vector2(0f, -Owner.gravDir));
+        }
+
+        // Every machine, once per swing: the hit stop, the shake, the dust and the sound.
+        void PlayImpact(Vector2 point)
+        {
+            impactPlayed = true;
+            stopLeft = Math.Max(stopLeft, PurpleClubberfishTuning.TileHitStopTicks);
+            if (Main.dedServ)
+                return;
+            PurpleClubberfishFx.TileImpact(point, SurfaceNormal(point), (int)(point.X / 16f), (int)(point.Y / 16f));
+        }
+
+        // ---- trail and dust ----
+
+        void StartTrail()
+        {
+            if (Main.dedServ)
+                return;
+            trail = new SweepTrail(new PurpleClubberfishTrailStyle(), IsOwner);
+        }
+
+        void LayTrail()
+        {
+            if (Main.dedServ || trail == null)
+                return;
+            int samples = Math.Max(1, PurpleClubberfishTuning.TrailSamplesPerTick);
+            for (int k = 1; k <= samples; k++)
+            {
+                float fraction = k / (float)samples;
+                float t = MathHelper.Lerp(previousTime, time, fraction);
+                Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
+                BuildSpine(t, shift, ref sample);
+                trail.Add(LagSpine.PointOn(sample, PurpleClubberfishTuning.TrailOuter), LagSpine.PointOn(sample, PurpleClubberfishTuning.TrailInner));
+            }
+        }
+
+        // Dust off the head while it moves fast.
+        void FlingDust()
+        {
+            if (Main.dedServ || spine.Length < 2)
+                return;
+            BuildSpine(Math.Max(0f, previousTime), Vector2.Zero, ref sample);
+            Vector2 now = LagSpine.PointOn(spine, 1f);
+            Vector2 motion = now - LagSpine.PointOn(sample, 1f);
+            if (motion.Length() >= PurpleClubberfishTuning.FlingMinSpeed)
+                PurpleClubberfishFx.Fling(now, motion);
+        }
+
+        // ---- hits ----
+
+        public override bool? CanDamage()
+        {
+            return active ? (bool?)null : false;
+        }
+
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+        {
+            if (!active)
+                return false;
+            int steps = Math.Max(1, PurpleClubberfishTuning.SweepHitSteps);
+            for (int s = 1; s <= steps; s++)
+            {
+                float fraction = s / (float)steps;
+                Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
+                BuildSpine(MathHelper.Lerp(hitFrom, hitTo, fraction), shift, ref sample);
+                for (int i = 0; i < sample.Length - 1; i++)
+                {
+                    if ((i + 1f) / (sample.Length - 1) < PurpleClubberfishTuning.HitStart)
+                        continue;
+                    float point = 0f;
+                    if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), sample[i], sample[i + 1],
+                        PurpleClubberfishTuning.HitWidth * Projectile.scale, ref point))
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        public override void CutTiles()
+        {
+            if (!active || spine.Length < 2)
+                return;
+            DelegateMethods.tilecut_0 = TileCuttingContext.AttackProjectile;
+            for (int i = 0; i < spine.Length - 1; i++)
+                Utils.PlotTileLine(spine[i], spine[i + 1], PurpleClubberfishTuning.HitWidth, DelegateMethods.CutTiles);
+        }
+
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            modifiers.HitDirectionOverride = target.Center.X > Owner.Center.X ? 1 : -1;
+            modifiers.SourceDamage *= PurpleClubberfishTuning.SwingDamageMultiplier;
+        }
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            HitEffects(target);
+            // Vanilla's Confused: put on by the owner's client (the buff syncs itself).
+            if (IsOwner && Main.rand.NextFloat() < PurpleClubberfishTuning.ConfusedChance)
+            {
+                int seconds = Main.rand.Next(PurpleClubberfishTuning.ConfusedMinSeconds, PurpleClubberfishTuning.ConfusedMaxSeconds + 1);
+                target.AddBuff(BuffID.Confused, 60 * seconds);
+            }
+        }
+
+        // Runs on the owner (OnHitNPC) and on every other machine (RemoteHitTracker): the hit stop and the effects.
+        void HitEffects(NPC target)
+        {
+            stopLeft = Math.Max(stopLeft, PurpleClubberfishTuning.EnemyHitStopTicks);
+            if (Main.dedServ || spine.Length < 2)
+                return;
+            Vector2 contact = Contact.EntryPoint(spine[0], spine[spine.Length - 1], target.Hitbox);
+            Vector2 away = (target.Center - Owner.MountedCenter).SafeNormalize(Vector2.UnitX * Facing);
+            PurpleClubberfishFx.Hit(contact, away, !hitSoundPlayed);
+            hitSoundPlayed = true;
+        }
+
+        public override void OnKill(int timeLeft)
+        {
+            if (trail != null)
+                DetachedTrails.Hand(trail);
+            trail = null;
+        }
+
+        // ---- drawing ----
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            trail?.Draw();
+
+            float grow = GrowAt(previousTime);
+            if (spine.Length >= 2 && grow > 0.02f)
+                PurpleClubberfishMesh.Draw(spine, spine.Length, Projectile.scale * grow, Facing * Owner.gravDir);
+
+            if (PurpleClubberfishTuning.ShowHitboxDebug)
+                DrawDebug();
+            return false;
+        }
+
+        // ShowHitboxDebug: the spine as posed this tick. Magenta = the swing hit can hit, grey = can't, cyan = the part that tests tiles.
+        void DrawDebug()
+        {
+            Texture2D pixel = TextureAssets.MagicPixel.Value;
+            for (int i = 0; i < spine.Length - 1; i++)
+            {
+                bool head = (i + 1f) / (spine.Length - 1) >= PurpleClubberfishTuning.TileHitFromAlong;
+                Color color = head && active ? Color.Cyan : active ? Color.Magenta : Color.Gray;
+                Vector2 along = spine[i + 1] - spine[i];
+                Main.spriteBatch.Draw(pixel, spine[i] - Main.screenPosition, new Rectangle(0, 0, 1, 1), color, along.ToRotation(),
+                    new Vector2(0f, 0.5f), new Vector2(along.Length(), 2f), SpriteEffects.None, 0f);
+            }
+        }
+    }
+}

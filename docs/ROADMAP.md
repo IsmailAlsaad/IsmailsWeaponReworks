@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Purple Clubberfish (planned 2026-12-15, section 42; patch C0 applied, untested): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
+- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0 and C1 applied, untested; next is C2, the burp): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
 
 - [~] Tentacle Spike (section 41): T1 tested, passed; T2 (the 3 spikes) and T2b (all on one side, flip for the down swing) applied, untested; next is T3 (polish)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
@@ -2130,7 +2130,7 @@ T2 test: three spikes on the blade, both facings and flipped gravity; one hit gi
 
 Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T2 test results: <paste>. If they pass, implement patch T3 (polish)."
 
-## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0 applied, untested]
+## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0 and C1 applied, untested]
 
 Design (Ismail): the same lagging-tentacle trick as the Tentacle Spike, but heavy. The fish is a club that bends along a spine while swung (handle follows the hand, the head drags). It swings slowly and hits hard, and when it hits a tile the ground shakes and the fish burps a big cursed flame bubble out of its mouth. The bubble launches out, squashes and stretches along its velocity, and pops into a small cursed inferno cloud explosion.
 
@@ -2167,4 +2167,18 @@ Unverified names to check first if the build complains: `ItemID.PurpleClubberfis
 
 C0 test: the Tentacle Spike looks, swings, bends, hits and throws spikes exactly as before, both facings and flipped gravity, at normal and high melee speed; the bent mesh still draws with `Tentacle.png` and with the vanilla fallback; Build + Reload twice in a row and it still draws.
 
-Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C0 test results: <paste>. If they pass, implement patch C1 (heavy swing, bent fish, trail, hits, Confused, tile contact with shake). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."
+### C1 (applied, untested)
+
+- New in `Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/`: `PurpleClubberfishGlobalItem` (same shape as the Tentacle Spike's: a click spawns one swing projectile, nothing else swings), `PurpleClubberfishSwingProjectile`, `PurpleClubberfishTuning`, `PurpleClubberfishFx`, `PurpleClubberfishTrailStyle`, `PurpleClubberfishMesh` (owns the closed-mouth `BentSpriteMesh`, `ClosedMouthClubberFish.png`, vanilla item sprite until it exists). Localization: `PurpleClubberfishSwingProjectile.DisplayName`.
+- The swing (58 ticks at 1x): wind-up 22, hold 6, slam 8, recovery 22. The fish stays in the hand through the recovery and eases back to hanging. Holding the button chains the next swing at the end of the recovery, straight from the hanging pose (the fish does not pop out again; ai[1] bit 1 = chained). A tap ends with an 8 tick put-away: the arm drops and the fish shrinks, the next click is blocked until it ends.
+- The bend is `Common/LagSpine` with `LagTicks` 6, `MaxBendDeg` 95: the head hangs behind the raised pose and whips over during the slam. It can hit during the slam and for `LagTicks` after the hand stops.
+- Hits: sweep test of the head part of the spine (`HitStart` 0.3, `HitWidth` 30), one hit per enemy per swing, vanilla knockback, `SwingDamageMultiplier` 1. Confused: 50% for 1 to 3 seconds, owner's client only. An enemy hit freezes the swing for `EnemyHitStopTicks` (3) with a small shake.
+- Tile contact: the head part (`TileHitFromAlong` 0.55 to the tip, `TileHitRadius` wide) is tested against solid tiles (not platforms) on the poses between two ticks, once per swing, and only after the head has been free of tiles once during the slam (a swing started inside a low ceiling or next to a wall behind does not count as an impact). On contact: `TileHitStopTicks` (7) freeze, strong camera shake, a ring of dirt dust and smoke along the surface, purple glow dust, a heavy thud and the tile's own hit sound (`TileSound`). No burp yet.
+- Trail: one `SweepTrail` per swing from the head edge (`TrailOuter`) to `TrailInner`, purple turning white as it ages (`PurpleClubberfishTrailStyle`); purple dust flung off the head while it moves faster than `FlingMinSpeed`.
+- Multiplayer as designed: the owner's client decides the click, aim, chain, hits and the tile impact; ai[1] bit 0 = impact (plus `netUpdate`), the impact point and the melee speed travel in `SendExtraAI`; every machine plays the shake, dust, sound and hit stop itself. Other machines show enemy-hit effects through `RemoteHitTracker`. No custom packets.
+- Shared code extracted, by the second-weapon rule: `Common/SwingMath` (`Part`, `Smooth`, `Swing`, `PitchOf`). The Tentacle Spike now calls it through one-line wrappers, same numbers, no change in behavior. The arm drop was not extracted: it needs each weapon's own `WorldOf` and pose, so it is copied per weapon.
+- Not in C1: the open mouth, the bubble and the blast (C2). `TrailLagTicks` from the plan was not needed; `TrailLifeTicks` is how long the trail lives.
+
+C1 test: both facings, aim up / level / down, flipped gravity; slow raise, fast slam, long recovery, the arm drops and the player stands normally after it; the fish bends and drags, the handle stays in the hand; one hit per enemy per swing with knockback; Confused now and then; a swing into a tile freezes briefly and shakes the camera with dust; a swing started with the head inside a block does not shake; holding repeats with no pop, a tap does one swing and puts the fish away; melee speed buffs; item swap mid-swing and in the recovery; the debug overlay (`ShowHitboxDebug`) shows the swing hit and the tile contact; second player sees the same swing, the same impact and shake; the Tentacle Spike still swings exactly as before.
+
+Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C1 test results: <paste>. If they pass, implement patch C2 (open mouth, burp bubble with squash and stretch, pop, cursed inferno blast). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."
