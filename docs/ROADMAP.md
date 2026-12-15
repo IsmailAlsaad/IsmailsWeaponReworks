@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Tentacle Spike (section 41): patch T1 applied 2026-12-15, untested (bent blade, grow and shrink, down and up swing, narrow smooth trails); next is T2 (the 3 spikes)
+- [~] Tentacle Spike (section 41): T1 tested 2026-12-15, passed; T1b (up swing first, shrink as the down swing stops, one purple-to-white trail per spike) applied, untested; next is T2 (the 3 spikes)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
 
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
@@ -2064,9 +2064,9 @@ F2c/F2d test: the enemy dies during the rattle, the rest and the fade (the blade
 
 Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2c and F2d test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
 
-## 41. Tentacle Spike (vanilla `ItemID.TentacleSpike`, Broadsword) [T1 applied 2026-12-15, untested]
+## 41. Tentacle Spike (vanilla `ItemID.TentacleSpike`, Broadsword) [T1 tested 2026-12-15, passed; T1b applied, untested]
 
-Design (Ismail): a blade and 3 spikes on it. The blade (`Tentacle.png`, diagonal, 70x68) bends and drags while swung: the handle follows the hand, the tip is at full drag. Two heavy swings, down then up, then a pause. The tentacle grows in the hand when a cycle starts and shrinks when it ends. 2 or 3 narrow SMOOTH trails at random places along its length, not one full-length trail.
+Design (Ismail): a blade and 3 spikes on it. The blade (`Tentacle.png`, diagonal, 70x68) bends and drags while swung: the handle follows the hand, the tip is at full drag. Two heavy swings, UP then DOWN, with no pause (changed after T1). The tentacle grows in the hand as the up swing starts and shrinks while the down swing slows, reaching size 0 as the hand stops. One narrow smooth trail at each spike's place (purple at the start, white at the tail, built like the thrown Falcon Blade's); a trail stops when its spike is lost.
 
 Spikes (`Spike.png`, pointing up; T2): 3 ride along the tentacle, move and turn with it, never stretch. Any swing inserts at most 2, into different enemies. Each stuck spike deals damage over time. At most 2 spikes per enemy; an extra one bounces off and sticks into another enemy or a tile.
 
@@ -2080,4 +2080,11 @@ Patches: T1 blade, swings, trails. T2 spikes (attach, insert, damage over time, 
 
 T1 test: both facings, aim up / level / down, flipped gravity; the handle stays in the hand; no smearing or tearing at the sharpest bend; grows and shrinks each cycle; each swing hits a dummy once; holding repeats; a tap does one full cycle; melee speed buffs; item swap mid-swing; lighting in the dark; second player sees the same motion and trails.
 
-Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T1 test results: <paste>. If they pass, implement patch T2 (the spikes)."
+### T1b (after the T1 test, applied, untested)
+
+- Cycle: up swing (grows during its start), `TurnTicks` at the top, down swing (shrinks over its last `ShrinkTicks`). Held = the owner spawns the next cycle in the same tick.
+- Trails at `Spike1Along` to `Spike3Along`, `SpikeSidePx` off the middle. Lost spikes are bits in ai[1] (nothing sets them until T2); T2 draws `Spike.png` at the same spots (`SpikeSpot`).
+
+T1b test: up then down with no extra raise; size 0 exactly as the hand stops; holding repeats with no arm flicker or pop; turning the aim between cycles eases; a tap does one cycle; three trails, purple to white; each swing hits a dummy once; second player sees the same.
+
+Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T1b test results: <paste>. If they pass, implement patch T2 (the spikes)."

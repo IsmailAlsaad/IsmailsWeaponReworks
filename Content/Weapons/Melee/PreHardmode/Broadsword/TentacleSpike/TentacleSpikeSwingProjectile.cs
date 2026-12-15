@@ -13,10 +13,11 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.TentacleSpike
 {
     /// <summary>
-    /// One whole cycle of the Tentacle Spike: grow, down swing, rest, up swing, rest, shrink, empty hand.
+    /// One whole cycle of the Tentacle Spike: grow into the up swing, turn, down swing, shrinking to nothing as the hand stops.
     /// The tentacle is a spine: every point further from the hand copies the angle the handle had a little earlier, so it drags.
     /// The same spine is used to draw, to hit and to lay the trails.
-    /// MULTIPLAYER: the owner's client decides the click, the aim and the hits. ai[0] = aim; the melee speed travels in SendExtraAI.
+    /// MULTIPLAYER: the owner's client decides the click, the aim, the next cycle and the hits. ai[0] = aim, ai[1] = lost spikes (one bit
+    /// each), ai[2] = the aim of the cycle before; the melee speed travels in SendExtraAI.
     /// Every machine runs the same pose functions; no custom packets.
     /// </summary>
     public class TentacleSpikeSwingProjectile : ModProjectile
@@ -24,6 +25,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         public override string Texture => "Terraria/Images/Item_" + ItemID.TentacleSpike;
 
         float Aim => Projectile.ai[0];
+        float PreviousAim => Projectile.ai[2];
+        // Nothing loses a spike yet: the spikes patch sets these bits, and the trail of a lost spike stops.
+        bool HasSpike(int index) => ((int)Projectile.ai[1] & (1 << index)) == 0;
         int Facing => Math.Cos(Aim) >= 0.0 ? 1 : -1;
         Player Owner => Main.player[Projectile.owner];
         bool IsOwner => Projectile.owner == Main.myPlayer;
@@ -36,7 +40,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         float previousTime;
         float hitFrom;
         float hitTo;
-        int swing = -1;        // -1 nothing can be hit, 0 the down swing, 1 the up swing
+        int swing = -1;        // -1 nothing can be hit, 0 the up swing, 1 the down swing
         int announced = -1;    // the last swing that started
         bool shrinkAnnounced;
         bool hitSoundPlayed;
@@ -44,23 +48,24 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         Vector2 ownerTo;
         Vector2[] spine = Array.Empty<Vector2>();    // as posed this tick (drawn)
         Vector2[] sample = Array.Empty<Vector2>();   // scratch for hits and trails
-        SweepTrail[] trails = Array.Empty<SweepTrail>();
-        float[] trailSpots = Array.Empty<float>();
-        float[] trailWidths = Array.Empty<float>();
+        SweepTrail[] trails = Array.Empty<SweepTrail>();   // one per spike
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
 
         // ---- the timeline ----
-        static int DownStart => TentacleSpikeTuning.GrowTicks;
-        static int DownEnd => DownStart + TentacleSpikeTuning.DownTicks;
-        static int UpStart => DownEnd + TentacleSpikeTuning.DownHoldTicks;
-        static int UpEnd => UpStart + TentacleSpikeTuning.UpTicks;
-        static int ShrinkStart => UpEnd + TentacleSpikeTuning.UpHoldTicks;
-        static int ShrinkEnd => ShrinkStart + TentacleSpikeTuning.ShrinkTicks;
-        static int CycleEnd => ShrinkEnd + TentacleSpikeTuning.PauseTicks;
+        static int UpEnd => TentacleSpikeTuning.UpTicks;
+        static int DownStart => UpEnd + TentacleSpikeTuning.TurnTicks;
+        static int CycleEnd => DownStart + TentacleSpikeTuning.DownTicks;
+        static int ShrinkStart => CycleEnd - TentacleSpikeTuning.ShrinkTicks;
 
         static float Part(float t, int from, int length) => MathHelper.Clamp((t - from) / Math.Max(1, length), 0f, 1f);
         static float Smooth(float x) => MathHelper.SmoothStep(0f, 1f, x);
-        static float Heavy(float x) => Smooth(MathF.Pow(x, TentacleSpikeTuning.StrikeWeight));
+
+        // Speeds up evenly until 'peak', then slows evenly to a full stop.
+        static float Swing(float x, float peak)
+        {
+            peak = MathHelper.Clamp(peak, 0.05f, 0.95f);
+            return x < peak ? x * x / peak : 1f - (1f - x) * (1f - x) / (1f - peak);
+        }
 
         public override void SetDefaults()
         {
@@ -85,8 +90,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             float aim = toMouse.LengthSquared() > 1f ? toMouse.ToRotation() : (player.direction >= 0 ? 0f : MathHelper.Pi);
             if (player.gravDir == -1f)
                 aim = -aim;
+            // The cycle before, if this one chains from it, so the tilt eases over instead of snapping.
+            float before = aim;
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile other = Main.projectile[i];
+                if (other.active && other.owner == player.whoAmI && other.ModProjectile is TentacleSpikeSwingProjectile)
+                    before = other.ai[0];
+            }
             Projectile.NewProjectile(source, player.MountedCenter, Vector2.Zero, ModContent.ProjectileType<TentacleSpikeSwingProjectile>(),
-                damage, knockback, player.whoAmI, aim);
+                damage, knockback, player.whoAmI, aim, 0f, before);
         }
 
         public override void OnSpawn(IEntitySource source)
@@ -111,53 +124,33 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         // The arm and the handle's angle (degrees, facing right) at cycle time t.
         static void PoseAt(float t, out float arm, out float blade)
         {
-            float lowArm = TentacleSpikeTuning.LowArmDeg + TentacleSpikeTuning.LowDriftDeg;
-            float lowBlade = TentacleSpikeTuning.LowBladeDeg + TentacleSpikeTuning.LowDriftDeg;
             float topArm = TentacleSpikeTuning.TopArmDeg + TentacleSpikeTuning.TopDriftDeg;
             float topBlade = TentacleSpikeTuning.TopBladeDeg + TentacleSpikeTuning.TopDriftDeg;
 
-            if (t < DownStart)
+            if (t < UpEnd)
             {
-                float p = Smooth(Part(t, 0, TentacleSpikeTuning.GrowTicks));
-                arm = MathHelper.Lerp(TentacleSpikeTuning.ReadyArmDeg, TentacleSpikeTuning.RaisedArmDeg, p);
-                blade = MathHelper.Lerp(TentacleSpikeTuning.ReadyBladeDeg, TentacleSpikeTuning.RaisedBladeDeg, p);
+                float p = Swing(Part(t, 0, TentacleSpikeTuning.UpTicks), TentacleSpikeTuning.UpPeak);
+                arm = MathHelper.Lerp(TentacleSpikeTuning.LowArmDeg, TentacleSpikeTuning.TopArmDeg, p);
+                blade = MathHelper.Lerp(TentacleSpikeTuning.LowBladeDeg, TentacleSpikeTuning.TopBladeDeg, p);
             }
-            else if (t < DownEnd)
+            else if (t < DownStart)
             {
-                float p = Heavy(Part(t, DownStart, TentacleSpikeTuning.DownTicks));
-                arm = MathHelper.Lerp(TentacleSpikeTuning.RaisedArmDeg, TentacleSpikeTuning.LowArmDeg, p);
-                blade = MathHelper.Lerp(TentacleSpikeTuning.RaisedBladeDeg, TentacleSpikeTuning.LowBladeDeg, p);
-            }
-            else if (t < UpStart)
-            {
-                float p = Smooth(Part(t, DownEnd, TentacleSpikeTuning.DownHoldTicks));
-                arm = MathHelper.Lerp(TentacleSpikeTuning.LowArmDeg, lowArm, p);
-                blade = MathHelper.Lerp(TentacleSpikeTuning.LowBladeDeg, lowBlade, p);
-            }
-            else if (t < UpEnd)
-            {
-                float p = Heavy(Part(t, UpStart, TentacleSpikeTuning.UpTicks));
-                arm = MathHelper.Lerp(lowArm, TentacleSpikeTuning.TopArmDeg, p);
-                blade = MathHelper.Lerp(lowBlade, TentacleSpikeTuning.TopBladeDeg, p);
-            }
-            else if (t < ShrinkEnd)
-            {
-                float p = Smooth(Part(t, UpEnd, TentacleSpikeTuning.UpHoldTicks));
+                float p = Smooth(Part(t, UpEnd, TentacleSpikeTuning.TurnTicks));
                 arm = MathHelper.Lerp(TentacleSpikeTuning.TopArmDeg, topArm, p);
                 blade = MathHelper.Lerp(TentacleSpikeTuning.TopBladeDeg, topBlade, p);
             }
             else
             {
-                float p = Smooth(Part(t, ShrinkEnd, TentacleSpikeTuning.PauseTicks));
-                arm = MathHelper.Lerp(topArm, TentacleSpikeTuning.ReadyArmDeg, p);
-                blade = MathHelper.Lerp(topBlade, TentacleSpikeTuning.ReadyBladeDeg, p);
+                float p = Swing(Part(t, DownStart, TentacleSpikeTuning.DownTicks), TentacleSpikeTuning.DownPeak);
+                arm = MathHelper.Lerp(topArm, TentacleSpikeTuning.LowArmDeg, p);
+                blade = MathHelper.Lerp(topBlade, TentacleSpikeTuning.LowBladeDeg, p);
             }
         }
 
-        // 0 = not there, 1 = full size. Pops a little past 1 when it finishes growing.
+        // 0 = not there, 1 = full size. Pops a little past 1 when it finishes growing; reaches 0 when the cycle ends.
         static float GrowAt(float t)
         {
-            if (t < DownStart)
+            if (t < ShrinkStart)
             {
                 float x = Part(t, 0, TentacleSpikeTuning.GrowTicks) - 1f;
                 return Math.Max(0f, 1f + 2.4f * x * x * x + 1.4f * x * x);
@@ -177,19 +170,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         {
             float past = Math.Max(0f, t - TentacleSpikeTuning.LagTicks * MathF.Pow(along, TentacleSpikeTuning.LagPower));
             PoseAt(past, out _, out float dragged);
-            dragged += (Whip(past, DownEnd, 1f) + Whip(past, UpEnd, -1f)) * along;
+            dragged += Whip(past, UpEnd, -1f) * along; // no flick after the down swing: it is shrinking there
             float max = TentacleSpikeTuning.MaxBendDeg;
             float bend = MathHelper.Clamp(dragged - handle, -max, max);
             return handle + bend + TentacleSpikeTuning.CurlDeg * along * Math.Max(0f, 1f - grow);
         }
 
-        float Pitch(float t)
+        static float PitchOf(float aim)
         {
-            float local = MathHelper.WrapAngle(Facing == 1 ? Aim : MathHelper.Pi - Aim);
+            float local = MathHelper.WrapAngle(Math.Cos(aim) >= 0.0 ? aim : MathHelper.Pi - aim);
             float max = MathHelper.ToRadians(TentacleSpikeTuning.AimTiltMaxDeg);
-            float weight = Smooth(Part(t, 0, TentacleSpikeTuning.GrowTicks)) * (1f - Smooth(Part(t, ShrinkEnd, TentacleSpikeTuning.PauseTicks)));
-            return MathHelper.Clamp(local, -max, max) * weight;
+            return MathHelper.Clamp(local, -max, max);
         }
+
+        float Pitch(float t) => MathHelper.Lerp(PitchOf(PreviousAim), PitchOf(Aim), Smooth(Part(t, 0, TentacleSpikeTuning.GrowTicks)));
 
         float WorldOf(float degrees, float t) => HeldSwordPose.ToWorld(Facing, MathHelper.ToRadians(degrees) + Pitch(t));
 
@@ -250,8 +244,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             }
             if (time >= CycleEnd)
             {
-                owner.itemAnimation = 0;
-                owner.itemTime = 0;
+                // Held: the owner starts the next cycle in the same tick, so the arm never flashes back to the default pose.
+                if (IsOwner && owner.controlUseItem && !owner.mouseInterface)
+                {
+                    Spawn(owner, Projectile.GetSource_FromThis(), owner.GetWeaponDamage(owner.HeldItem),
+                        owner.GetWeaponKnockback(owner.HeldItem, owner.HeldItem.knockBack));
+                }
+                else
+                {
+                    owner.itemAnimation = 0;
+                    owner.itemTime = 0;
+                }
                 Projectile.Kill();
                 return;
             }
@@ -272,16 +275,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
 
             // The tip keeps moving for LagTicks after the handle stops, so it can still hit for that long.
             float tail = TentacleSpikeTuning.LagTicks;
-            swing = time >= DownStart && time < DownEnd + tail ? 0
-                : time >= UpStart && time < UpEnd + tail ? 1
+            swing = GrowAt(time) < TentacleSpikeTuning.MinHitSize ? -1
+                : time >= DownStart ? 1
+                : time < UpEnd + tail ? 0
                 : -1;
             if (swing >= 0 && swing != announced)
             {
                 announced = swing;
                 hitSoundPlayed = false;
                 Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
-                TentacleSpikeFx.PlaySwing(owner.Center, swing == 0);
-                StartTrails(swing);
+                TentacleSpikeFx.PlaySwing(owner.Center, swing == 1);
+                StartTrails();
             }
             if (!shrinkAnnounced && time >= ShrinkStart)
             {
@@ -308,27 +312,32 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
 
         // ---- trails ----
 
-        // New random spots every swing, one per slice of the range so they never sit on each other. Seeded, so every machine picks the same.
-        void StartTrails(int which)
+        static float SpikeAlong(int index) => index switch
+        {
+            0 => TentacleSpikeTuning.Spike1Along,
+            1 => TentacleSpikeTuning.Spike2Along,
+            _ => TentacleSpikeTuning.Spike3Along
+        };
+
+        // Where spike 'index' sits on the spine, and the tentacle's direction there.
+        Vector2 SpikeSpot(Vector2[] points, int index, out Vector2 tangent)
+        {
+            float along = SpikeAlong(index);
+            tangent = (PointOn(points, along + 0.05f) - PointOn(points, along - 0.05f)).SafeNormalize(Vector2.UnitX);
+            float side = (index % 2 == 0 ? 1f : -1f) * Facing * Owner.gravDir;
+            return PointOn(points, along) + new Vector2(-tangent.Y, tangent.X) * (side * TentacleSpikeTuning.SpikeSidePx * Projectile.scale);
+        }
+
+        // A fresh trail per spike for every swing; the old ones keep fading on their own.
+        void StartTrails()
         {
             if (Main.dedServ)
                 return;
             foreach (SweepTrail old in trails)
                 DetachedTrails.Hand(old);
-
-            Random random = new Random(Projectile.identity * 397 + Projectile.owner * 31 + (int)(Aim * 1000f) + which);
-            int min = Math.Max(1, TentacleSpikeTuning.TrailMinCount);
-            int count = random.Next(min, Math.Max(min, TentacleSpikeTuning.TrailMaxCount) + 1);
-            trails = new SweepTrail[count];
-            trailSpots = new float[count];
-            trailWidths = new float[count];
-            float slice = (TentacleSpikeTuning.TrailTo - TentacleSpikeTuning.TrailFrom) / count;
-            for (int i = 0; i < count; i++)
-            {
+            trails = new SweepTrail[3];
+            for (int i = 0; i < trails.Length; i++)
                 trails[i] = new SweepTrail(new TentacleSpikeTrailStyle(), IsOwner);
-                trailSpots[i] = TentacleSpikeTuning.TrailFrom + slice * (i + 0.2f + 0.6f * (float)random.NextDouble());
-                trailWidths[i] = MathHelper.Lerp(TentacleSpikeTuning.TrailMinWidthPx, TentacleSpikeTuning.TrailMaxWidthPx, (float)random.NextDouble());
-            }
         }
 
         void LayTrails()
@@ -336,20 +345,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             if (Main.dedServ || trails.Length == 0)
                 return;
             int samples = Math.Max(1, TentacleSpikeTuning.TrailSamplesPerTick);
-            float length = Math.Max(1f, TentacleSpikeMesh.SpineLength * Projectile.scale);
-            float begin = swing == 0 ? DownStart : UpStart;
+            float begin = swing == 0 ? 0f : DownStart;
             for (int k = 1; k <= samples; k++)
             {
                 float fraction = k / (float)samples;
                 float t = MathHelper.Lerp(previousTime, time, fraction);
-                if (t < begin)
+                if (t < begin || GrowAt(t) < TentacleSpikeTuning.MinHitSize)
                     continue;
                 Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
                 BuildSpine(t, shift, ref sample);
+                float half = TentacleSpikeTuning.TrailWidthPx * 0.5f * GrowAt(t);
                 for (int i = 0; i < trails.Length; i++)
                 {
-                    float half = trailWidths[i] * 0.5f / length;
-                    trails[i].Add(PointOn(sample, trailSpots[i] + half), PointOn(sample, trailSpots[i] - half));
+                    if (!HasSpike(i))
+                        continue;
+                    Vector2 spot = SpikeSpot(sample, i, out Vector2 tangent);
+                    trails[i].Add(spot + tangent * half, spot - tangent * half);
                 }
             }
         }

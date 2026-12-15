@@ -11,12 +11,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
     {
         public static void PlayGrow(Vector2 position)
         {
-            SoundEngine.PlaySound(SoundID.NPCDeath13 with { Volume = 0.35f, Pitch = 0.4f, PitchVariance = 0.15f }, position);
+            SoundEngine.PlaySound(SoundID.NPCDeath13 with { Volume = 0.35f, Pitch = 0f, PitchVariance = 0.3f }, position);
         }
 
         public static void PlayShrink(Vector2 position)
         {
-            SoundEngine.PlaySound(SoundID.NPCDeath13 with { Volume = 0.25f, Pitch = -0.1f, PitchVariance = 0.15f }, position);
+            //SoundEngine.PlaySound(SoundID.NPCDeath13 with { Volume = 0.25f, Pitch = -0.1f, PitchVariance = 0.15f }, position);
         }
 
         public static void PlaySwing(Vector2 position, bool down)

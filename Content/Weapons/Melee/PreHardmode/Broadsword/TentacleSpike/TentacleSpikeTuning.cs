@@ -8,27 +8,22 @@
     public static class TentacleSpikeTuning
     {
         // ---- poses ----
-        public static float ReadyArmDeg => 50f;        // where the cycle starts and ends
-        public static float ReadyBladeDeg => 20f;
-        public static float RaisedArmDeg => -130f;     // wound up, before the down swing
-        public static float RaisedBladeDeg => -145f;
-        public static float LowArmDeg => 55f;          // end of the down swing
+        public static float LowArmDeg => 55f;          // where the cycle starts (before the up swing) and ends (after the down swing)
         public static float LowBladeDeg => 70f;
-        public static float LowDriftDeg => 8f;         // how much further it sags while it rests there
         public static float TopArmDeg => -120f;        // end of the up swing
         public static float TopBladeDeg => -130f;
-        public static float TopDriftDeg => -8f;
+        public static float TopDriftDeg => -8f;        // how much further it goes while it turns round
         public static float AimTiltMaxDeg => 50f;      // how far the swings tilt toward the cursor
 
-        // ---- timing ----
-        public static int GrowTicks => 14;             // grows in the hand while it winds up
-        public static int DownTicks => 14;
-        public static int DownHoldTicks => 9;
-        public static int UpTicks => 14;
-        public static int UpHoldTicks => 8;
-        public static int ShrinkTicks => 10;
-        public static int PauseTicks => 16;            // empty hand before the next cycle
-        public static float StrikeWeight => 1.6f;      // 1 = even ease; higher = slower start and a harder finish (heavier)
+        // ---- timing: up swing, a short turn, down swing ----
+        public static int GrowTicks => 9;              // grows in the hand during the start of the up swing
+        public static int UpTicks => 18;
+        public static int TurnTicks => 4;              // at the top
+        public static int DownTicks => 24;             // includes the hand slowing to a stop
+        public static int ShrinkTicks => 11;           // the last ticks of the down swing: size 0 as the hand stops
+        public static float UpPeak => 0.65f;           // when in the swing the hand is fastest (0..1): higher = heavier start, harder stop
+        public static float DownPeak => 0.5f;          // lower = a longer slow-down at the end
+        public static float MinHitSize => 0.25f;       // smaller than this it can't hit
 
         // ---- the bend ----
         public static float LagTicks => 6f;            // how far behind the handle the tip is
@@ -48,18 +43,18 @@
         public static float SwingDamageMultiplier => 1f;
         public static bool ShowHitboxDebug => false;
 
-        // ---- trails: a few narrow ones at random spots ----
-        public static int TrailMinCount => 2;
-        public static int TrailMaxCount => 3;
-        public static float TrailFrom => 0.3f;         // the spots are picked between these (0 = hand, 1 = tip)
-        public static float TrailTo => 0.97f;
-        public static float TrailMinWidthPx => 4f;
-        public static float TrailMaxWidthPx => 10f;
+        // ---- where the 3 spikes sit (the spikes themselves come with the next patch) ----
+        public static float Spike1Along => 0.5f;       // 0 = hand, 1 = tip
+        public static float Spike2Along => 0.7f;
+        public static float Spike3Along => 0.9f;
+        public static float SpikeSidePx => 7f;         // how far from the middle of the tentacle, alternating sides
+
+        // ---- one trail per spike, in the look of the thrown Falcon Blade's ----
+        public static float TrailWidthPx => 10f;
         public static int TrailSamplesPerTick => 6;
-        public static int TrailLifeTicks => 11;
-        public static float TrailOpacity => 0.8f;
-        public static float TrailTaper => 0.5f;        // how much of the trail narrows toward its old end
-        public static float TrailFeatherPx => 2f;
+        public static int TrailLifeTicks => 16;
+        public static float TrailOpacity => 0.85f;
+        public static float TrailWhiteAt => 0.75f;     // how far down the trail (0..1) the purple has turned fully white
 
         // ---- feel ----
         public static float HitShake => 3f;
