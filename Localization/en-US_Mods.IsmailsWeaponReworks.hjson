@@ -1,4 +1,5 @@
 Projectiles: {
+	TentacleSpikeSwingProjectile.DisplayName: Tentacle Spike
 	MandibleBladeProjectile.DisplayName: Mandible Blade
 	ExoticScimitarSwingProjectile.DisplayName: Exotic Scimitar
 	ExoticScimitarIdleProjectile.DisplayName: Exotic Scimitar

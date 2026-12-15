@@ -34,6 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
+- [~] Tentacle Spike (section 41): patch T1 applied 2026-12-15, untested (bent blade, grow and shrink, down and up swing, narrow smooth trails); next is T2 (the 3 spikes)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
 
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
@@ -2062,3 +2063,21 @@ F1c test: the swing never damages; the blade regrows before the next throw, also
 F2c/F2d test: the enemy dies during the rattle, the rest and the fade (the blade tumbles on through other enemies and sticks in a block); bounce off the first enemy; latch into a second, moving one; one damage number at the latch; kill on the latch; a falling blade that never bounced only bounces; blocks as before; second player sees the same.
 
 Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2c and F2d test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
+
+## 41. Tentacle Spike (vanilla `ItemID.TentacleSpike`, Broadsword) [T1 applied 2026-12-15, untested]
+
+Design (Ismail): a blade and 3 spikes on it. The blade (`Tentacle.png`, diagonal, 70x68) bends and drags while swung: the handle follows the hand, the tip is at full drag. Two heavy swings, down then up, then a pause. The tentacle grows in the hand when a cycle starts and shrinks when it ends. 2 or 3 narrow SMOOTH trails at random places along its length, not one full-length trail.
+
+Spikes (`Spike.png`, pointing up; T2): 3 ride along the tentacle, move and turn with it, never stretch. Any swing inserts at most 2, into different enemies. Each stuck spike deals damage over time. At most 2 spikes per enemy; an extra one bounces off and sticks into another enemy or a tile.
+
+Accepted defaults: spikes at 50%, 70% and 90% of the length, alternating sides; 4 damage per second each for 8 s; the cap of 2 counts all players; a spike in a tile stays 6 s, fades and does nothing; missing spikes regrow while the tentacle grows; vanilla inventory icon and stats.
+
+MULTIPLAYER: the owner decides the click, aim, hits and spike transfers. One held projectile runs a whole cycle (ai[0] aim, speed in SendExtraAI; T2 syncs which spikes are still on). Every machine runs the same pose functions. Loose and stuck spikes are their own synced projectiles; damage over time counts the spikes stuck in an enemy. Trails are visual only. No custom packets.
+
+Code: `Content/Weapons/Melee/PreHardmode/Broadsword/TentacleSpike/`; all numbers in `TentacleSpikeTuning`. The bend: each point of the spine takes the handle angle from a moment earlier (`LagTicks`, `LagPower`, `MaxBendDeg`). `TentacleSpikeMesh` measures the art and draws it as a strip (vanilla sprite until `Tentacle.png` exists).
+
+Patches: T1 blade, swings, trails. T2 spikes (attach, insert, damage over time, bounce, tiles, regrow). T3 polish.
+
+T1 test: both facings, aim up / level / down, flipped gravity; the handle stays in the hand; no smearing or tearing at the sharpest bend; grows and shrinks each cycle; each swing hits a dummy once; holding repeats; a tap does one full cycle; melee speed buffs; item swap mid-swing; lighting in the dark; second player sees the same motion and trails.
+
+Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T1 test results: <paste>. If they pass, implement patch T2 (the spikes)."
