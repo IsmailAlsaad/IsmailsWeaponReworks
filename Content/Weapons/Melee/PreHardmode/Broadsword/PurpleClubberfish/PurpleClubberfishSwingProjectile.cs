@@ -552,8 +552,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 float t = MathHelper.Lerp(previousTime, time, fraction);
                 Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
                 BuildSpine(t, shift, ref sample);
-                // A straight line from the base of the fish to the head tip (not the bent spine); 'fraction' feeds the width ramp.
-                trail.AddSegment(sample[0], sample[sample.Length - 1], PurpleClubberfishTuning.TrailOuter, PurpleClubberfishTuning.TrailInner, 1f, fraction);
+                // A straight line from the base of the fish toward the head tip (not the bent spine), but the outer edge is a fixed distance
+                // from the base, not at the tip; 'fraction' feeds the width ramp.
+                Vector2 basePoint = sample[0];
+                Vector2 direction = (sample[sample.Length - 1] - basePoint).SafeNormalize(Vector2.UnitX * Facing);
+                trail.AddBlade(basePoint, direction, PurpleClubberfishTuning.TrailOuterPx * Projectile.scale, 1f, PurpleClubberfishTuning.TrailInner, 1f, fraction);
             }
         }
 

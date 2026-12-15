@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0, C1, C1b and C2 applied, untested; next is C3, the polish pass from the test results): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
+- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0, C1, C1b, C2 and C3 applied, untested; next is the polish pass from the test results): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
 
 - [~] Tentacle Spike (section 41): T1 tested, passed; T2 (the 3 spikes) and T2b (all on one side, flip for the down swing) applied, untested; next is T3 (polish)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
@@ -2130,7 +2130,7 @@ T2 test: three spikes on the blade, both facings and flipped gravity; one hit gi
 
 Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T2 test results: <paste>. If they pass, implement patch T3 (polish)."
 
-## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0, C1, C1b and C2 applied, untested]
+## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0, C1, C1b, C2 and C3 applied, untested]
 
 Design (Ismail): the same lagging-tentacle trick as the Tentacle Spike, but heavy. The fish is a club that bends along a spine while swung (handle follows the hand, the head drags). It swings slowly and hits hard, and when it hits a tile the ground shakes and the fish burps a big cursed flame bubble out of its mouth. The bubble launches out, squashes and stretches along its velocity, and pops into a small cursed inferno cloud explosion.
 
@@ -2205,4 +2205,11 @@ Ismail's notes after C1b: the fish vanished for about a second between chained s
 
 C2 test: CHAIN: hold the button on a target dummy, in the air and into the ground: the fish never disappears between swings, the arm stays up, aim follows the cursor each swing; a tap still does one swing and puts the fish away; change melee speed mid-chain. TRAIL: the trail starts as a point at the head and widens over about 1/3 of a second; it is a straight band from the head toward the base (not bent with the fish); other weapons' trails look the same as before. BURP: a ground hit opens the mouth at the top of the bounce, puffs flame, and one bubble leaves along the reflected direction; it grows, stretches while fast, squashes as it slows, floats up; it pops on an enemy, on a tile and after its life; the blast hurts each enemy once and puts Cursed Inferno on it; one bubble per swing; a swing into the air or an enemy gives no bubble; the mouth closes again before the next swing. TWO PLAYERS: the second player sees the chain, the open mouth, the bubble, the pop and the cloud; the blast damage and the debuff register.
 
-Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C2 test results: <paste>. If they pass, implement patch C3 (polish: tuning from the test, art hooks, pop squash if wanted). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."
+### C3 (applied, untested): fixed trail edge, pop squash
+
+- Trail: the outer edge is now a fixed distance from the base of the fish (`TrailOuterPx`, 80) along the base-to-tip direction, so it no longer depends on where the tip is; `TrailInner` is a fraction of that distance (0 = the base). `TrailOuter` is gone. This replaces the C2 wording "fractions of the chord".
+- Pop squash: the owner no longer kills the bubble at once. It sets ai[0] = 1 (plus `netUpdate`), every machine squashes the bubble flat (`PopSquashAlong`, `PopSquashAcross`) for `PopSquashTicks` (3) while it slows, then the owner kills it (pop dust and the blast as in C2). One extra rule: a popping bubble is not tested again.
+
+C3 test: the trail's outer edge keeps the same reach whatever the fish's bend; the bubble flattens briefly before each pop (enemy, tile, timeout); the blast still spawns once per bubble; second player sees the squash.
+
+Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C2 and C3 test results: <paste>. Fix what failed, then tune from the test and hook Ismail's art (OpenMouthClubberFish.png, CursedBubble.png). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."

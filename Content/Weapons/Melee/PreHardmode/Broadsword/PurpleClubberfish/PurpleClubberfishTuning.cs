@@ -70,8 +70,8 @@
         public static float FlingMinSpeed => 12f;       // the head flings purple dust while it moves faster than this (pixels per tick)
 
         // ---- the trail: wide, from the head toward the middle of the fish ----
-        public static float TrailOuter => 1f;           // the two edges, 0 = hand, 1 = tip
-        public static float TrailInner => 0.4f;
+        public static float TrailOuterPx => 80f;        // the outer edge sits this far from the base of the fish along the base-to-tip direction (pixels at scale 1), no matter where the tip is
+        public static float TrailInner => 0.4f;         // the inner edge, as a fraction of TrailOuterPx (0 = the base)
         public static int TrailSamplesPerTick => 6;
         public static int TrailLifeTicks => 10;
         public static float TrailOpacity => 0.5f;
@@ -97,6 +97,9 @@
         public static float BubbleStretchMax => 1.5f;
         public static float BubbleWobble => 0.06f;
         public static float BubbleWobbleSpeed => 0.35f;
+        public static int PopSquashTicks => 3;          // the bubble squashes flat for this many ticks before it pops
+        public static float PopSquashAlong => 0.55f;    // the shape it squashes to (along the velocity, across it)
+        public static float PopSquashAcross => 1.7f;
 
         // ---- the pop: a cursed inferno blast (damage numbers) ----
         public static float BlastDamageMultiplier => 0.8f;   // of the swing's damage, once per enemy

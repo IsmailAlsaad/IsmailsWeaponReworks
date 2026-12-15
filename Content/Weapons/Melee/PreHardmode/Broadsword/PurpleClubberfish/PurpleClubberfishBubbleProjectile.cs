@@ -24,6 +24,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
 
         float Age => Projectile.localAI[0];
         bool IsOwner => Projectile.owner == Main.myPlayer;
+        bool Popping => Projectile.ai[0] == 1f; // set by the owner (synced): the bubble is squashing flat, then pops
 
         public override void SetDefaults()
         {
@@ -51,7 +52,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             along *= 1f + PurpleClubberfishTuning.BubbleLaunchStretch * Math.Max(0f, 1f - Age / Math.Max(1f, PurpleClubberfishTuning.BubbleLaunchSettleTicks));
             along *= 1f + PurpleClubberfishTuning.BubbleWobble * (float)Math.Sin(Age * PurpleClubberfishTuning.BubbleWobbleSpeed + Projectile.identity);
             along = Math.Max(0.5f, along);
-            return new Vector2(along, 1f / along);
+            Vector2 shape = new Vector2(along, 1f / along);
+            if (Popping)
+                shape = Vector2.Lerp(shape, new Vector2(PurpleClubberfishTuning.PopSquashAlong, PurpleClubberfishTuning.PopSquashAcross),
+                    MathHelper.Clamp(Projectile.localAI[1] / Math.Max(1f, PurpleClubberfishTuning.PopSquashTicks), 0f, 1f));
+            return shape;
         }
 
         public override void AI()
@@ -68,10 +73,23 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 dust.noGravity = true;
             }
 
+            if (Popping)
+            {
+                Projectile.localAI[1]++;
+                Projectile.velocity *= 0.6f;
+            }
             if (!IsOwner)
                 return;
-            if (Age > PurpleClubberfishTuning.BubbleLifeTicks || TouchesEnemy() || (Age > PurpleClubberfishTuning.BubbleSafeTicks && TouchesTile()))
-                Projectile.Kill();
+            if (Popping)
+            {
+                if (Projectile.localAI[1] >= PurpleClubberfishTuning.PopSquashTicks)
+                    Projectile.Kill();
+            }
+            else if (Age > PurpleClubberfishTuning.BubbleLifeTicks || TouchesEnemy() || (Age > PurpleClubberfishTuning.BubbleSafeTicks && TouchesTile()))
+            {
+                Projectile.ai[0] = 1f;
+                Projectile.netUpdate = true;
+            }
         }
 
         // Owner only.
