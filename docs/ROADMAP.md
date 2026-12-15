@@ -34,6 +34,8 @@ so that it works with hot reload
 
 ## Progress
 
+- [ ] Purple Clubberfish (planned 2026-12-15, section 42): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
+
 - [~] Tentacle Spike (section 41): T1 tested, passed; T2 (the 3 spikes) and T2b (all on one side, flip for the down swing) applied, untested; next is T3 (polish)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
 
@@ -2127,3 +2129,35 @@ T2b also adds `MaxSpikes` (per player, 8): a new spike that leaves the tentacle 
 T2 test: three spikes on the blade, both facings and flipped gravity; one hit gives one spike; up and down each give one to a lone dummy, the next cycle's spike bounces; 4 per second per spike for 8 s; a group gets at most 2 per swing; bounced spikes stick in enemies and tiles; a worm counts as one enemy; second player sees spikes leave, stick and bounce, and two players share the cap of 2.
 
 Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T2 test results: <paste>. If they pass, implement patch T3 (polish)."
+
+## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15]
+
+Design (Ismail): the same lagging-tentacle trick as the Tentacle Spike, but heavy. The fish is a club that bends along a spine while swung (handle follows the hand, the head drags). It swings slowly and hits hard, and when it hits a tile the ground shakes and the fish burps a big cursed flame bubble out of its mouth. The bubble launches out, squashes and stretches along its velocity, and pops into a small cursed inferno cloud explosion.
+
+Art (Ismail makes it): `ClosedMouthClubberFish.png` (while swinging) and `OpenMouthClubberFish.png` (while burping), both 50x52, in `Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/`. The bubble needs `CursedBubble.png` in the same folder (suggested 40x40, one cursed-flame bubble; the code squashes and stretches it, so draw it round). Every sprite has a vanilla fallback until the file exists (the vanilla item sprite for the fish, a vanilla bubble projectile for the bubble).
+
+Accepted defaults (change any of them and say so):
+- One heavy overhead swing per click: slow wind-up with the fish raised behind, a hold, a fast slam, a long recovery; holding the button chains the next swing after the recovery. About 58 ticks per swing at 1x melee speed against vanilla's 35, so it is slower; `SwingDamageMultiplier` is 1.0 (raise it if the DPS drop is too big).
+- Vanilla damage (35) and knockback (8). The vanilla 50% Confused for 1 to 3 seconds on hit is kept (put on by the owner's client).
+- Tile contact = the head part of the spine (`TileHitFromAlong` to the tip) enters a solid tile during the slam. Once per swing. Platforms do not count.
+- On tile contact: a short hit stop (`TileHitStopTicks`), a strong camera shake, a ring of tile dust and debris along the ground, a heavy thud, the mouth opens for `BurpTicks` and one bubble leaves the mouth. An enemy hit gets a smaller shake and hit stop, no bubble.
+- The bubble leaves the mouth along the club's direction reflected off the tile (a floor hit throws it up and forward), so it does not pop on the tile it came from. It starts small and grows to full size in `BubbleGrowTicks`, floats up very slightly, and pops on touching an enemy, a tile (ignored for `BubbleSafeTicks` after launch) or after `BubbleLifeTicks`.
+- Squash and stretch: stretched along its velocity by speed (`BubbleStretchPerSpeed`, up to `BubbleStretchMax`) and squeezed across it to keep its area, a launch stretch that settles, and a small wobble; on a pop it squashes flat for one frame.
+- The pop: a small explosion (`BlastRadiusPx`) that hits each enemy once for `BlastDamageMultiplier` of the weapon's damage and puts on the Cursed Inferno debuff (`BlastDebuffTicks`), with a cloud of vanilla cursed flame dust and smoke that lingers about `BlastCloudTicks`.
+- Heavy feel: wide purple trail (the shared pixel line renderer, with `TrailOuter`, `TrailInner` and `TrailLagTicks`), whoosh on the slam, small dust flung off the head at full speed, vanilla dust and sounds only.
+
+MULTIPLAYER: the owner's client decides the click, the aim, the swing, the tile contact and the burp. One held swing projectile runs a whole swing (ai[0] aim, ai[1] = impact flag set by the owner when the head touches a tile, plus netUpdate; the melee speed travels in SendExtraAI). Every machine runs the same pose and spine, and when the impact flag arrives each machine plays the shake, dust, sound, hit stop and open mouth for itself (the camera shake falls off with distance). The bubble is its own projectile spawned by the owner with its velocity in the spawn packet, every machine flies it the same way, the owner decides the pop (enemy, tile, time) and kills it and spawns the blast projectile; the kill reaches everyone and each machine draws the pop for itself. The blast's damage and debuff come from the owner's client. No custom packets.
+
+Code: `Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/`: `PurpleClubberfishGlobalItem`, `PurpleClubberfishSwingProjectile`, `PurpleClubberfishBubbleProjectile`, `PurpleClubberfishBlastProjectile`, `PurpleClubberfishTuning` (all damage numbers in their own section, separate hitbox numbers for the swing hit, the tile contact and the blast with a magenta debug overlay, expression-bodied properties, no `const` or `static` fields), `PurpleClubberfishFx`, `PurpleClubberfishTrailStyle`.
+
+Shared code (extracted in C0, by the rule that the second weapon moves it into `Common/`): the mesh that draws a diagonal sprite bent along a spine (now `TentacleSpikeMesh`) becomes `Common/BentSpriteMesh` taking the texture path, and the lag spine (`AngleAt`, `BuildSpine`: each point copies the handle's angle from a moment earlier, `LagTicks`, `LagPower`, `MaxBendDeg`) becomes `Common/LagSpine`. The Tentacle Spike is switched over to them with no change in behavior.
+
+Patches: C0 extract the mesh and the spine (Tentacle Spike must look and swing exactly as before). C1 the fish: heavy swing, bent fish with the closed mouth, trail, hits, Confused, tile contact with shake, dust, hit stop and sound (no burp yet). C2 the burp: open mouth, bubble with squash and stretch, pop, cursed inferno blast. C3 polish.
+
+C0 test: the Tentacle Spike swings, bends, draws, hits and throws spikes exactly as before, both facings and flipped gravity.
+C1 test: both facings, aim up / level / down, flipped gravity; slow raise, fast slam, long recovery, the arm drops and the player stands normally after it; the fish bends and drags, the handle stays in the hand; one hit per enemy per swing with knockback; Confused now and then; a swing into a tile freezes briefly and shakes the camera with dust; holding repeats, a tap does one swing; melee speed buffs; item swap mid-swing and in the recovery; the debug overlay shows the swing hit and the tile contact; second player sees the same swing, the same impact and shake.
+C2 test: the tile contact opens the mouth and sends one bubble out along the reflected direction; it grows, stretches while it flies fast and squashes when it slows, wobbles; it pops on an enemy, on a tile and after its life; the blast hurts each enemy once and sets the Cursed Inferno debuff; one bubble per swing; a swing into the air or an enemy gives no bubble; second player sees the bubble, the pop and the cloud; the blast damage registers in multiplayer.
+
+Unverified names to check first if the build complains: `ItemID.PurpleClubberfish`, `BuffID.CursedInferno`, `BuffID.Confused`, `DustID.CursedTorch`, a vanilla bubble projectile for the fallback, and the pop and thud sounds (a wrong-sounding one is a swap in `PurpleClubberfishFx`).
+
+Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): implement patch C0 (extract BentSpriteMesh and LagSpine from the Tentacle Spike), then C1. Clone the repo first. Planning is in the roadmap; the art is in the repo folder."
