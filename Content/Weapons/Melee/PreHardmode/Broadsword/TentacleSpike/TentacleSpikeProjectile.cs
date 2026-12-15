@@ -14,7 +14,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
 {
     /// <summary>
     /// A spike that has left the tentacle: stuck in an enemy, flying after bouncing off a full one, or stuck in a tile.
-    /// ai[0] = the enemy's index, or Flying, or InTile. ai[1] = stuck only: the world angle its tip points.
+    /// ai[0] = the enemy's index, or Flying, or InTile, or Evicted (the oldest, pushed out by a newer one: every machine removes it).
+    /// ai[1] = stuck only: the world angle its tip points. ai[2] = when it left the tentacle, to tell the oldest.
     /// velocity = stuck in an enemy: the entry point relative to the enemy's center (it does not move by itself); flying: its velocity.
     /// The damage over time is not here: TentacleSpikeNPC counts the spikes in each enemy.
     /// MULTIPLAYER: the owner's client decides what it sticks into and sends ai; every machine runs the flight, the lifetime and the look.
@@ -24,6 +25,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
     {
         public static int Flying => -1;
         public static int InTile => -2;
+        public static int Evicted => -3;
 
         // The vanilla fallback while Spike.png does not exist: an arrow, which points up like the spike.
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.WoodenArrowFriendly;
@@ -45,8 +47,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
 
         public override void SetDefaults()
         {
-            Projectile.width = 6;
-            Projectile.height = 6;
+            Projectile.width = 2;
+            Projectile.height = 2;
             Projectile.aiStyle = -1;
             Projectile.friendly = false;
             Projectile.hostile = false;
@@ -98,11 +100,37 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
 
         // ---- owner only ----
 
+        // While this player already has MaxSpikes out (in enemies, in tiles or flying), the oldest is pushed out to make room.
+        static void MakeRoom(int owner)
+        {
+            int type = ModContent.ProjectileType<TentacleSpikeProjectile>();
+            int limit = Math.Max(1, TentacleSpikeTuning.MaxSpikes);
+            while (true)
+            {
+                int count = 0;
+                Projectile oldest = null;
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (!p.active || p.type != type || p.owner != owner || (int)p.ai[0] == Evicted)
+                        continue;
+                    count++;
+                    if (oldest == null || p.ai[2] < oldest.ai[2])
+                        oldest = p;
+                }
+                if (count < limit || oldest == null)
+                    return;
+                oldest.ai[0] = Evicted;
+                oldest.netUpdate = true;
+            }
+        }
+
         public static void Stick(IEntitySource source, int owner, NPC target, Vector2 contact, Vector2 tipDirection)
         {
             Vector2 offset = Lodge(target, contact);
+            MakeRoom(owner);
             Projectile.NewProjectile(source, target.Center + offset, offset, ModContent.ProjectileType<TentacleSpikeProjectile>(),
-                0, 0f, owner, target.whoAmI, tipDirection.ToRotation());
+                0, 0f, owner, target.whoAmI, tipDirection.ToRotation(), Main.GameUpdateCount);
         }
 
         // Off a full enemy: thrown back and up, to stick into the next enemy or tile it meets.
@@ -110,8 +138,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         {
             Vector2 velocity = away.RotatedByRandom(TentacleSpikeTuning.BounceSpread) * TentacleSpikeTuning.BounceSpeed
                 - Vector2.UnitY * TentacleSpikeTuning.BounceUp;
+            MakeRoom(owner);
             int index = Projectile.NewProjectile(source, contact, velocity, ModContent.ProjectileType<TentacleSpikeProjectile>(),
-                0, 0f, owner, Flying);
+                0, 0f, owner, Flying, 0f, Main.GameUpdateCount);
             if (index >= 0 && index < Main.maxProjectiles && Main.projectile[index].ModProjectile is TentacleSpikeProjectile spike)
                 spike.skipRoot = fromRoot;
         }
@@ -121,6 +150,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         public override void AI()
         {
             int state = State;
+            if (state == Evicted)
+            {
+                Projectile.Kill();
+                return;
+            }
             int key = state >= 0 ? 0 : state;
             if (key != lastState)
             {
@@ -298,8 +332,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             }
             angle = Projectile.ai[1];
             Projectile.Center = npc.Center + Projectile.velocity + new Vector2(0f, npc.gfxOffY);
-            if (!Main.dedServ && Main.rand.NextBool(12))
-                Dust.NewDustPerfect(Projectile.Center, DustID.Demonite, new Vector2(0f, Main.rand.NextFloat(0.3f, 1.2f)), 100, default, 1f);
+            Vector2 spawnCenter = Projectile.Center + Vector2.Normalize(Projectile.velocity) * 8f;
+            Vector2 offset = Main.rand.NextVector2Circular(7f, 7f);
+            if (!Main.dedServ && Main.rand.NextBool(16))
+                Dust.NewDustPerfect(spawnCenter + offset, DustID.Demonite, new Vector2(0f, Main.rand.NextFloat(0.3f, 1.2f)), 100, default, 1f);
         }
 
         public override void OnKill(int timeLeft)
@@ -307,6 +343,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             DetachedTrails.Hand(trail);
             trail = null;
             Burst(Projectile.Center, -angle.ToRotationVector2() * 1.5f, 7);
+            SoundEngine.PlaySound(SoundID.NPCHit1 with { Volume = 0.35f, Pitch = 0.2f, PitchVariance = 0.2f, MaxInstances = 3 }, Projectile.Center);
         }
 
         // ---- drawing ----

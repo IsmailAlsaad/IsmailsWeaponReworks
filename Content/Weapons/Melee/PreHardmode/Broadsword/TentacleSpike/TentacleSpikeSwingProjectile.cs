@@ -360,10 +360,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         {
             float along = SpikeAlong(index);
             tangent = (PointOn(points, along + 0.05f) - PointOn(points, along - 0.05f)).SafeNormalize(Vector2.UnitX);
-            return PointOn(points, along) + new Vector2(-tangent.Y, tangent.X) * (SpikeSide(index) * TentacleSpikeTuning.SpikeSidePx * Projectile.scale);
+            return PointOn(points, along) + new Vector2(-tangent.Y, tangent.X) * (SpikeSide * TentacleSpikeTuning.SpikeSidePx * Projectile.scale);
         }
 
-        float SpikeSide(int index) => (index % 2 == 0 ? 1f : -1f) * Facing * Owner.gravDir;
+        // All three spikes are on one side; they switch to the other for the down swing (by the clock, so they don't flip back while it shrinks).
+        float SpikeSide => (time >= DownStart ? 1f : -1f) * Facing * Owner.gravDir;
 
         // ---- spikes ----
 
@@ -371,7 +372,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         Vector2 SpikeBase(Vector2[] points, int index, float grow, out Vector2 outward)
         {
             SpikeSpot(points, index, out Vector2 tangent);
-            Vector2 normal = new Vector2(-tangent.Y, tangent.X) * SpikeSide(index);
+            Vector2 normal = new Vector2(-tangent.Y, tangent.X) * SpikeSide;
             float lean = MathHelper.ToRadians(TentacleSpikeTuning.SpikeLeanDeg);
             outward = normal * MathF.Cos(lean) + tangent * MathF.Sin(lean);
             return PointOn(points, SpikeAlong(index)) + normal * (TentacleSpikeTuning.SpikeBasePx * Projectile.scale * grow);

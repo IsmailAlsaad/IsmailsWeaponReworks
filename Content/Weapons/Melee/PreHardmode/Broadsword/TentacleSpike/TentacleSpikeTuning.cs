@@ -47,12 +47,13 @@
 
         // ---- the spikes ----
         public static int SpikesPerSwing => 2;         // at most this many leave the tentacle per swing, into different enemies
+        public static int MaxSpikes => 12;              // per player, out of the tentacle (in enemies, in tiles, flying); a new one pushes out the oldest
         public static int SpikesPerEnemy => 2;         // counting every player; one more bounces off
         public static int SpikeDps => 4;               // damage per second of each stuck spike
-        public static int SpikeStickTicks => 480;      // how long it stays in an enemy
-        public static int SpikeTileTicks => 360;       // how long it stays in a tile
+        public static int SpikeStickTicks => 240;      // how long it stays in an enemy
+        public static int SpikeTileTicks => 180;       // how long it stays in a tile
         public static int SpikeFlyTicks => 240;        // a bounced one that meets nothing is gone after this
-        public static int SpikeFadeTicks => 30;        // fades over its last ticks
+        public static int SpikeFadeTicks => 0;        // fades over its last ticks
         public static float SpikeScale => 1f;
         public static float SpikeSink => 0.15f;        // how far from the point of contact toward the enemy's middle it lodges (0..1)
         public static int SpikeBuryPx => 6;            // sprite pixels of the tip hidden while stuck
@@ -62,7 +63,7 @@
         public static float BounceSpread => 0.5f;      // radians
         public static float SpikeGravity => 0.3f;
         public static float SpikeMaxFall => 16f;
-        public static int SpikeSpinTicks => 22;        // the tumble after a bounce
+        public static int SpikeSpinTicks => 0;        // the tumble after a bounce
         public static float SpikeTrailWidthPx => 6f;
         public static float SpikeBasePx => 3f;         // on the blade: how far from the middle of the tentacle its base sits
         public static float SpikeLeanDeg => 30f;       // on the blade: how far it leans toward the tip (0 = straight out)
@@ -71,7 +72,7 @@
         public static float Spike1Along => 0.5f;       // 0 = hand, 1 = tip
         public static float Spike2Along => 0.7f;
         public static float Spike3Along => 0.9f;
-        public static float SpikeSidePx => 7f;         // how far from the middle of the tentacle, alternating sides
+        public static float SpikeSidePx => 7f;         // how far from the middle of the tentacle (for the trails)
 
         // ---- one trail per spike, in the look of the thrown Falcon Blade's ----
         public static float TrailWidthPx => 10f;
