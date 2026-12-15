@@ -49,7 +49,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         Vector2[] spine = Array.Empty<Vector2>();    // as posed this tick (drawn)
         Vector2[] sample = Array.Empty<Vector2>();   // scratch for hits and trails
         SweepTrail[] trails = Array.Empty<SweepTrail>();   // one per spike
-        readonly bool[] laying = new bool[3];              // whether each trail got a sample last
+        readonly TentacleSpikeTrailStyle trailStyle = new TentacleSpikeTrailStyle(); // shared, so left-behind trails fade with the size too
+        bool armFree;          // the pause: the arm and the item pose have been handed back to the player
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
 
         // ---- the timeline ----
@@ -218,6 +219,33 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             return Vector2.Lerp(points[i], points[i + 1], x - i);
         }
 
+        static bool CanHold(Player owner) => !owner.noItems && !owner.CCed && owner.HeldItem.type == ItemID.TentacleSpike;
+
+        // The pause: ease the arm from the end of the down swing to hanging, then stop posing the player.
+        void DropArm(Player owner)
+        {
+            if (armFree)
+                return;
+            // Swapped away or stunned: the arm and itemAnimation belong to something else now, so don't write either.
+            if (!CanHold(owner))
+            {
+                armFree = true;
+                return;
+            }
+            int length = Math.Max(1, Math.Min(TentacleSpikeTuning.ArmDropTicks, TentacleSpikeTuning.PauseTicks));
+            float p = Part(time, CycleEnd, length);
+            PoseAt(CycleEnd, out float arm, out _);
+            float from = WorldOf(arm, CycleEnd);
+            float worldArm = from + MathHelper.WrapAngle(MathHelper.PiOver2 - from) * Smooth(p); // PiOver2 = hanging
+            owner.ChangeDir(Facing);
+            owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, worldArm - MathHelper.PiOver2);
+            Projectile.Center = HeldSwordPose.HandWorld(owner, worldArm);
+            armFree = p >= 1f;
+            // 0 ends the use pose. CanUseItem still blocks the next pair, because this projectile is alive until the pause ends.
+            owner.itemAnimation = armFree ? 0 : 2;
+            owner.itemTime = armFree ? 0 : 2;
+        }
+
         void ApplyPose(Player owner)
         {
             float t = Math.Min(time, CycleEnd);
@@ -238,20 +266,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         public override void AI()
         {
             Player owner = Owner;
-            if (!owner.active || owner.dead || owner.noItems || owner.CCed || owner.HeldItem.type != ItemID.TentacleSpike)
+            // During the pause it stays alive whatever is held: it is what blocks the next pair, so swapping away and back can't skip it.
+            if (!owner.active || owner.dead || (time < CycleEnd && !CanHold(owner)))
             {
                 Projectile.Kill();
                 return;
             }
             if (time >= CycleEnd + TentacleSpikeTuning.PauseTicks)
             {
-                // Held: the owner starts the next cycle in the same tick, so the arm never flashes back to the default pose.
-                if (IsOwner && owner.controlUseItem && !owner.mouseInterface)
+                trailStyle.Strength = 0f;
+                // Still held: the owner starts the next cycle in the same tick.
+                if (IsOwner && CanHold(owner) && owner.controlUseItem && !owner.mouseInterface)
                 {
                     Spawn(owner, Projectile.GetSource_FromThis(), owner.GetWeaponDamage(owner.HeldItem),
                         owner.GetWeaponKnockback(owner.HeldItem, owner.HeldItem.knockBack));
                 }
-                else
+                else if (!armFree && CanHold(owner))
                 {
                     owner.itemAnimation = 0;
                     owner.itemTime = 0;
@@ -269,7 +299,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             ownerFrom = ownerTo;
             ownerTo = owner.Center;
 
-            ApplyPose(owner);
+            if (time < CycleEnd)
+                ApplyPose(owner);
+            else
+                DropArm(owner);
             BuildSpine(time, Vector2.Zero, ref spine);
             hitFrom = previousTime;
             hitTo = time;
@@ -304,6 +337,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
                     remoteHits.Update(Projectile, swing, HitEffects);
             }
 
+            trailStyle.Strength = MathHelper.Clamp(GrowAt(time), 0f, 1f);
             foreach (SweepTrail trail in trails)
                 trail.Tick();
             previousTime = time;
@@ -338,10 +372,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
                 DetachedTrails.Hand(old);
             trails = new SweepTrail[3];
             for (int i = 0; i < trails.Length; i++)
-            {
-                trails[i] = new SweepTrail(new TentacleSpikeTrailStyle(), IsOwner);
-                laying[i] = false;
-            }
+                trails[i] = new SweepTrail(trailStyle, IsOwner);
         }
 
         void LayTrails()
@@ -350,48 +381,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
                 return;
             int samples = Math.Max(1, TentacleSpikeTuning.TrailSamplesPerTick);
             float begin = swing == 0 ? 0f : DownStart;
-
-            // Where the spikes were at the end of the last tick, relative to the player as he is now.
-            Span<Vector2> before = stackalloc Vector2[3];
-            BuildSpine(previousTime, Vector2.Zero, ref sample);
-            for (int i = 0; i < trails.Length; i++)
-                before[i] = SpikeSpot(sample, i, out _);
-
             for (int k = 1; k <= samples; k++)
             {
                 float fraction = k / (float)samples;
                 float t = MathHelper.Lerp(previousTime, time, fraction);
+                if (t < begin || GrowAt(t) < TentacleSpikeTuning.MinHitSize)
+                    continue;
                 Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
-                BuildSpine(t, Vector2.Zero, ref sample);
+                BuildSpine(t, shift, ref sample);
+                float half = TentacleSpikeTuning.TrailWidthPx * 0.5f * GrowAt(t);
                 for (int i = 0; i < trails.Length; i++)
                 {
-                    Vector2 spot = SpikeSpot(sample, i, out Vector2 tangent);
-                    float velocity = Vector2.Distance(spot, before[i]) * samples; // pixels per game tick
-                    Vector2 last = before[i];
-                    before[i] = spot;
-
-                    if (!HasSpike(i) || t < begin || GrowAt(t) < TentacleSpikeTuning.MinHitSize || velocity < TentacleSpikeTuning.TrailMinSpeed)
-                    {
-                        laying[i] = false; // what is already there fades on its own
+                    if (!HasSpike(i))
                         continue;
-                    }
-
-                    float fast = MathHelper.Clamp((velocity - TentacleSpikeTuning.TrailMinSpeed)
-                        / Math.Max(1f, TentacleSpikeTuning.TrailFullSpeed - TentacleSpikeTuning.TrailMinSpeed), 0f, 1f);
-                    float half = TentacleSpikeTuning.TrailWidthPx * 0.5f * GrowAt(t) * MathHelper.Lerp(0.15f, 1f, Smooth(fast));
-
-                    // Fast again after a slow stretch: a new trail, so nothing is drawn across the gap.
-                    if (!laying[i])
-                    {
-                        if (!trails[i].IsEmpty)
-                        {
-                            DetachedTrails.Hand(trails[i]);
-                            trails[i] = new SweepTrail(new TentacleSpikeTrailStyle(), IsOwner);
-                        }
-                        trails[i].Add(last + shift + tangent * half * 0.2f, last + shift - tangent * half * 0.2f);
-                        laying[i] = true;
-                    }
-                    trails[i].Add(spot + shift + tangent * half, spot + shift - tangent * half);
+                    Vector2 spot = SpikeSpot(sample, i, out Vector2 tangent);
+                    trails[i].Add(spot + tangent * half, spot - tangent * half);
                 }
             }
         }

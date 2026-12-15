@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Tentacle Spike (section 41): T1 tested 2026-12-15, passed; T1b and T1c (pause between swing pairs, trails only above a speed) applied, untested; next is T2 (the 3 spikes)
+- [~] Tentacle Spike (section 41): T1 tested, passed; T1d (trail speed gate reverted, trails fade with the size, arm lowers in the pause) applied, untested; next is T2 (the 3 spikes)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
 
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
@@ -2064,9 +2064,9 @@ F2c/F2d test: the enemy dies during the rattle, the rest and the fade (the blade
 
 Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2c and F2d test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
 
-## 41. Tentacle Spike (vanilla `ItemID.TentacleSpike`, Broadsword) [T1 tested 2026-12-15, passed; T1b and T1c applied, untested]
+## 41. Tentacle Spike (vanilla `ItemID.TentacleSpike`, Broadsword) [T1 tested 2026-12-15, passed; T1d applied, untested]
 
-Design (Ismail): a blade and 3 spikes on it. The blade (`Tentacle.png`, diagonal, 70x68) bends and drags while swung: the handle follows the hand, the tip is at full drag. Two heavy swings, UP then DOWN, then a short pause with an empty hand (`PauseTicks`); no pause between the two swings. A trail is laid only while its spike is faster than `TrailMinSpeed`. The tentacle grows in the hand as the up swing starts and shrinks while the down swing slows, reaching size 0 as the hand stops. One narrow smooth trail at each spike's place (purple at the start, white at the tail, built like the thrown Falcon Blade's); a trail stops when its spike is lost.
+Design (Ismail): a blade and 3 spikes on it. The blade (`Tentacle.png`, diagonal, 70x68) bends and drags while swung: the handle follows the hand, the tip is at full drag. Two heavy swings, UP then DOWN, then a short pause with an empty hand (`PauseTicks`) in which the arm lowers and the player stands normally; no pause between the two swings. Trails are as visible as the tentacle is big: they fade in as it grows and are gone at size 0. The tentacle grows in the hand as the up swing starts and shrinks while the down swing slows, reaching size 0 as the hand stops. One narrow smooth trail at each spike's place (purple at the start, white at the tail, built like the thrown Falcon Blade's); a trail stops when its spike is lost.
 
 Spikes (`Spike.png`, pointing up; T2): 3 ride along the tentacle, move and turn with it, never stretch. Any swing inserts at most 2, into different enemies. Each stuck spike deals damage over time. At most 2 spikes per enemy; an extra one bounces off and sticks into another enemy or a tile.
 
@@ -2092,6 +2092,14 @@ T1b test: up then down with no extra raise; size 0 exactly as the hand stops; ho
 - `PauseTicks` after the down swing, hand low and empty; holding chains the next pair after it.
 - Each spike trail is laid only above `TrailMinSpeed` (the spike's speed without the player's movement), thinner up to `TrailFullSpeed`; what is laid fades by its own life.
 
-T1c test: a clear pause between pairs; trails appear mid-swing and fade as the swing slows; no lines across gaps; running or jumping while swinging does not change when trails show; second player sees the same.
+T1c result: the pause stays; the speed gate was rejected and reverted in T1d.
 
-Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T1b and T1c test results: <paste>. If they pass, implement patch T2 (the spikes)."
+### T1d (applied, untested)
+
+- Trails are laid at full width again, as in T1b. One `TentacleSpikeTrailStyle` per projectile is shared by all its trails; its `Strength` follows `GrowAt`.
+- Pause: the arm eases to hanging over `ArmDropTicks`, then the projectile stops posing the player (`itemAnimation` 0). It stays alive, so `CanUseItem` still blocks the next pair.
+- Swapping items in the pause keeps the projectile alive (it touches nothing), so swapping back can't skip the pause. A swap or stun during a swing still kills it.
+
+T1d test: trails fade in with the growth and are gone when the tentacle is; arm lowers smoothly and then walks and idles normally, both facings and flipped gravity; holding chains after the pause; tapping in the pause does not swing early; swap away and use another item in the pause, it works normally; swap away and back inside the pause, still blocked; second player sees the same.
+
+Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T1d test results: <paste>. If they pass, implement patch T2 (the spikes)."

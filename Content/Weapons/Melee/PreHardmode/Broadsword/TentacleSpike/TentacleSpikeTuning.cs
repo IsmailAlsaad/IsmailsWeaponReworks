@@ -22,6 +22,7 @@
         public static int DownTicks => 24;             // includes the hand slowing to a stop
         public static int ShrinkTicks => 11;           // the last ticks of the down swing: size 0 as the hand stops
         public static int PauseTicks => 16;            // empty hand after the down swing, before the next pair
+        public static int ArmDropTicks => 6;           // start of the pause: the arm eases down to hanging, then is the player's own again
         public static float UpPeak => 0.65f;           // when in the swing the hand is fastest (0..1): higher = heavier start, harder stop
         public static float DownPeak => 0.5f;          // lower = a longer slow-down at the end
         public static float MinHitSize => 0.25f;       // smaller than this it can't hit
@@ -52,8 +53,6 @@
 
         // ---- one trail per spike, in the look of the thrown Falcon Blade's ----
         public static float TrailWidthPx => 10f;
-        public static float TrailMinSpeed => 11f;      // a spike slower than this (pixels per tick, not counting your own movement) lays no trail
-        public static float TrailFullSpeed => 20f;     // from this speed on the trail is full width; in between it is thinner
         public static int TrailSamplesPerTick => 6;
         public static int TrailLifeTicks => 16;
         public static float TrailOpacity => 0.85f;
