@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [ ] Purple Clubberfish (planned 2026-12-15, section 42): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
+- [~] Purple Clubberfish (planned 2026-12-15, section 42; patch C0 applied, untested): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
 
 - [~] Tentacle Spike (section 41): T1 tested, passed; T2 (the 3 spikes) and T2b (all on one side, flip for the down swing) applied, untested; next is T3 (polish)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
@@ -2130,7 +2130,7 @@ T2 test: three spikes on the blade, both facings and flipped gravity; one hit gi
 
 Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T2 test results: <paste>. If they pass, implement patch T3 (polish)."
 
-## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15]
+## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0 applied, untested]
 
 Design (Ismail): the same lagging-tentacle trick as the Tentacle Spike, but heavy. The fish is a club that bends along a spine while swung (handle follows the hand, the head drags). It swings slowly and hits hard, and when it hits a tile the ground shakes and the fish burps a big cursed flame bubble out of its mouth. The bubble launches out, squashes and stretches along its velocity, and pops into a small cursed inferno cloud explosion.
 
@@ -2160,4 +2160,11 @@ C2 test: the tile contact opens the mouth and sends one bubble out along the ref
 
 Unverified names to check first if the build complains: `ItemID.PurpleClubberfish`, `BuffID.CursedInferno`, `BuffID.Confused`, `DustID.CursedTorch`, a vanilla bubble projectile for the fallback, and the pop and thud sounds (a wrong-sounding one is a swap in `PurpleClubberfishFx`).
 
-Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): implement patch C0 (extract BentSpriteMesh and LagSpine from the Tentacle Spike), then C1. Clone the repo first. Planning is in the roadmap; the art is in the repo folder."
+### C0 (applied, untested)
+
+- `Common/BentSpriteMesh` (the bent diagonal sprite strip; one instance per sprite, `Dispose` from its owner's `Unload`) and `Common/LagSpine` (`ILagSpineSource`, `AngleAt`, `Build`, `PointOn`) hold what the Tentacle Spike had. `TentacleSpikeMesh` is now a thin owner of one `BentSpriteMesh`; the swing projectile implements `ILagSpineSource` explicitly and calls `LagSpine`. Same numbers, same order of operations: no change in behavior.
+- Not extracted yet, to be done in C1 when the fish needs them: the easing helpers (`Part`, `Smooth`, `Swing`), the aim tilt (`PitchOf`) and the arm drop of the pause.
+
+C0 test: the Tentacle Spike looks, swings, bends, hits and throws spikes exactly as before, both facings and flipped gravity, at normal and high melee speed; the bent mesh still draws with `Tentacle.png` and with the vanilla fallback; Build + Reload twice in a row and it still draws.
+
+Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C0 test results: <paste>. If they pass, implement patch C1 (heavy swing, bent fish, trail, hits, Confused, tile contact with shake). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."

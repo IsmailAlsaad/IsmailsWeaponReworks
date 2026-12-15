@@ -22,7 +22,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
     /// each), ai[2] = the aim of the cycle before; the melee speed travels in SendExtraAI.
     /// Every machine runs the same pose functions; no custom packets.
     /// </summary>
-    public class TentacleSpikeSwingProjectile : ModProjectile
+    public class TentacleSpikeSwingProjectile : ModProjectile, ILagSpineSource
     {
         public override string Texture => "Terraria/Images/Item_" + ItemID.TentacleSpike;
 
@@ -169,16 +169,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             return u <= 0f || u >= 1f ? 0f : direction * TentacleSpikeTuning.WhipDeg * MathF.Sin(u * MathHelper.Pi);
         }
 
-        // The angle of the tentacle at 'along' (0 = hand, 1 = tip) at cycle time t.
-        static float AngleAt(float t, float along, float handle, float grow)
+        // The bend is Common/LagSpine: each point of the spine copies the handle's angle from a moment earlier.
+        float ILagSpineSource.LagTicks => TentacleSpikeTuning.LagTicks;
+        float ILagSpineSource.LagPower => TentacleSpikeTuning.LagPower;
+        float ILagSpineSource.MaxBendDeg => TentacleSpikeTuning.MaxBendDeg;
+        float ILagSpineSource.CurlDeg => TentacleSpikeTuning.CurlDeg;
+
+        // The handle's angle at the earlier time 'past', plus the tip's flick (none after the down swing: it is shrinking there).
+        float ILagSpineSource.DraggedAngle(float past, float along)
         {
-            float past = Math.Max(0f, t - TentacleSpikeTuning.LagTicks * MathF.Pow(along, TentacleSpikeTuning.LagPower));
             PoseAt(past, out _, out float dragged);
-            dragged += Whip(past, UpEnd, -1f) * along; // no flick after the down swing: it is shrinking there
-            float max = TentacleSpikeTuning.MaxBendDeg;
-            float bend = MathHelper.Clamp(dragged - handle, -max, max);
-            return handle + bend + TentacleSpikeTuning.CurlDeg * along * Math.Max(0f, 1f - grow);
+            return dragged + Whip(past, UpEnd, -1f) * along;
         }
+
+        Vector2 ILagSpineSource.DirectionOf(float degrees, float t) => HeldSwordPose.BladeDirectionWorld(Owner, WorldOf(degrees, t));
 
         static float PitchOf(float aim)
         {
@@ -205,21 +209,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             float scale = Projectile.scale * grow;
             float step = TentacleSpikeMesh.SpineLength * scale / (count - 1);
             Vector2 first = HeldSwordPose.BladeDirectionWorld(Owner, WorldOf(handle, t));
-            points[0] = HeldSwordPose.HandWorld(Owner, WorldOf(arm, t)) + shift - first * (TentacleSpikeTuning.GripOffset * scale);
-            for (int i = 1; i < count; i++)
-            {
-                float along = (i - 0.5f) / (count - 1);
-                float angle = AngleAt(t, along, handle, grow);
-                points[i] = points[i - 1] + HeldSwordPose.BladeDirectionWorld(Owner, WorldOf(angle, t)) * step;
-            }
+            Vector2 start = HeldSwordPose.HandWorld(Owner, WorldOf(arm, t)) + shift - first * (TentacleSpikeTuning.GripOffset * scale);
+            LagSpine.Build(this, t, start, step, handle, grow, ref points, count);
         }
 
-        static Vector2 PointOn(Vector2[] points, float along)
-        {
-            float x = MathHelper.Clamp(along, 0f, 1f) * (points.Length - 1);
-            int i = Math.Min(points.Length - 2, (int)x);
-            return Vector2.Lerp(points[i], points[i + 1], x - i);
-        }
+        static Vector2 PointOn(Vector2[] points, float along) => LagSpine.PointOn(points, along);
 
         static bool CanHold(Player owner) => !owner.noItems && !owner.CCed && owner.HeldItem.type == ItemID.TentacleSpike;
 

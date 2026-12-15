@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-15 | 526 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-15 | 528 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -32,6 +32,7 @@ Project bases -> derived:
 - IDrawnBehindCarried: ChargedBladeProjectile
 - IForwardPassTuning: AmazonTuning, ArteryTuning, CascadeTuning, Code1Tuning, ForwardPassDefaults, MalaiseTuning, RallyTuning, ValorTuning
 - IImpaleTuning: NightsEdgeImpaleTune
+- ILagSpineSource: TentacleSpikeSwingProjectile
 - ILoopTuning: ArteryTuning, MalaiseTuning
 - IPopTheClutchTuning: CascadeTuning, PopTheClutchDefaults, ValorTuning
 - IRopeLook: CombatWrenchRopeLook, YoyoTuning
@@ -105,6 +106,9 @@ tModLoader/other bases -> project types:
     +AddBehindHandDrawData(ref PlayerDrawSet)
   class BehindHandLayer : PlayerDrawLayer
     +GetDefaultPosition()[ov] +GetDefaultVisibility(PlayerDrawSet)[ov] #Draw(ref PlayerDrawSet)[ov]
+**BentSpriteMesh.cs** uses: PremultipliedTexture, VineDraw
+  class BentSpriteMesh
+    +SpineLength:float +Draw(Vector2,int,float,float) +Dispose()
 **BleedNPC.cs**
   class BleedNPC : GlobalNPC
     +DamagePerSecond:float +UpdateLifeRegen(NPC,ref int)[ov] +DrawEffects(NPC,ref Color)[ov]
@@ -198,6 +202,11 @@ tModLoader/other bases -> project types:
     +Grant(Player,int)[s] +Active(Player)[s] +Clear(Player)[s]
   class ImmunityPlayer : ModPlayer
     +TicksLeft:int +ImmuneTo(PlayerDeathReason,int,bool)[ov] +PostUpdate()[ov]
+**LagSpine.cs**
+  interface ILagSpineSource
+    +LagTicks:float +LagPower:float +MaxBendDeg:float +CurlDeg:float +DraggedAngle(float,float) +DirectionOf(float,float)
+  static class LagSpine
+    +AngleAt(ILagSpineSource,float,float,float,float)[s] +Build(ILagSpineSource,float,Vector2,float,float,float,ref Vector2,int)[s] +PointOn(Vector2,float)[s]
 **LatchingChakramProjectile.cs** uses: AfterimageTrail, BoomerangFlight, Contact, DetachedTrails, RemoteHitTracker
   interface IChakramTuning
     +HitCooldownTicks:int +ThrowSpeed:float +BrakeDistance:float +BrakeMinSpeed:float +ReturnAcceleration:float +ReturnDrag:float +ReturnMaxSpeed:float +CatchDistance:float +FlightMaxTicks:int +SpinSpeed:float +BurstFirstDelayTicks:int +BurstIntervalTicks:int +LatchTicks:int +ShredIntervalTicks:int +ShredDamageMultiplier:float +LatchSpinMaxMultiplier:float +ExplosionCount:int +ExplosionSecondDelayTicks:int +AfterimageTicks:int +GlowColor:Color
@@ -1248,7 +1257,7 @@ tModLoader/other bases -> project types:
 **TentacleSpikeGlobalItem.cs** uses: ReworkToggle, TentacleSpikeSwingProjectile
   class TentacleSpikeGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov]
-**TentacleSpikeMesh.cs** uses: PremultipliedTexture, VineDraw
+**TentacleSpikeMesh.cs** uses: BentSpriteMesh
   class TentacleSpikeMesh : ModSystem
     +SpineLength:float[s] +Draw(Vector2,int,float,float)[s] +Unload()[ov]
 **TentacleSpikeNPC.cs** uses: TentacleSpikeProjectile, TentacleSpikeTuning
@@ -1259,8 +1268,8 @@ tModLoader/other bases -> project types:
 **TentacleSpikeProjectile.cs** uses: Contact, DetachedTrails, SweepTrail, TentacleSpikeTrailStyle, TentacleSpikeTuning
   class TentacleSpikeProjectile : ModProjectile
     +Flying:int[s] +InTile:int[s] +Evicted:int[s] +Texture:string[ov] +ShouldUpdatePosition()[ov] +Art()[s] +Root(NPC)[s] +CanStick(NPC)[s] +StuckIn(int)[s] +Full(int)[s] +Stick(IEntitySource,int,NPC,Vector2,Vector2)[s] +Bounce(IEntitySource,int,Vector2,Vector2,int)[s] +AI()[ov] +OnTileCollide(Vector2)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
-**TentacleSpikeSwingProjectile.cs** uses: Contact, DetachedTrails, HeldSwordPose, RemoteHitTracker, SweepTrail, TentacleSpikeFx, TentacleSpikeMesh, TentacleSpikeProjectile, TentacleSpikeTrailStyle, TentacleSpikeTuning
-  class TentacleSpikeSwingProjectile : ModProjectile
+**TentacleSpikeSwingProjectile.cs** uses: Contact, DetachedTrails, HeldSwordPose, ILagSpineSource, LagSpine, RemoteHitTracker, SweepTrail, TentacleSpikeFx, TentacleSpikeMesh, TentacleSpikeProjectile, TentacleSpikeTrailStyle, TentacleSpikeTuning
+  class TentacleSpikeSwingProjectile : ModProjectile, ILagSpineSource
     +Texture:string[ov] +Spawn(Player,IEntitySource,int,float)[s] +OnSpawn(IEntitySource)[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +CutTiles()[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
 **TentacleSpikeTrailStyle.cs** uses: SweepTrailStyle, TentacleSpikeTuning
   class TentacleSpikeTrailStyle : SweepTrailStyle
