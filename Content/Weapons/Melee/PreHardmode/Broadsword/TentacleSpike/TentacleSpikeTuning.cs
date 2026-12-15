@@ -17,14 +17,14 @@
 
         // ---- timing: up swing, a short turn, down swing ----
         public static int GrowTicks => 9;              // grows in the hand during the start of the up swing
-        public static int UpTicks => 18;
+        public static int UpTicks => 12;
         public static int TurnTicks => 4;              // at the top
-        public static int DownTicks => 24;             // includes the hand slowing to a stop
+        public static int DownTicks => 20;             // includes the hand slowing to a stop
         public static int ShrinkTicks => 11;           // the last ticks of the down swing: size 0 as the hand stops
         public static int PauseTicks => 16;            // empty hand after the down swing, before the next pair
         public static int ArmDropTicks => 6;           // start of the pause: the arm eases down to hanging, then is the player's own again
         public static float UpPeak => 0.65f;           // when in the swing the hand is fastest (0..1): higher = heavier start, harder stop
-        public static float DownPeak => 0.5f;          // lower = a longer slow-down at the end
+        public static float DownPeak => 0.35f;          // lower = a longer slow-down at the end
         public static float MinHitSize => 0.25f;       // smaller than this it can't hit
 
         // ---- the bend ----
