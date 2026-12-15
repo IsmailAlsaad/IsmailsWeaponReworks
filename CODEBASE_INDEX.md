@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-15 | 535 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-15 | 536 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -314,7 +314,7 @@ tModLoader/other bases -> project types:
     +Style:SweepTrailStyle +IsOwner:bool +Count:int +IsEmpty:bool +Add(Vector2,Vector2,float) +AddBlade(Vector2,Vector2,float,float,float,float) +AddSegment(Vector2,Vector2,float,float,float) +Tick() +Draw()
 **SwingMath.cs**
   static class SwingMath
-    +Part(float,int,int)[s] +Smooth(float)[s] +Swing(float,float)[s] +PitchOf(float,float)[s]
+    +Part(float,float,int)[s] +Smooth(float)[s] +Swing(float,float)[s] +PitchOf(float,float)[s]
 **ThrowArc.cs** uses: HeldSwordPose
   static class ThrowArc
     +AimArm(int,float)[s] +Arm(float,float,float,float,float,int,int,int)[s] +Blade(float,float,int,int)[s] +Velocity(Vector2,Vector2,float,float,int,float)[s]
@@ -340,6 +340,9 @@ tModLoader/other bases -> project types:
 **ThrustTrailStyle.cs** uses: SweepTrailStyle, ThrustPalette
   class ThrustTrailStyle : SweepTrailStyle
     +Grid:float[ov] +LifeTicks:int[ov] +Rails:int[ov] +TaperFraction:float[ov] +GetColor(float,float)[ov]
+**TileDust.cs**
+  static class TileDust
+    +IsSolid(int,int)[s] +TypeOf(int,int,out int)[s]
 **TileProbe.cs**
   static class TileProbe
     +FindTileBelow(float,float,float,out Vector2)[s] +FindTileBelow(float,float,float,float,out Vector2)[s] +FindWall(Vector2,float,out Vector2)[s]
@@ -1221,7 +1224,7 @@ tModLoader/other bases -> project types:
     +SwingDownDamageMultiplier:float[s] +SpinDamageMultiplier:float[s] +SwingDownKnockbackMultiplier:float[s] +SpinKnockbackMultiplier:float[s] +PlantedDamageMultiplier:float[s] +PlantedKnockbackMultiplier:float[s] +PlantedHitCooldownTicks:int[s] +ReturnDamageFactor:float[s] +SpinHitCooldownTicks:int[s] +BladeLength:float[s] +SwordScale:float[s] +HitWidth:float[s] +AnticipateTicks:int[s] +AnticipateDeg:float[s] +AnticipateTiltDeg:float[s] +LoopTicks:int[s] +MinLoopDeg:float[s] +SwingTicks:int[s] +SpinSwingTicks:int[s] +SwingEasePower:float[s] +OvershootDeg:float[s] +RecoverTicks:int[s] +SpinTurns:int[s] +SweepHitSteps:int[s] +RestArmDeg:float[s] +SwingHighDeg:float[s] +SwingLowDeg:float[s] +TiltHighDeg:float[s] +TiltLowDeg:float[s] +ComboTicks:int[s] +ChainEarlyTicks:int[s] +RemoteLingerTicks:int[s] +FlashTicks:int[s] +ThrowWindupTicks:int[s] +ThrowSnapTicks:int[s] +ThrowRecoverTicks:int[s] +ThrowRestArmDeg:float[s] +ThrowRaisedArmDeg:float[s] +ThrowAvgSpeed:float[s] +ThrowMinFlightTicks:int[s] +ThrowMaxSpeed:float[s] +ThrowGravity:float[s] +ThrowMaxFallSpeed:float[s] +ThrowWallBounce:float[s] +ThrowWallReachPx:float[s] +ThrowBounceMinSpeed:float[s] +ThrowBounceShake:float[s] +ThrowSpinPerSpeed:float[s] +ThrowDamageFactor:float[s] +PlantSinkPx:float[s] +PlantedMaxDistancePx:float[s] +PlantedEmberChance:float[s] +PlantShake:float[s] +PlantVibrateDeg:float[s] +PlantVibrateTicks:int[s] +PlantVibrateSpeed:float[s] +ReturnPopSpeed:float[s] +ReturnAcceleration:float[s] +ReturnDrag:float[s] +ReturnMaxSpeed:float[s] +ReturnCatchDistance:float[s] +ReturnSpinSpeed:float[s] +ReturnHitCooldownTicks:int[s] +ReturnHitboxPx:int[s] +ReturnTimeoutTicks:int[s] +PixelSize:float[s] +TrailLifeTicks:int[s] +TrailOpacity:float[s] +TailLifeScale:float[s] +TrailRails:int[s] +TrailExpandBy:float[s] +TrailInner:float[s] +TrailOuter:float[s] +TrailLagTicks:float[s] +TrailSamplesPerTick:int[s] +IsPhaseblade(int)[s] +ColorOf(int)[s] +CoreOf(Color)[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/
-**PurpleClubberfishFx.cs** uses: CameraShake, PurpleClubberfishTuning, TileSound
+**PurpleClubberfishFx.cs** uses: CameraShake, PurpleClubberfishTuning, TileDust, TileSound
   static class PurpleClubberfishFx
     +PlayGrow(Vector2)[s] +PlaySlam(Vector2)[s] +Fling(Vector2,Vector2)[s] +Hit(Vector2,Vector2,bool)[s] +TileImpact(Vector2,Vector2,int,int)[s]
 **PurpleClubberfishGlobalItem.cs** uses: PurpleClubberfishSwingProjectile, ReworkToggle
@@ -1230,7 +1233,7 @@ tModLoader/other bases -> project types:
 **PurpleClubberfishMesh.cs** uses: BentSpriteMesh
   class PurpleClubberfishMesh : ModSystem
     +SpineLength:float[s] +Draw(Vector2,int,float,float)[s] +Unload()[ov]
-**PurpleClubberfishSwingProjectile.cs** uses: Contact, DetachedTrails, HeldSwordPose, ILagSpineSource, LagSpine, PurpleClubberfishFx, PurpleClubberfishMesh, PurpleClubberfishTrailStyle, PurpleClubberfishTuning, RemoteHitTracker, SweepTrail, SwingMath
+**PurpleClubberfishSwingProjectile.cs** uses: Contact, DetachedTrails, HeldSwordPose, ILagSpineSource, LagSpine, PurpleClubberfishFx, PurpleClubberfishMesh, PurpleClubberfishTrailStyle, PurpleClubberfishTuning, RemoteHitTracker, SweepTrail, SwingMath, TileDust
   class PurpleClubberfishSwingProjectile : ModProjectile, ILagSpineSource
     +Texture:string[ov] +Spawn(Player,IEntitySource,int,float,float,bool)[s] +OnSpawn(IEntitySource)[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +CutTiles()[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
 **PurpleClubberfishTrailStyle.cs** uses: PurpleClubberfishTuning, SweepTrailStyle
@@ -1238,7 +1241,7 @@ tModLoader/other bases -> project types:
     +LifeTicks:int[ov] +GetColor(float,float)[ov]
 **PurpleClubberfishTuning.cs**
   static class PurpleClubberfishTuning
-    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +FishScale:float[s] +GripOffset:float[s] +HitStart:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +SwingDamageMultiplier:float[s] +ShowHitboxDebug:bool[s] +ConfusedChance:float[s] +ConfusedMinSeconds:int[s] +ConfusedMaxSeconds:int[s] +TileHitFromAlong:float[s] +TileHitRadius:float[s] +TileProbeSteps:int[s] +TileSweepSteps:int[s] +EnemyHitStopTicks:int[s] +TileHitStopTicks:int[s] +EnemyHitShake:float[s] +TileShake:float[s] +TileShakeFrames:int[s] +HitSoundVolume:float[s] +ThudVolume:float[s] +TileDustCount:int[s] +FlingMinSpeed:float[s] +TrailOuter:float[s] +TrailInner:float[s] +TrailSamplesPerTick:int[s] +TrailLifeTicks:int[s] +TrailOpacity:float[s] +TrailWhiteAt:float[s]
+    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +BounceArmDeg:float[s] +BounceBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +BounceTicks:int[s] +BurpTicks:int[s] +BounceRecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +FishScale:float[s] +GripOffset:float[s] +HitStart:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +SwingDamageMultiplier:float[s] +ShowHitboxDebug:bool[s] +ConfusedChance:float[s] +ConfusedMinSeconds:int[s] +ConfusedMaxSeconds:int[s] +TileHitFromAlong:float[s] +TileHitRadius:float[s] +TileProbeSteps:int[s] +TileSweepSteps:int[s] +EnemyHitShake:float[s] +TileShake:float[s] +TileShakeFrames:int[s] +HitSoundVolume:float[s] +ThudVolume:float[s] +TileDustCount:int[s] +FlingMinSpeed:float[s] +TrailOuter:float[s] +TrailInner:float[s] +TrailSamplesPerTick:int[s] +TrailLifeTicks:int[s] +TrailOpacity:float[s] +TrailWhiteAt:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/Starfury/
 **StarfuryBlastProjectile.cs** uses: CameraShake, StarfuryFx, StarfuryTuning

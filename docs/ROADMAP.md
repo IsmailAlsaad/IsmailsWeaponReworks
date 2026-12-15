@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0 and C1 applied, untested; next is C2, the burp): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
+- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0, C1 and C1b applied, untested; next is C2, the burp, which fires at the top of the bounce): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
 
 - [~] Tentacle Spike (section 41): T1 tested, passed; T2 (the 3 spikes) and T2b (all on one side, flip for the down swing) applied, untested; next is T3 (polish)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
@@ -2130,7 +2130,7 @@ T2 test: three spikes on the blade, both facings and flipped gravity; one hit gi
 
 Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T2 test results: <paste>. If they pass, implement patch T3 (polish)."
 
-## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0 and C1 applied, untested]
+## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0, C1 and C1b applied, untested]
 
 Design (Ismail): the same lagging-tentacle trick as the Tentacle Spike, but heavy. The fish is a club that bends along a spine while swung (handle follows the hand, the head drags). It swings slowly and hits hard, and when it hits a tile the ground shakes and the fish burps a big cursed flame bubble out of its mouth. The bubble launches out, squashes and stretches along its velocity, and pops into a small cursed inferno cloud explosion.
 
@@ -2181,4 +2181,15 @@ C0 test: the Tentacle Spike looks, swings, bends, hits and throws spikes exactly
 
 C1 test: both facings, aim up / level / down, flipped gravity; slow raise, fast slam, long recovery, the arm drops and the player stands normally after it; the fish bends and drags, the handle stays in the hand; one hit per enemy per swing with knockback; Confused now and then; a swing into a tile freezes briefly and shakes the camera with dust; a swing started with the head inside a block does not shake; holding repeats with no pop, a tap does one swing and puts the fish away; melee speed buffs; item swap mid-swing and in the recovery; the debug overlay (`ShowHitboxDebug`) shows the swing hit and the tile contact; second player sees the same swing, the same impact and shake; the Tentacle Spike still swings exactly as before.
 
-Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C1 test results: <paste>. If they pass, implement patch C2 (open mouth, burp bubble with squash and stretch, pop, cursed inferno blast). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."
+### C1b (applied, untested): no freeze, tile-matching dust, bounce
+
+Ismail's changes after C1:
+- The hit stop is gone, for tile impacts and enemy hits (`EnemyHitStopTicks`, `TileHitStopTicks` and the freeze code are removed). The shake stays.
+- The ground dust matches the tiles hit: `Common/TileDust` asks the game's own `WorldGen.KillTile_MakeTileDust` (reflection, like `TileSound`) for the dust type of the solid tiles along the surface and the impact throws that dust (dirt dust if the game will not say). The smoke and the purple glow stay.
+- A tile impact now bounces the fish back instead of letting the slam run on: from the pose at the impact it springs to `BounceArmDeg` / `BounceBladeDeg` over `BounceTicks` (8), holds there for `BurpTicks` (10), then eases back to hanging over `BounceRecoverTicks` (16). The swing stops hitting at the impact. The cycle end moves with it, so chaining and the put-away work as before. Every machine starts its own bounce when it plays the impact (the owner from the swept pose at the contact); the head still lags, so it whips back.
+- `SwingMath.Part` now takes a float start time. `TileDust.IsSolid` replaces the projectile's own solid test.
+- The burp is C2: the mouth opens and one bubble leaves during the `BurpTicks` hold at the top of the bounce. Nothing is spawned yet.
+
+C1b test: the slam into the ground shakes with no freeze; dirt, stone, grass, snow, ice and wood surfaces throw their own dust; the fish springs back off the tile, hangs at the top for a moment, then eases down; no hits after the impact; a swing into the air or an enemy still follows through as before; holding chains after the bounce, a tap puts the fish away; a second player sees the same bounce.
+
+Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C1b test results: <paste>. If they pass, implement patch C2 (open mouth during the BurpTicks hold at the top of the bounce, burp bubble with squash and stretch, pop, cursed inferno blast). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."

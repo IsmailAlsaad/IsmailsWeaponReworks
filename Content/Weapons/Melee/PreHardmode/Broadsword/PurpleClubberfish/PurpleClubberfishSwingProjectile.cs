@@ -16,11 +16,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
     /// One heavy swing of the Purple Clubberfish: a slow wind-up with the fish raised behind, a hold, a fast slam, a long recovery
     /// (then, when the button was let go, a short put-away). The fish is a spine: every point further from the hand copies the angle the
     /// handle had a little earlier, so the head drags and whips over. The same spine is used to draw, to hit, to test tiles and to lay the trail.
-    /// The head touching a solid tile during the slam freezes the swing briefly and shakes the ground (once per swing).
+    /// The head touching a solid tile during the slam shakes the ground and bounces the fish back (once per swing).
     /// MULTIPLAYER: the owner's client decides the click, the aim, the swing, the chained swing and the hits. ai[0] = aim, ai[1] = flags
     /// (bit 0 the head has hit a tile, bit 1 this swing chains from the one before), ai[2] = the aim of the swing before; the melee speed and
     /// the point of the tile impact travel in SendExtraAI. Every machine runs the same pose functions; when the impact flag arrives each machine
-    /// plays the shake, dust, sound and hit stop for itself. No custom packets.
+    /// plays the shake, dust, sound and the bounce for itself. No custom packets.
     /// </summary>
     public class PurpleClubberfishSwingProjectile : ModProjectile, ILagSpineSource
     {
@@ -43,7 +43,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         float previousTime;
         float hitFrom;
         float hitTo;
-        int stopLeft;              // ticks the swing is still frozen (hit stop)
+        float impactTime = -1f;    // swing time of the tile impact: the fish bounces back from there; -1 = no impact
         bool active;               // the slam can hit now
         bool slamAnnounced;
         bool tileArmed;            // the head has been free of tiles once during the slam, so touching one now is a real impact
@@ -62,9 +62,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         static int WindEnd => PurpleClubberfishTuning.WindUpTicks;
         static int HoldEnd => WindEnd + PurpleClubberfishTuning.HoldTicks;
         static int SlamEnd => HoldEnd + PurpleClubberfishTuning.SlamTicks;
-        static int CycleEnd => SlamEnd + PurpleClubberfishTuning.RecoverTicks;
+        // After a tile impact: bounce back, hold the burp pose (the burp itself comes in C2), ease back to hanging.
+        float CycleEnd => impactTime >= 0f
+            ? impactTime + PurpleClubberfishTuning.BounceTicks + PurpleClubberfishTuning.BurpTicks + PurpleClubberfishTuning.BounceRecoverTicks
+            : SlamEnd + PurpleClubberfishTuning.RecoverTicks;
 
-        static float Part(float t, int from, int length) => SwingMath.Part(t, from, length);
+        static float Part(float t, float from, int length) => SwingMath.Part(t, from, length);
         static float Smooth(float x) => SwingMath.Smooth(x);
 
         public override void SetDefaults()
@@ -117,8 +120,39 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
 
         // ---- the pose functions ----
 
-        // The arm and the handle's angle (degrees, facing right) at swing time t.
-        static void PoseAt(float t, out float arm, out float blade)
+        // The arm and the handle's angle (degrees, facing right) at swing time t, with the bounce if the head has hit a tile.
+        void PoseAt(float t, out float arm, out float blade)
+        {
+            if (impactTime < 0f || t < impactTime)
+            {
+                BasePoseAt(t, out arm, out blade);
+                return;
+            }
+            BasePoseAt(impactTime, out float fromArm, out float fromBlade);
+            float bounceEnd = impactTime + PurpleClubberfishTuning.BounceTicks;
+            float holdEnd = bounceEnd + PurpleClubberfishTuning.BurpTicks;
+            if (t < bounceEnd)
+            {
+                float x = 1f - Part(t, impactTime, PurpleClubberfishTuning.BounceTicks);
+                float p = 1f - x * x * x; // fast off the tile, slowing at the top
+                arm = MathHelper.Lerp(fromArm, PurpleClubberfishTuning.BounceArmDeg, p);
+                blade = MathHelper.Lerp(fromBlade, PurpleClubberfishTuning.BounceBladeDeg, p);
+            }
+            else if (t < holdEnd)
+            {
+                arm = PurpleClubberfishTuning.BounceArmDeg;
+                blade = PurpleClubberfishTuning.BounceBladeDeg;
+            }
+            else
+            {
+                float p = Smooth(Part(t, holdEnd, PurpleClubberfishTuning.BounceRecoverTicks));
+                arm = MathHelper.Lerp(PurpleClubberfishTuning.BounceArmDeg, PurpleClubberfishTuning.RestArmDeg, p);
+                blade = MathHelper.Lerp(PurpleClubberfishTuning.BounceBladeDeg, PurpleClubberfishTuning.RestBladeDeg, p);
+            }
+        }
+
+        // The swing without a bounce.
+        static void BasePoseAt(float t, out float arm, out float blade)
         {
             float cockArm = PurpleClubberfishTuning.RaiseArmDeg + PurpleClubberfishTuning.CockDeg;
             float cockBlade = PurpleClubberfishTuning.RaiseBladeDeg + PurpleClubberfishTuning.CockDeg;
@@ -295,7 +329,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             hitTo = time;
 
             // The head keeps moving for LagTicks after the handle stops, so it can still hit for that long.
-            active = time >= HoldEnd && time < SlamEnd + PurpleClubberfishTuning.LagTicks && GrowAt(time) >= PurpleClubberfishTuning.MinHitSize;
+            active = impactTime < 0f && time >= HoldEnd && time < SlamEnd + PurpleClubberfishTuning.LagTicks && GrowAt(time) >= PurpleClubberfishTuning.MinHitSize;
             if (active && !slamAnnounced)
             {
                 slamAnnounced = true;
@@ -323,22 +357,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
 
             trail?.Tick();
             previousTime = time;
-            if (stopLeft > 0)
-                stopLeft--; // hit stop: the swing holds its pose
-            else
-                time += speed;
+            time += speed;
             ticks++;
         }
 
         // ---- tiles ----
 
-        static bool SolidTile(int x, int y)
-        {
-            if (!WorldGen.InWorld(x, y, 10))
-                return false;
-            Tile tile = Main.tile[x, y];
-            return tile.HasTile && !tile.IsActuated && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType];
-        }
+        static bool SolidTile(int x, int y) => TileDust.IsSolid(x, y);
 
         static bool SolidAt(Vector2 position) => SolidTile((int)(position.X / 16f), (int)(position.Y / 16f));
 
@@ -394,6 +419,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 if (!tileArmed)
                     continue; // the head started the slam inside a block (a low ceiling, a wall behind): not an impact
                 impactPoint = contact;
+                impactTime = MathHelper.Lerp(hitFrom, hitTo, fraction);
                 Projectile.ai[1] = (int)Projectile.ai[1] | 1;
                 Projectile.netUpdate = true;
                 PlayImpact(contact);
@@ -422,7 +448,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         void PlayImpact(Vector2 point)
         {
             impactPlayed = true;
-            stopLeft = Math.Max(stopLeft, PurpleClubberfishTuning.TileHitStopTicks);
+            if (impactTime < 0f)
+                impactTime = time; // another machine's copy: the bounce starts when the news arrives
             if (Main.dedServ)
                 return;
             PurpleClubberfishFx.TileImpact(point, SurfaceNormal(point), (int)(point.X / 16f), (int)(point.Y / 16f));
@@ -523,7 +550,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         // Runs on the owner (OnHitNPC) and on every other machine (RemoteHitTracker): the hit stop and the effects.
         void HitEffects(NPC target)
         {
-            stopLeft = Math.Max(stopLeft, PurpleClubberfishTuning.EnemyHitStopTicks);
             if (Main.dedServ || spine.Length < 2)
                 return;
             Vector2 contact = Contact.EntryPoint(spine[0], spine[spine.Length - 1], target.Hitbox);

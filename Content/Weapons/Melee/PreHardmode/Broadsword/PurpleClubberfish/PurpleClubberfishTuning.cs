@@ -15,6 +15,8 @@
         public static float CockDeg => -10f;            // how much further back it creeps during the hold
         public static float SlamArmDeg => 40f;          // the end of the slam
         public static float SlamBladeDeg => 75f;
+        public static float BounceArmDeg => -20f;       // where the fish is kicked back to after it hits a tile
+        public static float BounceBladeDeg => -25f;
         public static float AimTiltMaxDeg => 40f;       // how far the swing tilts toward the cursor
 
         // ---- timing: slow wind-up, hold, fast slam, long recovery (about 58 ticks, vanilla is 35) ----
@@ -22,14 +24,17 @@
         public static int WindUpTicks => 22;
         public static int HoldTicks => 6;
         public static int SlamTicks => 8;
-        public static int RecoverTicks => 22;           // the fish eases back to hanging
+        public static int RecoverTicks => 22;           // the fish eases back to hanging (a swing that hit nothing)
+        public static int BounceTicks => 8;             // after a tile impact: the fish springs back off the tile
+        public static int BurpTicks => 10;              // ... holds at the top (the mouth opens and the bubble leaves here, in C2)
+        public static int BounceRecoverTicks => 16;     // ... and eases back to hanging
         public static int PutAwayTicks => 8;            // only when the button was let go: the fish shrinks away and the arm drops
         public static int ArmDropTicks => 6;            // the start of the put-away: the arm eases to hanging, then is the player's own again
         public static float SlamPeak => 0.8f;           // when in the slam the hand is fastest (0..1): higher = a later, harder snap
         public static float MinHitSize => 0.25f;        // smaller than this it can't hit
 
         // ---- the bend ----
-        public static float LagTicks => 6f;             // how far behind the handle the head is
+        public static float LagTicks => 4f;             // how far behind the handle the head is
         public static float LagPower => 1.2f;           // 1 = the delay grows evenly along the fish; higher = the handle half stays stiffer
         public static float MaxBendDeg => 95f;          // the head never bends further than this from the handle
         public static float CurlDeg => 0f;              // not used by the fish
@@ -37,7 +42,7 @@
 
         // ---- the fish and its swing hit ----
         public static float FishScale => 1.15f;
-        public static float GripOffset => 10f;          // how far up the handle the hand holds it (sprite pixels)
+        public static float GripOffset => 5f;          // how far up the handle the hand holds it (sprite pixels)
         public static float HitStart => 0.3f;           // the part of the length that hits (0 = hand, 1 = head)
         public static float HitWidth => 30f;
         public static int SweepHitSteps => 6;           // poses tested across one tick's motion
@@ -56,8 +61,6 @@
         public static int TileSweepSteps => 6;          // poses tested across one tick's motion
 
         // ---- feel ----
-        public static int EnemyHitStopTicks => 3;       // the swing freezes this long when it hits an enemy
-        public static int TileHitStopTicks => 7;        // ... and this long when it hits a tile
         public static float EnemyHitShake => 4f;
         public static float TileShake => 12f;
         public static int TileShakeFrames => 24;
@@ -70,8 +73,8 @@
         public static float TrailOuter => 1f;           // the two edges, 0 = hand, 1 = tip
         public static float TrailInner => 0.4f;
         public static int TrailSamplesPerTick => 6;
-        public static int TrailLifeTicks => 20;
-        public static float TrailOpacity => 0.9f;
+        public static int TrailLifeTicks => 10;
+        public static float TrailOpacity => 0.5f;
         public static float TrailWhiteAt => 0.7f;       // how far down the trail (0..1) the purple has turned fully white
     }
 }

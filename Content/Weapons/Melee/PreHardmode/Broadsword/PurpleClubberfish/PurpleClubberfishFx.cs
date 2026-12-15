@@ -11,7 +11,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
     {
         public static void PlayGrow(Vector2 position)
         {
-            SoundEngine.PlaySound(SoundID.Splash with { Volume = 0.3f, Pitch = 0.1f, PitchVariance = 0.2f }, position);
+            //SoundEngine.PlaySound(SoundID.Splash with { Volume = 0.3f, Pitch = 0.1f, PitchVariance = 0.2f }, position);
         }
 
         public static void PlaySlam(Vector2 position)
@@ -56,14 +56,34 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             if (!TileSound.PlayHit(tileX, tileY))
                 SoundEngine.PlaySound(SoundID.Dig with { Volume = 0.8f, Pitch = -0.4f }, point);
             SoundEngine.PlaySound(SoundID.Item14 with { Volume = PurpleClubberfishTuning.ThudVolume, Pitch = -0.75f, PitchVariance = 0.1f }, point);
+            SoundEngine.PlaySound(SoundID.NPCHit1 with { Volume = PurpleClubberfishTuning.HitSoundVolume, Pitch = -0.6f, PitchVariance = 0.15f, MaxInstances = 3 }, point);
 
+            // The dust of the tiles along the surface (grass dust off grass, stone dust off stone, ...); dirt dust if the game will not say.
+            int[] types = new int[5];
+            int known = 0;
+            for (int k = -2; k <= 2; k++)
+            {
+                Vector2 along = point + tangent * (16f * k);
+                for (int step = 0; step < 4; step++)
+                {
+                    Vector2 inside = along - normal * (step * 8f);
+                    int x = (int)(inside.X / 16f);
+                    int y = (int)(inside.Y / 16f);
+                    if (!TileDust.IsSolid(x, y))
+                        continue;
+                    if (TileDust.TypeOf(x, y, out int type))
+                        types[known++] = type;
+                    break;
+                }
+            }
             int count = System.Math.Max(0, PurpleClubberfishTuning.TileDustCount);
             for (int i = 0; i < count; i++)
             {
                 float side = i % 2 == 0 ? 1f : -1f;
                 Vector2 velocity = tangent * side * Main.rand.NextFloat(1.5f, 7f) + normal * Main.rand.NextFloat(0.5f, 3.5f);
                 Vector2 spot = point + normal * 2f + tangent * side * Main.rand.NextFloat(0f, 10f);
-                Dust dust = Dust.NewDustPerfect(spot, DustID.Dirt, velocity, 0, default, Main.rand.NextFloat(1.1f, 1.8f));
+                int dustType = known > 0 ? types[Main.rand.Next(known)] : DustID.Dirt;
+                Dust dust = Dust.NewDustPerfect(spot, dustType, velocity, 0, default, Main.rand.NextFloat(1.1f, 1.3f));
                 dust.noGravity = false;
             }
             for (int i = 0; i < 6; i++)

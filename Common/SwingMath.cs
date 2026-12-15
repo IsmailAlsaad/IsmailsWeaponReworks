@@ -10,7 +10,7 @@ namespace IsmailsWeaponReworks.Common
     public static class SwingMath
     {
         /// <summary>How far through a phase that starts at tick 'from' and lasts 'length' ticks we are at time t: 0 before it, 1 after it.</summary>
-        public static float Part(float t, int from, int length) => MathHelper.Clamp((t - from) / Math.Max(1, length), 0f, 1f);
+        public static float Part(float t, float from, int length) => MathHelper.Clamp((t - from) / Math.Max(1, length), 0f, 1f);
 
         public static float Smooth(float x) => MathHelper.SmoothStep(0f, 1f, x);
 
