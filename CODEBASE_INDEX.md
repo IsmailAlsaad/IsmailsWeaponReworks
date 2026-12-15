@@ -1251,7 +1251,7 @@ tModLoader/other bases -> project types:
 **TentacleSpikeMesh.cs** uses: PremultipliedTexture, VineDraw
   class TentacleSpikeMesh : ModSystem
     +SpineLength:float[s] +Draw(Vector2,int,float,float)[s] +Unload()[ov]
-**TentacleSpikeSwingProjectile.cs** uses: Contact, DetachedTrails, HeldSwordPose, RemoteHitTracker, SweepTrail, TentacleSpikeFx, TentacleSpikeMesh, TentacleSpikeTrailStyle, TentacleSpikeTuning
+**TentacleSpikeSwingProjectile.cs** uses: Contact, DetachedTrails, HeldSwordPose, RemoteHitTracker, Span, SweepTrail, TentacleSpikeFx, TentacleSpikeMesh, TentacleSpikeTrailStyle, TentacleSpikeTuning
   class TentacleSpikeSwingProjectile : ModProjectile
     +Texture:string[ov] +Spawn(Player,IEntitySource,int,float)[s] +OnSpawn(IEntitySource)[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +CutTiles()[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
 **TentacleSpikeTrailStyle.cs** uses: SweepTrailStyle, TentacleSpikeTuning
@@ -1259,7 +1259,7 @@ tModLoader/other bases -> project types:
     +LifeTicks:int[ov] +GetColor(float,float)[ov]
 **TentacleSpikeTuning.cs**
   static class TentacleSpikeTuning
-    +LowArmDeg:float[s] +LowBladeDeg:float[s] +TopArmDeg:float[s] +TopBladeDeg:float[s] +TopDriftDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +UpTicks:int[s] +TurnTicks:int[s] +DownTicks:int[s] +ShrinkTicks:int[s] +UpPeak:float[s] +DownPeak:float[s] +MinHitSize:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +WhipDeg:float[s] +WhipTicks:int[s] +CurlDeg:float[s] +Segments:int[s] +SwordScale:float[s] +GripOffset:float[s] +HitStart:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +SwingDamageMultiplier:float[s] +ShowHitboxDebug:bool[s] +Spike1Along:float[s] +Spike2Along:float[s] +Spike3Along:float[s] +SpikeSidePx:float[s] +TrailWidthPx:float[s] +TrailSamplesPerTick:int[s] +TrailLifeTicks:int[s] +TrailOpacity:float[s] +TrailWhiteAt:float[s] +HitShake:float[s] +HitSoundVolume:float[s]
+    +LowArmDeg:float[s] +LowBladeDeg:float[s] +TopArmDeg:float[s] +TopBladeDeg:float[s] +TopDriftDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +UpTicks:int[s] +TurnTicks:int[s] +DownTicks:int[s] +ShrinkTicks:int[s] +PauseTicks:int[s] +UpPeak:float[s] +DownPeak:float[s] +MinHitSize:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +WhipDeg:float[s] +WhipTicks:int[s] +CurlDeg:float[s] +Segments:int[s] +SwordScale:float[s] +GripOffset:float[s] +HitStart:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +SwingDamageMultiplier:float[s] +ShowHitboxDebug:bool[s] +Spike1Along:float[s] +Spike2Along:float[s] +Spike3Along:float[s] +SpikeSidePx:float[s] +TrailWidthPx:float[s] +TrailMinSpeed:float[s] +TrailFullSpeed:float[s] +TrailSamplesPerTick:int[s] +TrailLifeTicks:int[s] +TrailOpacity:float[s] +TrailWhiteAt:float[s] +HitShake:float[s] +HitSoundVolume:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/Volcano/
 **VolcanoBlade.cs** uses: HeldSwordPose, MetaballLayer, MetaballLayers, VolcanoBlobStyle, VolcanoDripStyle, VolcanoFx, VolcanoTuning

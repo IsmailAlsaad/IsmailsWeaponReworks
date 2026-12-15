@@ -13,7 +13,7 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.TentacleSpike
 {
     /// <summary>
-    /// One whole cycle of the Tentacle Spike: grow into the up swing, turn, down swing, shrinking to nothing as the hand stops.
+    /// One whole cycle of the Tentacle Spike: grow into the up swing, turn, down swing, shrinking to nothing as the hand stops, pause.
     /// The tentacle is a spine: every point further from the hand copies the angle the handle had a little earlier, so it drags.
     /// The same spine is used to draw, to hit and to lay the trails.
     /// MULTIPLAYER: the owner's client decides the click, the aim, the next cycle and the hits. ai[0] = aim, ai[1] = lost spikes (one bit
@@ -49,6 +49,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         Vector2[] spine = Array.Empty<Vector2>();    // as posed this tick (drawn)
         Vector2[] sample = Array.Empty<Vector2>();   // scratch for hits and trails
         SweepTrail[] trails = Array.Empty<SweepTrail>();   // one per spike
+        readonly bool[] laying = new bool[3];              // whether each trail got a sample last
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
 
         // ---- the timeline ----
@@ -242,7 +243,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
                 Projectile.Kill();
                 return;
             }
-            if (time >= CycleEnd)
+            if (time >= CycleEnd + TentacleSpikeTuning.PauseTicks)
             {
                 // Held: the owner starts the next cycle in the same tick, so the arm never flashes back to the default pose.
                 if (IsOwner && owner.controlUseItem && !owner.mouseInterface)
@@ -337,7 +338,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
                 DetachedTrails.Hand(old);
             trails = new SweepTrail[3];
             for (int i = 0; i < trails.Length; i++)
+            {
                 trails[i] = new SweepTrail(new TentacleSpikeTrailStyle(), IsOwner);
+                laying[i] = false;
+            }
         }
 
         void LayTrails()
@@ -346,21 +350,48 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
                 return;
             int samples = Math.Max(1, TentacleSpikeTuning.TrailSamplesPerTick);
             float begin = swing == 0 ? 0f : DownStart;
+
+            // Where the spikes were at the end of the last tick, relative to the player as he is now.
+            Span<Vector2> before = stackalloc Vector2[3];
+            BuildSpine(previousTime, Vector2.Zero, ref sample);
+            for (int i = 0; i < trails.Length; i++)
+                before[i] = SpikeSpot(sample, i, out _);
+
             for (int k = 1; k <= samples; k++)
             {
                 float fraction = k / (float)samples;
                 float t = MathHelper.Lerp(previousTime, time, fraction);
-                if (t < begin || GrowAt(t) < TentacleSpikeTuning.MinHitSize)
-                    continue;
                 Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
-                BuildSpine(t, shift, ref sample);
-                float half = TentacleSpikeTuning.TrailWidthPx * 0.5f * GrowAt(t);
+                BuildSpine(t, Vector2.Zero, ref sample);
                 for (int i = 0; i < trails.Length; i++)
                 {
-                    if (!HasSpike(i))
-                        continue;
                     Vector2 spot = SpikeSpot(sample, i, out Vector2 tangent);
-                    trails[i].Add(spot + tangent * half, spot - tangent * half);
+                    float velocity = Vector2.Distance(spot, before[i]) * samples; // pixels per game tick
+                    Vector2 last = before[i];
+                    before[i] = spot;
+
+                    if (!HasSpike(i) || t < begin || GrowAt(t) < TentacleSpikeTuning.MinHitSize || velocity < TentacleSpikeTuning.TrailMinSpeed)
+                    {
+                        laying[i] = false; // what is already there fades on its own
+                        continue;
+                    }
+
+                    float fast = MathHelper.Clamp((velocity - TentacleSpikeTuning.TrailMinSpeed)
+                        / Math.Max(1f, TentacleSpikeTuning.TrailFullSpeed - TentacleSpikeTuning.TrailMinSpeed), 0f, 1f);
+                    float half = TentacleSpikeTuning.TrailWidthPx * 0.5f * GrowAt(t) * MathHelper.Lerp(0.15f, 1f, Smooth(fast));
+
+                    // Fast again after a slow stretch: a new trail, so nothing is drawn across the gap.
+                    if (!laying[i])
+                    {
+                        if (!trails[i].IsEmpty)
+                        {
+                            DetachedTrails.Hand(trails[i]);
+                            trails[i] = new SweepTrail(new TentacleSpikeTrailStyle(), IsOwner);
+                        }
+                        trails[i].Add(last + shift + tangent * half * 0.2f, last + shift - tangent * half * 0.2f);
+                        laying[i] = true;
+                    }
+                    trails[i].Add(spot + shift + tangent * half, spot + shift - tangent * half);
                 }
             }
         }
