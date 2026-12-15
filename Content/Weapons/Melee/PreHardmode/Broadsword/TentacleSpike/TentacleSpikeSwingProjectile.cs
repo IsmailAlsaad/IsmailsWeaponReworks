@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using IsmailsWeaponReworks.Common;
 using Microsoft.Xna.Framework;
@@ -16,6 +17,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
     /// One whole cycle of the Tentacle Spike: grow into the up swing, turn, down swing, shrinking to nothing as the hand stops, pause.
     /// The tentacle is a spine: every point further from the hand copies the angle the handle had a little earlier, so it drags.
     /// The same spine is used to draw, to hit and to lay the trails.
+    /// A hit can move a spike off the tentacle into the enemy (TentacleSpikeProjectile); a new cycle grows all three back.
     /// MULTIPLAYER: the owner's client decides the click, the aim, the next cycle and the hits. ai[0] = aim, ai[1] = lost spikes (one bit
     /// each), ai[2] = the aim of the cycle before; the melee speed travels in SendExtraAI.
     /// Every machine runs the same pose functions; no custom packets.
@@ -26,7 +28,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
 
         float Aim => Projectile.ai[0];
         float PreviousAim => Projectile.ai[2];
-        // Nothing loses a spike yet: the spikes patch sets these bits, and the trail of a lost spike stops.
+        // ai[1] bit set = that spike has left the tentacle: it is not drawn and its trail stops.
         bool HasSpike(int index) => ((int)Projectile.ai[1] & (1 << index)) == 0;
         int Facing => Math.Cos(Aim) >= 0.0 ? 1 : -1;
         Player Owner => Main.player[Projectile.owner];
@@ -50,6 +52,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         Vector2[] sample = Array.Empty<Vector2>();   // scratch for hits and trails
         SweepTrail[] trails = Array.Empty<SweepTrail>();   // one per spike
         bool armFree;          // the pause: the arm and the item pose have been handed back to the player
+        readonly List<int> spiked = new List<int>();       // owner only: enemies that took a spike this swing
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
 
         // ---- the timeline ----
@@ -315,6 +318,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             {
                 announced = swing;
                 hitSoundPlayed = false;
+                spiked.Clear();
                 Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
                 TentacleSpikeFx.PlaySwing(owner.Center, swing == 1);
                 StartTrails();
@@ -356,8 +360,72 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         {
             float along = SpikeAlong(index);
             tangent = (PointOn(points, along + 0.05f) - PointOn(points, along - 0.05f)).SafeNormalize(Vector2.UnitX);
-            float side = (index % 2 == 0 ? 1f : -1f) * Facing * Owner.gravDir;
-            return PointOn(points, along) + new Vector2(-tangent.Y, tangent.X) * (side * TentacleSpikeTuning.SpikeSidePx * Projectile.scale);
+            return PointOn(points, along) + new Vector2(-tangent.Y, tangent.X) * (SpikeSide(index) * TentacleSpikeTuning.SpikeSidePx * Projectile.scale);
+        }
+
+        float SpikeSide(int index) => (index % 2 == 0 ? 1f : -1f) * Facing * Owner.gravDir;
+
+        // ---- spikes ----
+
+        // The base of spike 'index' on the tentacle and the way its tip points.
+        Vector2 SpikeBase(Vector2[] points, int index, float grow, out Vector2 outward)
+        {
+            SpikeSpot(points, index, out Vector2 tangent);
+            Vector2 normal = new Vector2(-tangent.Y, tangent.X) * SpikeSide(index);
+            float lean = MathHelper.ToRadians(TentacleSpikeTuning.SpikeLeanDeg);
+            outward = normal * MathF.Cos(lean) + tangent * MathF.Sin(lean);
+            return PointOn(points, SpikeAlong(index)) + normal * (TentacleSpikeTuning.SpikeBasePx * Projectile.scale * grow);
+        }
+
+        // Owner only: move the spike nearest the hit into the enemy, or bounce it off if the enemy is full.
+        void GiveSpike(NPC target)
+        {
+            if (!IsOwner || swing < 0 || spine.Length < 2 || !TentacleSpikeProjectile.CanStick(target))
+                return;
+            int root = TentacleSpikeProjectile.Root(target);
+            if (spiked.Count >= TentacleSpikeTuning.SpikesPerSwing || spiked.Contains(root))
+                return;
+
+            Vector2 contact = Contact.EntryPoint(spine[0], spine[spine.Length - 1], target.Hitbox);
+            int nearest = -1;
+            float best = float.MaxValue;
+            for (int i = 0; i < 3; i++)
+            {
+                if (!HasSpike(i))
+                    continue;
+                float distance = Vector2.DistanceSquared(SpikeSpot(spine, i, out _), contact);
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = i;
+                }
+            }
+            if (nearest < 0)
+                return;
+
+            spiked.Add(root);
+            Projectile.ai[1] = (int)Projectile.ai[1] | (1 << nearest);
+            Projectile.netUpdate = true;
+
+            Vector2 away = (contact - target.Center).SafeNormalize(-Vector2.UnitX * Facing);
+            if (TentacleSpikeProjectile.Full(root))
+                TentacleSpikeProjectile.Bounce(Projectile.GetSource_FromThis(), Projectile.owner, contact, away, root);
+            else
+                TentacleSpikeProjectile.Stick(Projectile.GetSource_FromThis(), Projectile.owner, target, contact, -away);
+        }
+
+        void DrawSpikes(float grow)
+        {
+            Texture2D art = TentacleSpikeProjectile.Art();
+            Vector2 origin = new Vector2(art.Width * 0.5f, art.Height - 2);
+            for (int i = 0; i < 3; i++)
+            {
+                if (!HasSpike(i))
+                    continue;
+                Vector2 position = SpikeBase(spine, i, grow, out Vector2 outward);
+                Main.EntitySpriteDraw(art, position - Main.screenPosition, null, Lighting.GetColor(position.ToTileCoordinates()),
+                    outward.ToRotation() + MathHelper.PiOver2, origin, TentacleSpikeTuning.SpikeScale * Projectile.scale * grow, SpriteEffects.None, 0);
+            }
         }
 
         // A fresh trail per spike for every swing; the old ones keep fading on their own.
@@ -447,6 +515,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             HitEffects(target);
+            GiveSpike(target);
         }
 
         void HitEffects(NPC target)
@@ -475,7 +544,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
 
             float grow = GrowAt(previousTime);
             if (spine.Length >= 2 && grow > 0.02f)
+            {
+                DrawSpikes(grow); // first, so the tentacle covers their bases
                 TentacleSpikeMesh.Draw(spine, spine.Length, Projectile.scale * grow, Facing * Owner.gravDir);
+            }
 
             if (TentacleSpikeTuning.ShowHitboxDebug)
                 DrawDebug();

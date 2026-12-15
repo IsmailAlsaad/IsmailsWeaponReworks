@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Tentacle Spike (section 41): T1 tested, passed; T1e (trail fade reverted, no trail while growing or shrinking) applied, untested; next is T2 (the 3 spikes)
+- [~] Tentacle Spike (section 41): T1 tested, passed; T2 (the 3 spikes) applied, untested; next is T3 (polish)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
 
 - [~] Exotic Scimitar (2026-12-12, section 39, patches E1-E4 applied, E4 untested): up swing with a 3-turn spin at the face, down swing with a spin, heavy white trail, ore broadsword hit effects in white
@@ -2064,7 +2064,7 @@ F2c/F2d test: the enemy dies during the rattle, the rest and the fade (the blade
 
 Next prompt for a new chat: "Falcon Blade (docs/ROADMAP.md section 40): F2c and F2d test results: <paste>. If they pass, implement patch F3 (blade cap, sounds, sparks and shake polish)."
 
-## 41. Tentacle Spike (vanilla `ItemID.TentacleSpike`, Broadsword) [T1 tested 2026-12-15, passed; T1e applied, untested]
+## 41. Tentacle Spike (vanilla `ItemID.TentacleSpike`, Broadsword) [T1 tested 2026-12-15, passed; T2 applied, untested]
 
 Design (Ismail): a blade and 3 spikes on it. The blade (`Tentacle.png`, diagonal, 70x68) bends and drags while swung: the handle follows the hand, the tip is at full drag. Two heavy swings, UP then DOWN, then a short pause with an empty hand (`PauseTicks`) in which the arm lowers and the player stands normally; no pause between the two swings. Trail points are laid only while the tentacle is at full size, never while it grows or shrinks; what is laid fades by age. The tentacle grows in the hand as the up swing starts and shrinks while the down swing slows, reaching size 0 as the hand stops. One narrow smooth trail at each spike's place (purple at the start, white at the tail, built like the thrown Falcon Blade's); a trail stops when its spike is lost.
 
@@ -2111,4 +2111,15 @@ T1d result: the trail fade was rejected and reverted in T1e.
 
 T1e test: no trail points while it grows or shrinks; the up and down trails still read well; holding repeats the same; second player sees the same.
 
-Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T1e test results: <paste>. If they pass, implement patch T2 (the spikes)."
+T1e: moved on to T2 without reporting issues.
+
+### T2 (applied, untested)
+
+- Files: `TentacleSpikeProjectile` (stuck in an enemy, flying, stuck in a tile), `TentacleSpikeNPC` (damage over time, `TentacleSpikeTally` counts once per tick).
+- A hit moves the spike nearest the contact point off the tentacle (ai[1] bits). At most `SpikesPerSwing` per swing, one per enemy per swing (a worm is one enemy). A hit that kills keeps the spike.
+- A full enemy (`SpikesPerEnemy`) makes it bounce: ballistic, no homing; it sticks into the next enemy with room or the first tile. Stuck in a tile it goes early if that tile is mined.
+- All three are back at the next cycle.
+
+T2 test: three spikes on the blade, both facings and flipped gravity; one hit gives one spike; up and down each give one to a lone dummy, the next cycle's spike bounces; 4 per second per spike for 8 s; a group gets at most 2 per swing; bounced spikes stick in enemies and tiles; a worm counts as one enemy; second player sees spikes leave, stick and bounce, and two players share the cap of 2.
+
+Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T2 test results: <paste>. If they pass, implement patch T3 (polish)."
