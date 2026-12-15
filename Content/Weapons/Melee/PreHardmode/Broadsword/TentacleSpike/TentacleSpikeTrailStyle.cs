@@ -9,9 +9,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
     /// </summary>
     public class TentacleSpikeTrailStyle : SweepTrailStyle
     {
-        // How visible every trail using this style is (0..1): the tentacle's size, set by its projectile each tick.
-        public float Strength = 1f;
-
         public override int LifeTicks => TentacleSpikeTuning.TrailLifeTicks;
 
         public override Color GetColor(float across, float age)
@@ -20,7 +17,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             Color core = Color.Lerp(new Color(175, 75, 255, 0), new Color(255, 255, 255, 0), toWhite);
             float fromMiddle = System.Math.Abs(across * 2f - 1f); // 0 in the middle, 1 on either edge
             // A gentler fade than Falloff, so the white tail can still be seen.
-            return ThreeStop(fromMiddle, core, core * 0.6f, core * 0.3f) * ((1f - age) * TentacleSpikeTuning.TrailOpacity * Strength);
+            return ThreeStop(fromMiddle, core, core * 0.6f, core * 0.3f) * ((1f - age) * TentacleSpikeTuning.TrailOpacity);
         }
     }
 }

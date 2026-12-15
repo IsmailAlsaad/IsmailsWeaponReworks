@@ -49,7 +49,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
         Vector2[] spine = Array.Empty<Vector2>();    // as posed this tick (drawn)
         Vector2[] sample = Array.Empty<Vector2>();   // scratch for hits and trails
         SweepTrail[] trails = Array.Empty<SweepTrail>();   // one per spike
-        readonly TentacleSpikeTrailStyle trailStyle = new TentacleSpikeTrailStyle(); // shared, so left-behind trails fade with the size too
         bool armFree;          // the pause: the arm and the item pose have been handed back to the player
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
 
@@ -274,7 +273,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             }
             if (time >= CycleEnd + TentacleSpikeTuning.PauseTicks)
             {
-                trailStyle.Strength = 0f;
                 // Still held: the owner starts the next cycle in the same tick.
                 if (IsOwner && CanHold(owner) && owner.controlUseItem && !owner.mouseInterface)
                 {
@@ -337,7 +335,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
                     remoteHits.Update(Projectile, swing, HitEffects);
             }
 
-            trailStyle.Strength = MathHelper.Clamp(GrowAt(time), 0f, 1f);
             foreach (SweepTrail trail in trails)
                 trail.Tick();
             previousTime = time;
@@ -372,7 +369,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
                 DetachedTrails.Hand(old);
             trails = new SweepTrail[3];
             for (int i = 0; i < trails.Length; i++)
-                trails[i] = new SweepTrail(trailStyle, IsOwner);
+                trails[i] = new SweepTrail(new TentacleSpikeTrailStyle(), IsOwner);
         }
 
         void LayTrails()
@@ -380,16 +377,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Tent
             if (Main.dedServ || trails.Length == 0)
                 return;
             int samples = Math.Max(1, TentacleSpikeTuning.TrailSamplesPerTick);
-            float begin = swing == 0 ? 0f : DownStart;
+            float offset = 4f;
+            // Only at full size: nothing is sampled while it grows at the start of the pair or shrinks at the end.
+            float begin = Math.Max(swing == 0 ? 0 : DownStart, TentacleSpikeTuning.GrowTicks) - offset;
             for (int k = 1; k <= samples; k++)
             {
                 float fraction = k / (float)samples;
                 float t = MathHelper.Lerp(previousTime, time, fraction);
-                if (t < begin || GrowAt(t) < TentacleSpikeTuning.MinHitSize)
+                if (t < begin || t >= ShrinkStart + offset)
                     continue;
                 Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
                 BuildSpine(t, shift, ref sample);
-                float half = TentacleSpikeTuning.TrailWidthPx * 0.5f * GrowAt(t);
+                float half = TentacleSpikeTuning.TrailWidthPx * 0.5f;
                 for (int i = 0; i < trails.Length; i++)
                 {
                     if (!HasSpike(i))
