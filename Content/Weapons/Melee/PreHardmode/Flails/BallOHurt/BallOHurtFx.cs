@@ -86,7 +86,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.BallOHur
                 return;
             for (int i = 0; i < 6; i++)
                 Rot(head, Main.rand.NextVector2Circular(1.5f, 1.5f), 0.9f);
-            SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.5f, Pitch = -0.5f }, head);
+            //SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.5f, Pitch = -0.5f }, head);
         }
 
         public override void LockedChain(Vector2 head)
@@ -104,7 +104,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.BallOHur
                 return;
             for (int i = 0; i < 8; i++)
                 Rot(head, Main.rand.NextVector2Circular(2f, 2f), 1.1f);
-            SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.6f, Pitch = -0.6f }, head);
+            //SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.6f, Pitch = -0.6f }, head);
         }
 
         public override void CatchHead(Vector2 hand)
@@ -193,7 +193,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.BallOHur
                 return;
             for (int i = 0; i < 12; i++)
                 Rot(at, Main.rand.NextVector2Circular(3f, 3f), 1.2f);
-            SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.5f, Pitch = 0.1f }, at);
+            //SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.5f, Pitch = 0.1f }, at);
         }
     }
 }

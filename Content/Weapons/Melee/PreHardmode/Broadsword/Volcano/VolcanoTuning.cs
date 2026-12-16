@@ -16,7 +16,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Volc
         public static float BladeLength => 100f;      // joint to the tip of the lava blade
         public static float SwordScale => 1f;
         public static float HandleCrop => 0.32f;     // stand-in art only: the part of the vanilla sprite (from its hilt corner) drawn as the handle
-        public static bool ShowBladeDebug => false;  // true: magenta square on the tip the hit test uses, green square on the joint
+        public static bool ShowBladeDebug => true;  // true: magenta square on the tip the hit test uses, green square on the joint
 
         // ---- heat (0 = the weak baseline flame, 1 = fully charged) ----
         public static float HeatPerHit => 0.1f;      // the FIRST true melee hit of each swing adds this (10 swings = fully charged)

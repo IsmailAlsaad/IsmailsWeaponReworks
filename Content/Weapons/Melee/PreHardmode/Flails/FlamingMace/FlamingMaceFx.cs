@@ -89,7 +89,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.FlamingM
                 return;
             for (int i = 0; i < 6; i++)
                 Smoke(head, Main.rand.NextVector2Circular(1.5f, 1.5f), 1f);
-            SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.5f, Pitch = -0.4f }, head);
+            SoundEngine.PlaySound(SoundID.Item45 with { Volume = 0.5f, Pitch = -0.4f }, head);
         }
 
         public override void LockedChain(Vector2 head)
@@ -107,7 +107,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.FlamingM
                 return;
             for (int i = 0; i < 8; i++)
                 Smoke(head, Main.rand.NextVector2Circular(2f, 2f), 1.2f);
-            SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.6f, Pitch = -0.6f }, head);
+            SoundEngine.PlaySound(SoundID.Item45 with { Volume = 0.6f, Pitch = -0.6f }, head);
         }
 
         public override void CatchHead(Vector2 hand)

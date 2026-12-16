@@ -514,13 +514,13 @@ namespace IsmailsWeaponReworks.Common.Rework
             DrawButton(spriteBatch, allRect, allOff ? Text("EnableAll", "Enable all") : Text("DisableAll", "Disable all"), over && allRect.Contains(mouse),
                 allOff ? ReworkGridTuning.ActiveColor : ReworkGridTuning.InactiveColor);
 
-            if (over)
-            {
-                if (filterRect.Contains(mouse))
-                    ShowTip(Text("FilterTip", "Click to show all, only active or only inactive reworks"));
-                else if (allRect.Contains(mouse))
-                    ShowTip(Text("ToggleAllTip", "Switches every rework off, or every rework on when all are off."));
-            }
+            //if (over)
+            //{
+            //    if (filterRect.Contains(mouse))
+            //        ShowTip(Text("FilterTip", "Click to show all, only active or only inactive reworks"));
+            //    else if (allRect.Contains(mouse))
+            //        ShowTip(Text("ToggleAllTip", "Switches every rework off, or every rework on when all are off."));
+            //}
         }
 
         /// <summary>The filter button's text: "Show: " in white, then the mode (Active green, Inactive red, All white), centered as a whole.</summary>

@@ -100,7 +100,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Meatball
                 return;
             for (int i = 0; i < 6; i++)
                 Blood(head, Main.rand.NextVector2Circular(1.5f, 1.5f), 0.9f, false);
-            SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.5f, Pitch = -0.5f }, head);
+            //SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.5f, Pitch = -0.5f }, head);
         }
 
         public override void LockedChain(Vector2 head)
@@ -118,7 +118,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Meatball
                 return;
             for (int i = 0; i < 8; i++)
                 Blood(head, Main.rand.NextVector2Circular(2f, 2f), 1.1f, false);
-            SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.6f, Pitch = -0.6f }, head);
+            //SoundEngine.PlaySound(SoundID.Item13 with { Volume = 0.6f, Pitch = -0.6f }, head);
         }
 
         public override void CatchHead(Vector2 hand)

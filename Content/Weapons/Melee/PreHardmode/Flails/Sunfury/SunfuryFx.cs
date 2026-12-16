@@ -58,7 +58,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Sunfury
                 Vector2 direction = (offset + MathHelper.TwoPi * i / count).ToRotationVector2();
                 fire.Spawn(head + direction * 8f, direction * SunfuryTuning.CompleteSpeed(tier) * Main.rand.NextFloat(0.8f, 1.2f), Main.rand.Next(18, 30), SunfuryTuning.CompleteDropSize(tier) * Main.rand.NextFloat(0.8f, 1.2f));
             }
-            SoundEngine.PlaySound(SoundID.Item25 with { Volume = 0.7f, Pitch = -0.2f + 0.2f * tier }, head);
+            SoundEngine.PlaySound(SoundID.Item45 with { Volume = 0.7f, Pitch = -0.2f + 0.2f * tier }, head);
             //if (tier >= 3)
                 //SoundEngine.PlaySound(SoundID.Item45 with { Volume = 0.6f, Pitch = 0.5f }, head);
         }
@@ -91,7 +91,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Sunfury
                 return;
             for (int i = 0; i < 8; i++)
                 Fire(hand + Main.rand.NextVector2Circular(10f, 10f), Main.rand.NextVector2Circular(2.5f, 2.5f), 1.1f);
-            //SoundEngine.PlaySound(SoundID.Item8 with { Volume = 0.6f, Pitch = 0.2f * nextTier }, hand);
+            SoundEngine.PlaySound(SoundID.Item8 with { Volume = 0.6f, Pitch = 0.2f * nextTier }, hand);
             SoundEngine.PlaySound(SoundID.Item45 with { Volume = 0.8f, Pitch = -0.7f + 0.4f * nextTier }, hand);
 
         }

@@ -111,7 +111,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Volc
             return MathHelper.ToRadians(degrees);
         }
 
-        float TotalLength => (VolcanoTuning.HandleLength + VolcanoTuning.BladeLength) * Projectile.scale * 0.8f;
+        float TotalLength => (VolcanoTuning.HandleLength + VolcanoTuning.BladeLength) * Projectile.scale * 1f;
 
         bool IsUp => startArmRel > 0f;
         float Travel => IsUp ? -1f : 1f;
