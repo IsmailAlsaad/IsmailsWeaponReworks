@@ -1,4 +1,6 @@
-﻿namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.PurpleClubberfish
+﻿using Terraria;
+
+namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.PurpleClubberfish
 {
     /// <summary>
     /// Every number of the Purple Clubberfish. Angles are degrees for a player facing right: 0 = forward, positive = down, -90 = straight up.
@@ -16,7 +18,10 @@
         public static float SlamArmDeg => 40f;          // the end of the slam
         public static float SlamBladeDeg => 75f;
         public static float BounceArmDeg => -20f;       // where the fish is kicked back to after it hits a tile
-        public static float BounceBladeDeg => -25f;
+        public static float BounceBladeDeg => -25f;     // the fixed bounce pose; the fish now leans toward the cursor instead (BounceAimBlend), this is what it falls back to
+        public static float BounceAimBlend => 1f;       // 0 = always the fixed bounce pose above, 1 = the handle points at the cursor (as it was when the tile was hit)
+        public static float BounceAimMinDeg => -40f;   // the handle never goes further up than this ...
+        public static float BounceAimMaxDeg => 20f;     // ... or further down than this (so it does not point into the floor)
         public static float AimTiltMaxDeg => 40f;       // how far the swing tilts toward the cursor
 
         // ---- timing: slow wind-up, hold, fast slam, long recovery (about 58 ticks, vanilla is 35) ----
@@ -91,19 +96,27 @@
         public static float BubbleStartScale => 0.2f;
         public static float BubbleScale => 1.5f;        // full size as a multiple of CursedBubble.png
         public static float BubbleHitRadiusPx => 22f;   // an enemy this close to the center pops it (at full size)
-        public static float BubbleLaunchStretch => 0.6f;     // extra stretch at launch that settles ...
-        public static int BubbleLaunchSettleTicks => 14;     // ... over this many ticks
-        public static float BubbleStretchPerSpeed => 0.04f;  // how much taller the bubble is per pixel/tick of speed (the bubble no longer turns, so it stretches up and down)
-        public static float BubbleStretchMax => 1.5f;
-        public static float BubbleWobble => 0.04f;
-        public static float BubbleWobbleSpeed => 0.25f;
-        public static int PopSquashTicks => 3;          // the bubble squashes flat for this many ticks before it pops
-        public static float PopSquashAlong => 0.55f;    // the shape it squashes to (along the velocity, across it)
-        public static float PopSquashAcross => 1.7f;
-        public static int PopCloudCount => 8;           // green cloud gores thrown out when the bubble pops
-        public static float PopCloudSpeed => 3.5f;
-        public static float PopCloudScaleMin => 0.9f;
-        public static float PopCloudScaleMax => 1.6f;
+        public static float BubbleWobblePx => 0.8f;    // side to side sway, like the Breathing Reed's bubbles: pixels moved per tick at the sway's peak
+        public static float BubbleWobbleSpeed => 0.1f;  // how fast it sways (radians per tick)
+        public static float BubbleWobbleScale => 0.08f; // the bubble breathes in and out by this much (0.08 = 8%) in time with the sway
+        public static float BubbleRise => 0.04f;        // it floats up: upward speed gained per tick ...
+        public static float BubbleRiseMax => 0.8f;      // ... up to this speed (px/tick)
+
+        // ---- the pop clouds (gore; the texture is vanilla ChimneySmoke1-3, tinted, no custom art) ----
+        public static int PopCloudCount => 14;           // how many clouds
+        public static float PopCloudSpawnRadius => 30f; // they start scattered inside this radius around the bubble
+        public static float PopCloudSpeed => 3.5f;      // top starting speed (each cloud gets a random share of it)
+        public static float PopCloudUpward => 0.4f;     // extra upward push at the start
+        public static float PopCloudScaleMin => 0.5f;
+        public static float PopCloudScaleMax => 1.4f;
+        public static float PopCloudGrowPerTick => 0.02f; // how much each cloud grows every tick
+        public static float PopCloudSpinMax => 0.04f;   // random spin per tick (radians), either direction
+        public static float PopCloudDrag => 0.95f;      // the speed is multiplied by this every tick
+        public static float PopCloudRise => 0.03f;      // upward speed gained per tick
+        public static int PopCloudStartAlpha => Main.rand.Next(60, 150);// 60;     // 0 = solid, 255 = invisible
+        public static int PopCloudFadePerTick => 3;     // alpha added per tick: with the start alpha above this sets how long they last (255 - start) / this ticks
+        public static float PopCloudLightInfluence => 0.3f; // 0 = glows at its own color, 1 = dark where the world is dark
+        public static Microsoft.Xna.Framework.Color PopCloudColor => new Microsoft.Xna.Framework.Color(110, 255, 60); // the tint (the vanilla smoke is grey)
 
         // ---- the pop: a cursed inferno blast (damage numbers) ----
         public static float BlastDamageMultiplier => 0.8f;   // of the swing's damage, once per enemy

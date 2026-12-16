@@ -140,11 +140,24 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             }
             for (int i = 0; i < PurpleClubberfishTuning.PopCloudCount; i++)
             {
-                Vector2 velocity = Main.rand.NextFloat() * Main.rand.NextVector2Circular(1f, 1f) * PurpleClubberfishTuning.PopCloudSpeed + new Vector2(0f, -0.4f);
-                Vector2 spot = center + Main.rand.NextVector2Circular(10f, 10f);
+                Vector2 velocity = Main.rand.NextVector2Circular(1f, 1f) * Main.rand.NextFloat() * PurpleClubberfishTuning.PopCloudSpeed + new Vector2(0f, -PurpleClubberfishTuning.PopCloudUpward);
+                float radius = PurpleClubberfishTuning.PopCloudSpawnRadius;
+                Vector2 spot = center + new Vector2(-8f, -8f) + Main.rand.NextVector2Circular(radius, radius);
                 float scale = Main.rand.NextFloat(PurpleClubberfishTuning.PopCloudScaleMin, PurpleClubberfishTuning.PopCloudScaleMax);
-                int type = GoreID.ChimneySmoke1 + Main.rand.Next(3); // 3 smoke variants
-                Gore.NewGorePerfect(new EntitySource_Misc("PurpleClubberfishPop"), spot, velocity, type, scale);
+                Gore gore = Gore.NewGorePerfect(new EntitySource_Misc("PurpleClubberfishPop"), spot, velocity, CloudGoreType(), scale);
+                gore.alpha = PurpleClubberfishTuning.PopCloudStartAlpha;
+                gore.rotation = Main.rand.NextFloat(MathHelper.TwoPi);
+            }
+        }
+
+        // One of the three vanilla chimney smoke looks (see PurpleClubberfishCloudGore).
+        static int CloudGoreType()
+        {
+            switch (Main.rand.Next(3))
+            {
+                case 0: return Terraria.ModLoader.ModContent.GoreType<PurpleClubberfishCloudGore1>();
+                case 1: return Terraria.ModLoader.ModContent.GoreType<PurpleClubberfishCloudGore2>();
+                default: return Terraria.ModLoader.ModContent.GoreType<PurpleClubberfishCloudGore3>();
             }
         }
 

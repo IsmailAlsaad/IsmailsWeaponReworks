@@ -54,6 +54,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         bool impactPlayed;
         bool hitSoundPlayed;
         bool endDecided;
+        float bounceBlade = float.NaN; // the handle angle (degrees, facing right) the fish bounces to: toward the cursor at the tile hit; NaN = the fixed constant
         bool burped;               // the burp at the top of the bounce has played (every machine); the owner has sent the bubble
 
         int swingCount;            // the SwingIndex this machine is playing; a different one arriving means the owner started the next swing
@@ -141,6 +142,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             endDecided = false;
             armFree = false;
             burped = false;
+            bounceBlade = float.NaN;
             Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
         }
 
@@ -156,12 +158,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             writer.Write(speed);
             writer.Write(impactPoint.X);
             writer.Write(impactPoint.Y);
+            writer.Write(bounceBlade);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
         {
             speed = reader.ReadSingle();
             impactPoint = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+            bounceBlade = reader.ReadSingle();
         }
 
         // ---- the pose functions ----
@@ -175,25 +179,27 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 return;
             }
             BasePoseAt(impactTime, out float fromArm, out float fromBlade);
+            float toBlade = float.IsNaN(bounceBlade) ? PurpleClubberfishTuning.BounceBladeDeg : bounceBlade;
+            float toArm = toBlade + (PurpleClubberfishTuning.BounceArmDeg - PurpleClubberfishTuning.BounceBladeDeg); // keeps the arm's lead over the handle
             float bounceEnd = impactTime + PurpleClubberfishTuning.BounceTicks;
             float holdEnd = bounceEnd + PurpleClubberfishTuning.BurpTicks;
             if (t < bounceEnd)
             {
                 float x = 1f - Part(t, impactTime, PurpleClubberfishTuning.BounceTicks);
                 float p = 1f - x * x * x; // fast off the tile, slowing at the top
-                arm = MathHelper.Lerp(fromArm, PurpleClubberfishTuning.BounceArmDeg, p);
-                blade = MathHelper.Lerp(fromBlade, PurpleClubberfishTuning.BounceBladeDeg, p);
+                arm = MathHelper.Lerp(fromArm, toArm, p);
+                blade = MathHelper.Lerp(fromBlade, toBlade, p);
             }
             else if (t < holdEnd)
             {
-                arm = PurpleClubberfishTuning.BounceArmDeg;
-                blade = PurpleClubberfishTuning.BounceBladeDeg;
+                arm = toArm;
+                blade = toBlade;
             }
             else
             {
                 float p = Smooth(Part(t, holdEnd, PurpleClubberfishTuning.BounceRecoverTicks));
-                arm = MathHelper.Lerp(PurpleClubberfishTuning.BounceArmDeg, PurpleClubberfishTuning.RestArmDeg, p);
-                blade = MathHelper.Lerp(PurpleClubberfishTuning.BounceBladeDeg, PurpleClubberfishTuning.RestBladeDeg, p);
+                arm = MathHelper.Lerp(toArm, PurpleClubberfishTuning.RestArmDeg, p);
+                blade = MathHelper.Lerp(toBlade, PurpleClubberfishTuning.RestBladeDeg, p);
             }
         }
 
@@ -465,12 +471,26 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                     continue; // the head started the slam inside a block (a low ceiling, a wall behind): not an impact
                 impactPoint = contact;
                 impactTime = MathHelper.Lerp(hitFrom, hitTo, fraction);
+                bounceBlade = BounceBladeTowardMouse();
 
                 Projectile.ai[1] = (int)Projectile.ai[1] | 1;
                 Projectile.netUpdate = true;
                 PlayImpact(contact);
                 return;
             }
+        }
+
+        // Owner only, at the tile hit: the handle angle that points the fish at the cursor, blended with the fixed bounce pose.
+        float BounceBladeTowardMouse()
+        {
+            Vector2 toMouse = Main.MouseWorld - Owner.MountedCenter;
+            float aim = toMouse.LengthSquared() > 1f ? toMouse.ToRotation() : Aim;
+            if (Owner.gravDir == -1f)
+                aim = -aim;
+            float local = MathHelper.WrapAngle(Facing == 1 ? aim : MathHelper.Pi - aim); // the cursor's angle for a fish facing right
+            float degrees = MathHelper.ToDegrees(local - PitchOf(Aim));                   // pose angles are relative to the swing's tilt
+            degrees = MathHelper.Lerp(PurpleClubberfishTuning.BounceBladeDeg, degrees, PurpleClubberfishTuning.BounceAimBlend);
+            return MathHelper.Clamp(degrees, PurpleClubberfishTuning.BounceAimMinDeg, PurpleClubberfishTuning.BounceAimMaxDeg);
         }
 
         // The open side of the surface at 'point': away from the solid tiles around it.

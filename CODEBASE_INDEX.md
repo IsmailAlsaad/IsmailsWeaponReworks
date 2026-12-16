@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-17 | 538 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-17 | 539 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -49,6 +49,7 @@ Project bases -> derived:
 - NightsEdgeBlobStyle: NightsEdgeBurstStyle, NightsEdgeEdgeStyle, NightsEdgeFlameStyle
 - PixelTrailStyle: ArcBoltStyle, BloodButchererJawTrailStyle, BloodyMacheteTrailStyle, CombatWrenchTrailStyle, DarkLanceOrbTrailStyle, DarkLanceStrikeTrailStyle, EtherealBeamTrailStyle, FlailTrailStyle, FlamingMaceTrailStyle, HiveFiveTrailStyle, MaceShardTrailStyle, MoltenTrailStyle, NightsEdgeWaveTipTrailStyle, SunfuryTrailStyle, UmbrellaTrailStyle
 - PopTheClutchTrick: CascadeTrick, ValorTrick
+- PurpleClubberfishCloudGore: PurpleClubberfishCloudGore1, PurpleClubberfishCloudGore2, PurpleClubberfishCloudGore3
 - SparkStyle: MetalSparkStyle
 - SweepTrailStyle: BeeKeeperSweepTrailStyle, BloodButchererSpinTrailStyle, ChargedBladeTrailStyle, CombatWrenchSweepTrailStyle, EnchantedSwordSweepTrailStyle, ExoticScimitarTrailStyle, FalconBladeThrownTrailStyle, IceBladeTrailStyle, KatanaSweepTrailStyle, MuramasaSweepTrailStyle, PhasebladeSweepTrailStyle, PurpleClubberfishTrailStyle, RottedForkJavelinTrailStyle, StarfurySweepTrailStyle, TentacleSpikeTrailStyle, ThrustTrailStyle, VolcanoSweepTrailStyle
 - UmbrellaProjectile: TragicUmbrellaHeldProjectile, UmbrellaHeldProjectile
@@ -75,6 +76,7 @@ tModLoader/other bases -> project types:
 - ModCommand (1): GiveWeaponsCommand
 - ModConfig (1): ReworksToggleConfig
 - ModDust (1): BreathingReedAirDust
+- ModGore (1): PurpleClubberfishCloudGore
 - byte (1): IwrPacket
 
 ## Files
@@ -1230,7 +1232,16 @@ tModLoader/other bases -> project types:
 **PurpleClubberfishBubbleProjectile.cs** uses: PurpleClubberfishBlastProjectile, PurpleClubberfishFx, PurpleClubberfishMesh, PurpleClubberfishTuning, TileDust
   class PurpleClubberfishBubbleProjectile : ModProjectile
     +Texture:string[ov] +OnSpawn(IEntitySource)[ov] +CanDamage()[ov] +AI()[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
-**PurpleClubberfishFx.cs** uses: CameraShake, PurpleClubberfishTuning, TileDust, TileSound
+**PurpleClubberfishCloudGore.cs** uses: PurpleClubberfishTuning
+  abstract class PurpleClubberfishCloudGore : ModGore
+    #Variant:int[ab] +Texture:string[ov] +Update(Gore)[ov] +GetAlpha(Gore,Color)[ov]
+  class PurpleClubberfishCloudGore1 : PurpleClubberfishCloudGore
+    #Variant:int[ov]
+  class PurpleClubberfishCloudGore2 : PurpleClubberfishCloudGore
+    #Variant:int[ov]
+  class PurpleClubberfishCloudGore3 : PurpleClubberfishCloudGore
+    #Variant:int[ov]
+**PurpleClubberfishFx.cs** uses: CameraShake, PurpleClubberfishCloudGore1, PurpleClubberfishCloudGore2, PurpleClubberfishCloudGore3, PurpleClubberfishTuning, TileDust, TileSound
   static class PurpleClubberfishFx
     +PlayGrow(Vector2)[s] +PlaySlam(Vector2)[s] +Fling(Vector2,Vector2)[s] +Hit(Vector2,Vector2,bool)[s] +TileImpact(Vector2,Vector2,int,int)[s] +Burp(Vector2,Vector2)[s] +Pop(Vector2)[s] +CloudTick(Vector2,float,float)[s]
 **PurpleClubberfishGlobalItem.cs** uses: PurpleClubberfishSwingProjectile, ReworkToggle
@@ -1247,7 +1258,7 @@ tModLoader/other bases -> project types:
     +LifeTicks:int[ov] +WidthRampTicks:int[ov] +GetColor(float,float)[ov]
 **PurpleClubberfishTuning.cs**
   static class PurpleClubberfishTuning
-    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +BounceArmDeg:float[s] +BounceBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +BounceTicks:int[s] +BurpTicks:int[s] +BounceRecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +FishScale:float[s] +GripOffset:float[s] +HitStart:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +SwingDamageMultiplier:float[s] +ShowHitboxDebug:bool[s] +ConfusedChance:float[s] +ConfusedMinSeconds:int[s] +ConfusedMaxSeconds:int[s] +TileHitFromAlong:float[s] +TileHitRadius:float[s] +TileProbeSteps:int[s] +TileSweepSteps:int[s] +EnemyHitShake:float[s] +TileShake:float[s] +TileShakeFrames:int[s] +HitSoundVolume:float[s] +ThudVolume:float[s] +TileDustCount:int[s] +FlingMinSpeed:float[s] +TrailOuterPx:float[s] +TrailInner:float[s] +TrailSamplesPerTick:int[s] +TrailLifeTicks:int[s] +TrailOpacity:float[s] +TrailWhiteAt:float[s] +TrailRampTicks:int[s] +MouthLingerTicks:int[s] +MouthForwardPx:float[s] +BubbleSpeed:float[s] +BubbleMoveTicks:int[s] +BubbleDecelPower:float[s] +BubbleSafeTicks:int[s] +BubbleLifeTicks:int[s] +BubbleGrowTicks:int[s] +BubbleStartScale:float[s] +BubbleScale:float[s] +BubbleHitRadiusPx:float[s] +BubbleLaunchStretch:float[s] +BubbleLaunchSettleTicks:int[s] +BubbleStretchPerSpeed:float[s] +BubbleStretchMax:float[s] +BubbleWobble:float[s] +BubbleWobbleSpeed:float[s] +PopSquashTicks:int[s] +PopSquashAlong:float[s] +PopSquashAcross:float[s] +PopCloudCount:int[s] +PopCloudSpeed:float[s] +PopCloudScaleMin:float[s] +PopCloudScaleMax:float[s] +BlastDamageMultiplier:float[s] +BlastKnockbackMultiplier:float[s] +BlastRadiusPx:float[s] +BlastHitTicks:int[s] +BlastCloudTicks:int[s] +BlastDebuffTicks:int[s]
+    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +BounceArmDeg:float[s] +BounceBladeDeg:float[s] +BounceAimBlend:float[s] +BounceAimMinDeg:float[s] +BounceAimMaxDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +BounceTicks:int[s] +BurpTicks:int[s] +BounceRecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +FishScale:float[s] +GripOffset:float[s] +HitStart:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +SwingDamageMultiplier:float[s] +ShowHitboxDebug:bool[s] +ConfusedChance:float[s] +ConfusedMinSeconds:int[s] +ConfusedMaxSeconds:int[s] +TileHitFromAlong:float[s] +TileHitRadius:float[s] +TileProbeSteps:int[s] +TileSweepSteps:int[s] +EnemyHitShake:float[s] +TileShake:float[s] +TileShakeFrames:int[s] +HitSoundVolume:float[s] +ThudVolume:float[s] +TileDustCount:int[s] +FlingMinSpeed:float[s] +TrailOuterPx:float[s] +TrailInner:float[s] +TrailSamplesPerTick:int[s] +TrailLifeTicks:int[s] +TrailOpacity:float[s] +TrailWhiteAt:float[s] +TrailRampTicks:int[s] +MouthLingerTicks:int[s] +MouthForwardPx:float[s] +BubbleSpeed:float[s] +BubbleMoveTicks:int[s] +BubbleDecelPower:float[s] +BubbleSafeTicks:int[s] +BubbleLifeTicks:int[s] +BubbleGrowTicks:int[s] +BubbleStartScale:float[s] +BubbleScale:float[s] +BubbleHitRadiusPx:float[s] +BubbleWobblePx:float[s] +BubbleWobbleSpeed:float[s] +BubbleWobbleScale:float[s] +BubbleRise:float[s] +BubbleRiseMax:float[s] +PopCloudCount:int[s] +PopCloudSpawnRadius:float[s] +PopCloudSpeed:float[s] +PopCloudUpward:float[s] +PopCloudScaleMin:float[s] +PopCloudScaleMax:float[s] +PopCloudGrowPerTick:float[s] +PopCloudSpinMax:float[s] +PopCloudDrag:float[s] +PopCloudRise:float[s] +PopCloudStartAlpha:int[s] +PopCloudFadePerTick:int[s] +PopCloudLightInfluence:float[s] +PopCloudColor:Color[s] +BlastDamageMultiplier:float[s] +BlastKnockbackMultiplier:float[s] +BlastRadiusPx:float[s] +BlastHitTicks:int[s] +BlastCloudTicks:int[s] +BlastDebuffTicks:int[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/Starfury/
 **StarfuryBlastProjectile.cs** uses: CameraShake, StarfuryFx, StarfuryTuning

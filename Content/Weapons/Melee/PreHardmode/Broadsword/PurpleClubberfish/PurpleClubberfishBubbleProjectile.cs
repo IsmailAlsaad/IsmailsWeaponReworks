@@ -25,8 +25,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
 
         float Age => Projectile.localAI[0];
         bool IsOwner => Projectile.owner == Main.myPlayer;
+        float wobbleScale = 1f;                 // the bubble breathes in and out a little with its sway
         Vector2 launchVelocity;                 // the velocity it was shot with (every machine gets it in the spawn); the slowing is computed from it
-        bool Popping => Projectile.ai[0] == 1f; // set by the owner (synced): the bubble is squashing flat, then pops
 
         public override void SetDefaults()
         {
@@ -48,27 +48,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         float Size => PurpleClubberfishTuning.BubbleScale * MathHelper.Lerp(PurpleClubberfishTuning.BubbleStartScale, 1f,
             MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(Age / Math.Max(1f, PurpleClubberfishTuning.BubbleGrowTicks), 0f, 1f)));
 
-        // x = width, y = height (the bubble never turns). Taller while it is fast, a launch stretch that settles, a wobble; the area stays.
-        Vector2 Stretch()
-        {
-            float along = 1f + Projectile.velocity.Length() * PurpleClubberfishTuning.BubbleStretchPerSpeed;
-            along = Math.Min(along, PurpleClubberfishTuning.BubbleStretchMax);
-            along *= 1f + PurpleClubberfishTuning.BubbleLaunchStretch * Math.Max(0f, 1f - Age / Math.Max(1f, PurpleClubberfishTuning.BubbleLaunchSettleTicks));
-            along *= 1f + PurpleClubberfishTuning.BubbleWobble * (float)Math.Sin(Age * PurpleClubberfishTuning.BubbleWobbleSpeed + Projectile.identity);
-            along = Math.Max(0.5f, along);
-            Vector2 shape = new Vector2(1f / along, along);
-            if (Popping)
-                shape = Vector2.Lerp(shape, new Vector2(PurpleClubberfishTuning.PopSquashAcross, PurpleClubberfishTuning.PopSquashAlong),
-                    MathHelper.Clamp(Projectile.localAI[1] / Math.Max(1f, PurpleClubberfishTuning.PopSquashTicks), 0f, 1f));
-            return shape;
-        }
-
         public override void AI()
         {
             Projectile.localAI[0]++;
-            // The launch velocity slows to a stop over BubbleMoveTicks.
+            // The launch velocity slows to a stop over BubbleMoveTicks; on top of that it floats up and sways side to side (the Breathing Reed's bubble).
             float moved = MathHelper.Clamp(Age / Math.Max(1f, PurpleClubberfishTuning.BubbleMoveTicks), 0f, 1f);
-            Projectile.velocity = launchVelocity * (float)Math.Pow(1f - moved, PurpleClubberfishTuning.BubbleDecelPower);
+            float rise = Math.Min(PurpleClubberfishTuning.BubbleRise * Age, PurpleClubberfishTuning.BubbleRiseMax);
+            Projectile.velocity = launchVelocity * (float)Math.Pow(1f - moved, PurpleClubberfishTuning.BubbleDecelPower) + new Vector2(0f, -rise);
+            float wave = (float)Math.Cos(Age * PurpleClubberfishTuning.BubbleWobbleSpeed + Projectile.identity);
+            Vector2 side = launchVelocity.SafeNormalize(Vector2.UnitX).RotatedBy(MathHelper.PiOver2);
+            Projectile.position += side * wave * PurpleClubberfishTuning.BubbleWobblePx;
+            wobbleScale = 1f + PurpleClubberfishTuning.BubbleWobbleScale * wave;
             Lighting.AddLight(Projectile.Center, 0.35f, 0.6f, 0.15f);
             if (!Main.dedServ && Age % 3f == 0f)
             {
@@ -76,20 +66,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 dust.noGravity = true;
             }
 
-            if (Popping)
-                Projectile.localAI[1]++;
-            if (!IsOwner)
-                return;
-            if (Popping)
-            {
-                if (Projectile.localAI[1] >= PurpleClubberfishTuning.PopSquashTicks)
-                    Projectile.Kill();
-            }
-            else if (Age > PurpleClubberfishTuning.BubbleLifeTicks || TouchesEnemy() || (Age > PurpleClubberfishTuning.BubbleSafeTicks && TouchesTile()))
-            {
-                Projectile.ai[0] = 1f;
-                Projectile.netUpdate = true;
-            }
+            if (IsOwner && (Age > PurpleClubberfishTuning.BubbleLifeTicks || TouchesEnemy() || (Age > PurpleClubberfishTuning.BubbleSafeTicks && TouchesTile())))
+                Projectile.Kill();
         }
 
         // Owner only.
@@ -132,8 +110,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 Main.instance.LoadProjectile(ProjectileID.Bubble);
                 texture = TextureAssets.Projectile[ProjectileID.Bubble].Value;
             }
-            Vector2 stretch = Stretch() * Size;
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Color.White, 0f, texture.Size() * 0.5f, stretch, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Color.White, 0f, texture.Size() * 0.5f, Size * wobbleScale, SpriteEffects.None, 0);
             return false;
         }
     }
