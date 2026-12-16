@@ -86,6 +86,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Meatball
         }
 
         // ---- looks ----
+        public override Vector3 LightColor => new Vector3(1f, 0.1f, 0.14f);
         public override Color GlowColor(int tier) { return MeatballSwedish.Active ? new Color(0, 115, 185, 0) : new Color(200, 24, 34, 0); }       // the seed: flag blue glow under a flag yellow core
         public override Color HotColor(int tier) { return MeatballSwedish.Active ? new Color(254, 204, 0, 0) : new Color(255, 120, 110, 0); }
         public Color SmokeTint => MeatballSwedish.Active ? new Color(30, 80, 140) : new Color(90, 8, 14);          // the explosion's smoke

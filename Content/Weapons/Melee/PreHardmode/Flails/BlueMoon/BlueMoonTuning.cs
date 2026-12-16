@@ -39,6 +39,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.BlueMoon
         public int BlastWetTicks => 240;
 
         // ---- looks ----
+        public override Vector3 LightColor => new Vector3(0.25f, 0.55f, 1.1f);
         public override Color GlowColor(int tier) { return new Color(50, 110, 255, 0); }
         public override Color HotColor(int tier) { return new Color(170, 225, 255, 0); }
         public override string ChainName => "Chain3";   // unverified: the vanilla Blue Moon chain texture; try other ChainN names if it is not the right one

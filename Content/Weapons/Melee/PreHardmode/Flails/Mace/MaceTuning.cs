@@ -59,6 +59,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Mace
         public float ShardTrailMinSpeed => 3f;               // no streak below this speed (settled pieces)
 
         // ---- looks ----
+        public override Vector3 LightColor => new Vector3(0.6f, 0.65f, 0.8f);
         public override Color GlowColor(int tier) { return new Color(150, 170, 205, 0); }
         public override Color HotColor(int tier) { return new Color(240, 245, 255, 0); }
         public override string ChainName => "Chain";   // unverified: the vanilla Mace chain texture under Terraria/Images; try ChainN names (Chain3, Chain4...) if it is not the right one

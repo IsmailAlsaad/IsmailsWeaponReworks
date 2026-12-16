@@ -44,6 +44,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.BallOHur
         public int HopMaxTicks => 60;                    // a hop that takes this long counts as arrived (the target moved away)
 
         // ---- looks ----
+        public override Vector3 LightColor => new Vector3(0.6f, 0.25f, 0.95f);
         public override Color GlowColor(int tier) { return new Color(120, 45, 200, 0); }
         public override Color HotColor(int tier) { return new Color(185, 255, 110, 0); }
         public override string ChainName => "Chain2";

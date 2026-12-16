@@ -46,7 +46,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Swordfis
         public static float Reach => 25f;
         public static float SpearScale => 1f;
         public static float GripFraction => 0.5f;
-        public static float HitWidth => 22f;
+        public static float HitWidth => 22f;           // thickness of the hit line (pixels at scale 1)
+        public static float HitStartFraction => 0f;    // where the hit line starts along the shaft (0 = the butt, 1 = the tip)
+        public static float HitLengthFraction => 1.45f;   // where it ends (1 = the tip, 1.4 = 40% of the shaft past the tip)
+        public static bool DebugHitbox => false;        // true: draws the hit line in magenta (grey while it cannot hurt)
 
         // ---- look ----
         public static int TrailLifeTicks => 0;

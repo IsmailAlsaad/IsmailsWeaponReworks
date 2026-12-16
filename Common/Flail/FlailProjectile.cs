@@ -305,7 +305,7 @@ namespace IsmailsWeaponReworks.Common.Flail
             // The embers start anywhere along the arc the head travelled this tick (not always at its current spot), so they never line up at the same places of the circle.
             Fx.SpinEmbers(Vector2.Lerp(previousCenter, Projectile.Center, Main.rand.NextFloat()), Projectile.Center - previousCenter, tier, progress);
             Fx.ChargeGather(owner.MountedCenter, tier, progress);
-            Lighting.AddLight(Projectile.Center, Tuning.TintLight(new Vector3(0.6f + 0.6f * progress + flash, 0.3f + 0.3f * progress + 0.5f * flash, 0.08f + 0.2f * flash)));
+            Lighting.AddLight(Projectile.Center, Tuning.TintLight(Tuning.LightColor * (0.6f + 0.6f * progress + flash)));
 
             if (!IsOwner || holding)
                 return;
@@ -378,7 +378,7 @@ namespace IsmailsWeaponReworks.Common.Flail
                 Fx.ApexJingle(Projectile.Center, thrownTier);
             }
             Fx.FlightDust(Projectile.Center, target - Projectile.Center, thrownTier);
-            Lighting.AddLight(Projectile.Center, Tuning.TintLight(new Vector3(1f, 0.55f, 0.15f)));
+            Lighting.AddLight(Projectile.Center, Tuning.TintLight(Tuning.LightColor));
 
             if (CurrentPhase == Phase.Caught)
             {

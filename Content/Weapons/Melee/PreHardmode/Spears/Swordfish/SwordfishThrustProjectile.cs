@@ -22,6 +22,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Swordfis
         protected override float SpearScale => SwordfishTuning.SpearScale;
         protected override float GripFraction => SwordfishTuning.GripFraction;
         protected override float HitWidth => SwordfishTuning.HitWidth;
+        protected override float HitStartFraction => SwordfishTuning.HitStartFraction;
+        protected override float HitLengthFraction => SwordfishTuning.HitLengthFraction;
+        protected override bool DebugHitbox => SwordfishTuning.DebugHitbox;
         protected override int TrailLifeTicks => SwordfishTuning.TrailLifeTicks;
         protected override int TrailRails => SwordfishTuning.TrailRails;
         protected override float TrailOpacity => SwordfishTuning.TrailOpacity;

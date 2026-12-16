@@ -108,6 +108,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bloo
         public static float WindupPullback => 12f;    // how far the blade is pulled back along the aim before the thrust
         public static float ThrustDistance => 26f;    // how far it lunges forward along the aim
         public static float BiteLungeDistance => 6f;  // an extra push forward while the jaws slam shut
+        public static float BiteAimEase => 0.12f;     // until the jaws slam, the blade closes this fraction of the gap to the cursor every tick (lower = lazier, 0 = locked)
+        public static float BiteAimSyncStep => 0.05f; // radians the cursor must move before the new aim is sent to the other machines
         public static float JawOpenDeg => 34f;        // each jaw opens this far from the blade's axis
 
         // ---- catching and damage ----

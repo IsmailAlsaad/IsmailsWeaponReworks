@@ -39,6 +39,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.Sunfury
         public override float TrailJitter => SunfuryTuning.TrailJitter;
         public override int AfterimageTicks => SunfuryTuning.AfterimageTicks;
         public override int FlashTicks => SunfuryTuning.FlashTicks;
+        public override Vector3 LightColor => new Vector3(1f, 0.55f, 0.15f);
         public override Color GlowColor(int tier) { return SunfuryTuning.GlowColor(tier); }
         public override Color HotColor(int tier) { return SunfuryTuning.HotColor(tier); }
         public override string ChainName => SunfuryTuning.ChainName;

@@ -445,7 +445,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Volc
             {
                 float fraction = i / (float)steps;
                 Vector2 start = Vector2.Lerp(prevCenter, Projectile.Center, fraction);
-                Vector2 end = start + (prevRotation + deltaAngle * fraction).ToRotationVector2() * TotalLength;
+                Vector2 end = start + (prevRotation + deltaAngle * fraction).ToRotationVector2() * (TotalLength * VolcanoTuning.HitLengthScale);
                 float point = 0f;
                 if (Collision.CheckAABBvLineCollision(box.TopLeft(), box.Size(), start, end, width, ref point))
                     return true;
@@ -575,6 +575,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Volc
                 return;
             Texture2D pixel = TextureAssets.MagicPixel.Value;
             Vector2 tip = Projectile.Center + Projectile.rotation.ToRotationVector2() * TotalLength;
+            // The area the swing hits: HitLengthScale long, HitWidth thick. Brighter while it can hurt.
+            float hitLength = TotalLength * VolcanoTuning.HitLengthScale;
+            Vector2 middle = Projectile.Center + Projectile.rotation.ToRotationVector2() * (hitLength * 0.5f) - Main.screenPosition;
+            Main.EntitySpriteDraw(pixel, middle, new Rectangle(0, 0, 1, 1), Color.Magenta * (Damaging ? 0.45f : 0.2f), Projectile.rotation, new Vector2(0.5f),
+                new Vector2(hitLength, VolcanoTuning.HitWidth * Projectile.scale), SpriteEffects.None, 0);
             Main.EntitySpriteDraw(pixel, tip - Main.screenPosition, new Rectangle(0, 0, 1, 1), Color.Magenta, 0f, new Vector2(0.5f), 5f, SpriteEffects.None, 0);
             Main.EntitySpriteDraw(pixel, jointPosition - Main.screenPosition, new Rectangle(0, 0, 1, 1), Color.LimeGreen, 0f, new Vector2(0.5f), 5f, SpriteEffects.None, 0);
         }

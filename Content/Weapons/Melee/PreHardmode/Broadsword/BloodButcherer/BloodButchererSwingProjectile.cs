@@ -59,6 +59,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bloo
         float jawLength;         // pivot to the jaw tips, in pixels (scaled)
         int facing;              // set on the first tick: the side the first aim pointed to
         float startAim;          // the aim the bite started with (the player's own frame)
+        bool aimLocked;          // the bite was decided: startAim no longer follows the cursor
         float prevTimer = -1f;   // the timeline value of the previous tick
         float throwAt = -1f;     // the timeline time of the throw, computed on every machine from the release the owner synced; -1 while the button is still held
         float chompAngle;        // the blade's angle during the chomps: it turns toward ai[2], which the owner rewrites at the end of every chomp
@@ -429,6 +430,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bloo
 
             Projectile.timeLeft = 10000; // a held spin has no fixed end, so the countdown is refilled every tick
             Projectile.scale = BloodButchererTuning.SwordScale * owner.GetAdjustedItemScale(owner.HeldItem);
+            BiteAimStep();
             UpdateAim();
             jawOpen = OpenAt(timer);
 
@@ -478,6 +480,41 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bloo
                     return true;
             }
             return false;
+        }
+
+        // ---- the bite's aim ----
+
+        // Windup, thrust, open and gape: the blade eases toward the cursor. The owner sends the cursor in ai[2]; every machine eases
+        // toward it. At the catch decision the owner writes its own eased angle into ai[2] (Decide) and every machine snaps to exactly
+        // that, so the spin and the throw start from the same angle everywhere.
+        void BiteAimStep()
+        {
+            if (aimLocked || ReleaseAt > 0)
+                return;
+            if (Decision != Branch.Undecided)
+            {
+                aimLocked = true;
+                startAim = Projectile.ai[2];
+            }
+            else if (timer < BiteStart)
+            {
+                if (IsOwner)
+                {
+                    float cursor = HeldAim.Capture(Owner);
+                    if (Math.Abs(MathHelper.WrapAngle(cursor - Projectile.ai[2])) >= BloodButchererTuning.BiteAimSyncStep)
+                    {
+                        Projectile.ai[2] = cursor;
+                        Projectile.netUpdate = true;
+                    }
+                }
+                startAim += MathHelper.WrapAngle(Projectile.ai[2] - startAim) * MathHelper.Clamp(BloodButchererTuning.BiteAimEase * speedScale, 0f, 1f);
+            }
+            else
+                return;
+            chompAngle = startAim;
+            facing = Math.Cos(startAim) >= 0.0 ? 1 : -1;
+            if (IsOwner)
+                Owner.ChangeDir(Facing);
         }
 
         // ---- grip: aim, spin, pin and throw ----
@@ -818,6 +855,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bloo
                 Mod.Logger.Info("Blood Butcherer catch: nothing in the mouth");
             }
             Projectile.ai[1] = best + 1;
+            Projectile.ai[2] = startAim; // the eased aim, locked for everyone
             Projectile.netUpdate = true;
         }
 

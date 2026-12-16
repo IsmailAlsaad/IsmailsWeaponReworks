@@ -15,9 +15,11 @@ namespace IsmailsWeaponReworks.Common
         readonly float grid;
         readonly float opacity;
         readonly float taper;
+        readonly bool centered;   // a strip with the bright core down its middle (a thrust along its own travel line)
 
-        public ThrustTrailStyle(ThrustPalette palette, int lifeTicks, int rails, float grid, float opacity, float taper = 0f)
+        public ThrustTrailStyle(ThrustPalette palette, int lifeTicks, int rails, float grid, float opacity, float taper = 0f, bool centered = false)
         {
+            this.centered = centered;
             this.palette = palette;
             life = lifeTicks;
             this.rails = rails;
@@ -31,10 +33,14 @@ namespace IsmailsWeaponReworks.Common
         public override int Rails => rails;
         public override float TaperFraction => taper;
 
+        // Centred strip: both edges stay where they are as it ages (it only fades).
+        public override float RibbonShrink => centered ? 0f : 1f;
+
         public override Color GetColor(float across, float age)
         {
-            Color color = ThreeStop(across, palette.Core, palette.Mid, palette.Halo);
-            return color * (Falloff(age) * opacity * (1f - 0.5f * across));
+            float fromCore = centered ? System.Math.Abs(across * 2f - 1f) : across; // centred: bright in the middle, faint on both sides
+            Color color = ThreeStop(fromCore, palette.Core, palette.Mid, palette.Halo);
+            return color * (Falloff(age) * opacity * (1f - 0.5f * fromCore));
         }
     }
 }

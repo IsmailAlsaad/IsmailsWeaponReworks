@@ -47,6 +47,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.FlamingM
         public int BurnTicks => 180;                      // On Fire for every enemy the head hits
 
         // ---- looks ----
+        public override Vector3 LightColor => new Vector3(1f, 0.45f, 0.08f);
         public override Color GlowColor(int tier) { return new Color(255, 110, 20, 0); }
         public override Color HotColor(int tier) { return new Color(255, 215, 110, 0); }
         public Color EmberColor => new Color(190, 40, 10, 0);

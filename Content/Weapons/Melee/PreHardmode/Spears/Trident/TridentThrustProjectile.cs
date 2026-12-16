@@ -1,6 +1,8 @@
 ﻿using IsmailsWeaponReworks.Common;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Trident
@@ -12,7 +14,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Trident
     /// Every machine draws the pose, the streak, the dust and the player's afterimages from the projectile's age; the dash itself is
     /// the owner's, and vanilla syncs the player's position.
     /// </summary>
-    public class TridentThrustProjectile : HeldSpearProjectile
+    public class TridentThrustProjectile : HeldSpearProjectile, IBehindHandDrawer
     {
         bool Liquid => Mode == 1;
 
@@ -28,6 +30,24 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Trident
         protected override float TrailOpacity => TridentTuning.TrailOpacity;
         protected override float PixelSize => TridentTuning.PixelSize;
         protected override float TrailTaper => TridentTuning.TrailTaper;
+        protected override float TrailSideWidth => TridentTuning.TrailSideWidth;
+
+        // PreDraw keeps only the trail; the sprite itself goes into the player's layers (over the body, under the front arm and hand).
+        protected override void DrawSpearSprite(Color lightColor, float glow) { }
+
+        public void AddBehindHandDrawData(ref PlayerDrawSet drawInfo)
+        {
+            Texture2D texture = SpriteAsset.Value;
+            ThrustPalette palette = Palette;
+            float scale = Projectile.scale;
+            float rotation = Projectile.rotation;
+            int side = Projectile.spriteDirection;
+            float glow = 0.2f + 0.8f * MathHelper.Clamp(Extension, 0f, 1f);
+            Color light = Lighting.GetColor(Owner.Center.ToTileCoordinates());
+            drawInfo.DrawDataCache.Add(SpearPose.SpriteData(texture, Butt, rotation, side, scale * 1.18f, palette.Halo * (0.45f * glow), scale));
+            drawInfo.DrawDataCache.Add(SpearPose.SpriteData(texture, Butt, rotation, side, scale * 1.07f, palette.Mid * (0.5f * glow), scale));
+            drawInfo.DrawDataCache.Add(SpearPose.SpriteData(texture, Butt, rotation, side, scale, Color.Lerp(light, Color.White, 0.3f + 0.4f * glow)));
+        }
 
         protected override float ThrustPitch(int index)
         {

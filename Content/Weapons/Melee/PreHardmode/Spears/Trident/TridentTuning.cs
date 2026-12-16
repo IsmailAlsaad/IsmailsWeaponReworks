@@ -45,7 +45,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Trident
         public static DashSettings LiquidDash => new DashSettings(DashSpeed, LiquidDashTicks, true, BounceSpeed, HitStopTicks, BounceTicks, 0, GrazeCos, BounceDrag, passPlatforms: true);
 
         // ---- gills and flipper (refreshed every tick while the head is under water and the Trident is held) ----
-        public static int BuffRefreshTicks => 6;
+        public static int BuffRefreshTicks => 180;
 
         // ---- the spear ----
         public static float Reach => 30f;
@@ -58,7 +58,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Spears.Trident
         public static int TrailRails => 6;
         public static float TrailOpacity => 0.7f;
         public static float PixelSize => 2f;
-        public static float TrailTaper => 0.7f;          // the streak's tail tapers to a point; 0 = even width
+        public static float TrailTaper => 0.3f;          // the streak's tail tapers to a point; 0 = even width
+        public static float TrailSideWidth => 18f;       // how wide the dash streak is, across the shaft (pixels)
         public static ThrustPalette Palette => new ThrustPalette(Color.White, new Color(90, 200, 255), new Color(30, 90, 200), DustID.BlueTorch, DustID.Water);
     }
 }

@@ -13,10 +13,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Volc
     {
         // ---- sword: the sprite is only the handle, the blade is procedural lava ----
         public static float HandleLength => 1f;     // hand to the JOINT (where the lava blade starts), px at scale 1: match your handle art
-        public static float BladeLength => 100f;      // joint to the tip of the lava blade
+        public static float BladeLength => 90f;      // joint to the tip of the lava blade
         public static float SwordScale => 1f;
         public static float HandleCrop => 0.32f;     // stand-in art only: the part of the vanilla sprite (from its hilt corner) drawn as the handle
-        public static bool ShowBladeDebug => true;  // true: magenta square on the tip the hit test uses, green square on the joint
+        public static bool ShowBladeDebug => false;  // true: magenta square on the tip the hit test uses, green square on the joint
 
         // ---- heat (0 = the weak baseline flame, 1 = fully charged) ----
         public static float HeatPerHit => 0.1f;      // the FIRST true melee hit of each swing adds this (10 swings = fully charged)
@@ -35,6 +35,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Volc
         public static float OvershootDeg => 6f;
         public static int RecoverTicks => 6;
         public static int SweepHitSteps => 4;        // the hit test is checked at this many poses between two ticks
+        public static float HitLengthScale => 1.1f;    // how far the swing HITS along the sword (1 = the drawn tip, 1.3 = 30% further). Does not change what you see
         public static float HitWidth => 20f;         // thickness of the blade line the hit test uses (px at scale 1)
         public static float SwingHighDeg => -70f;    // relative to the aim: negative = above, positive = below
         public static float SwingLowDeg => 70f;

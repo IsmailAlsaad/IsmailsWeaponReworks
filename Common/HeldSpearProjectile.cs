@@ -40,6 +40,7 @@ namespace IsmailsWeaponReworks.Common
         protected virtual float TrailOpacity => 0.7f;
         protected virtual float PixelSize => 2f;
         protected virtual float TrailTaper => 0f;             // 0 = a streak of even width; 0.7 = the tail starts as a point and reaches full width 70% of the way through the strike
+        protected virtual float TrailSideWidth => 0f;         // above 0 = the streak is a strip this wide ACROSS the shaft (visible on a straight thrust or dash)
 
         protected virtual void OnThrustStart(int index) { }
         protected virtual void OnStrikeStart(int index) { }  // every machine, the tick the spear starts to shoot out (Direction, Tip and Butt are already posed)
@@ -254,7 +255,7 @@ namespace IsmailsWeaponReworks.Common
             if (!Main.dedServ)
             {
                 DetachedTrails.Hand(trail); // the last thrust's streak keeps fading on its own
-                trail = new SweepTrail(new ThrustTrailStyle(Palette, TrailLifeTicks, TrailRails, PixelSize, TrailOpacity), IsOwner);
+                trail = new SweepTrail(new ThrustTrailStyle(Palette, TrailLifeTicks, TrailRails, PixelSize, TrailOpacity, 0f, TrailSideWidth > 0f), IsOwner);
             }
 
             OnThrustStart(index);
@@ -281,7 +282,13 @@ namespace IsmailsWeaponReworks.Common
                         float along = (tickIn - timeline.StrikeStart - 1f + f) / strikeLength;
                         width = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(along / taper, 0f, 1f));
                     }
-                    trail.Add(outer, outer - Direction * (back * width));
+                    if (TrailSideWidth > 0f)
+                    {
+                        Vector2 half = new Vector2(-Direction.Y, Direction.X) * (TrailSideWidth * 0.5f * width);
+                        trail.Add(outer + half, outer - half);
+                    }
+                    else
+                        trail.Add(outer, outer - Direction * (back * width));
                 }
             }
             trail.Tick();
@@ -318,7 +325,7 @@ namespace IsmailsWeaponReworks.Common
 
             float width = Math.Max(1f, HitWidth * Projectile.scale);
             Texture2D pixel = TextureAssets.MagicPixel.Value;
-            Color fill = (striking ? new Color(255, 50, 50) : new Color(150, 150, 150)) * 0.35f;
+            Color fill = (striking ? Color.Magenta : new Color(150, 150, 150)) * 0.35f;
             Vector2 middle = (hitA + hitB) * 0.5f - Main.screenPosition;
             Main.EntitySpriteDraw(pixel, middle, new Rectangle(0, 0, 1, 1), fill, along.ToRotation(), new Vector2(0.5f), new Vector2(length, width), SpriteEffects.None, 0);
             Main.EntitySpriteDraw(pixel, middle, new Rectangle(0, 0, 1, 1), fill * 2f, along.ToRotation(), new Vector2(0.5f), new Vector2(length, 1f), SpriteEffects.None, 0);
