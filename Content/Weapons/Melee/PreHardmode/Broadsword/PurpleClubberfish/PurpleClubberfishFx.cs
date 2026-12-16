@@ -138,6 +138,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 Dust dust = Dust.NewDustPerfect(center, DustID.CursedTorch, velocity, 60, default, Main.rand.NextFloat(1.3f, 2.2f));
                 dust.noGravity = true;
             }
+            for (int i = 0; i < PurpleClubberfishTuning.PopCloudCount; i++)
+            {
+                Vector2 velocity = Main.rand.NextFloat() * Main.rand.NextVector2Circular(1f, 1f) * PurpleClubberfishTuning.PopCloudSpeed + new Vector2(0f, -0.4f);
+                Vector2 spot = center + Main.rand.NextVector2Circular(10f, 10f);
+                float scale = Main.rand.NextFloat(PurpleClubberfishTuning.PopCloudScaleMin, PurpleClubberfishTuning.PopCloudScaleMax);
+                int type = GoreID.ChimneySmoke1 + Main.rand.Next(3); // 3 smoke variants
+                Gore.NewGorePerfect(new EntitySource_Misc("PurpleClubberfishPop"), spot, velocity, type, scale);
+            }
         }
 
         // The cloud: called every tick for the blast's life. 'life' runs 0 (just popped) to 1 (gone); it thins out as it ages.

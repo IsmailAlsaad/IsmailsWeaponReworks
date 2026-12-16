@@ -34,7 +34,7 @@ so that it works with hot reload
 
 ## Progress
 
-- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0, C1, C1b, C2 and C3 applied, untested; next is the polish pass from the test results): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
+- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0, C1, C1b, C2, C3 and C4 applied, untested; next is the polish pass from the test results): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
 
 - [~] Tentacle Spike (section 41): T1 tested, passed; T2 (the 3 spikes) and T2b (all on one side, flip for the down swing) applied, untested; next is T3 (polish)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
@@ -2130,7 +2130,7 @@ T2 test: three spikes on the blade, both facings and flipped gravity; one hit gi
 
 Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T2 test results: <paste>. If they pass, implement patch T3 (polish)."
 
-## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0, C1, C1b, C2 and C3 applied, untested]
+## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0, C1, C1b, C2, C3 and C4 applied, untested]
 
 Design (Ismail): the same lagging-tentacle trick as the Tentacle Spike, but heavy. The fish is a club that bends along a spine while swung (handle follows the hand, the head drags). It swings slowly and hits hard, and when it hits a tile the ground shakes and the fish burps a big cursed flame bubble out of its mouth. The bubble launches out, squashes and stretches along its velocity, and pops into a small cursed inferno cloud explosion.
 
@@ -2212,4 +2212,12 @@ C2 test: CHAIN: hold the button on a target dummy, in the air and into the groun
 
 C3 test: the trail's outer edge keeps the same reach whatever the fish's bend; the bubble flattens briefly before each pop (enemy, tile, timeout); the blast still spawns once per bubble; second player sees the squash.
 
-Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C2 and C3 test results: <paste>. Fix what failed, then tune from the test and hook Ismail's art (OpenMouthClubberFish.png, CursedBubble.png). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."
+### C4 (applied, untested): bubble direction, deceleration, green cloud pop
+
+- Direction: the bubble now leaves AWAY FROM THE PLAYER'S HAND along the line of the fish (hand to head tip), taken from the pose in the tick the burp fires, never from the tile hit. The reflected-off-the-surface direction, `burpDirection` and `BurpOutward` are gone (this supersedes the C2 text). The start position is the head tip of that same tick plus `MouthForwardPx` along the direction.
+- Motion: the bubble never turns toward its velocity (drawn unrotated). Its velocity is the launch velocity (`BubbleSpeed`, now 7) that slows to a stop over `BubbleMoveTicks` (40) with `BubbleDecelPower` (2), computed from the launch velocity each tick, then it hangs in place. `BubbleDrag` and `BubbleRise` are gone. Because it no longer turns, the squash and stretch are up and down (taller while fast, flat when it pops).
+- Pop: besides the dust ring, `PopCloudCount` (8) cloud gores are thrown out (`PopCloudSpeed`, `PopCloudScaleMin/Max`): vanilla `GoreID.ChimneySmoke1 + Main.rand.Next(3)` (3 variants), no custom gore textures (Ismail's decision). Gore is client-only, no sync.
+
+C4 test: hit a vertical wall, the floor and a ceiling: the bubble always leaves from the head tip along the hand-to-tip line, also after walking away during the bounce; it slows to a stop and stays upright; it pops with a dust ring plus smoke clouds; check the clouds float and fade.
+
+Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C2, C3 and C4 test results: <paste>. Fix what failed, then tune from the test and hook Ismail's art (OpenMouthClubberFish.png, CursedBubble.png). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."

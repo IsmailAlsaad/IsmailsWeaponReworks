@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -24,6 +25,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
 
         float Age => Projectile.localAI[0];
         bool IsOwner => Projectile.owner == Main.myPlayer;
+        Vector2 launchVelocity;                 // the velocity it was shot with (every machine gets it in the spawn); the slowing is computed from it
         bool Popping => Projectile.ai[0] == 1f; // set by the owner (synced): the bubble is squashing flat, then pops
 
         public override void SetDefaults()
@@ -39,12 +41,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             Projectile.timeLeft = PurpleClubberfishTuning.BubbleLifeTicks + 60;
         }
 
+        public override void OnSpawn(IEntitySource source) => launchVelocity = Projectile.velocity;
+
         public override bool? CanDamage() => false;
 
         float Size => PurpleClubberfishTuning.BubbleScale * MathHelper.Lerp(PurpleClubberfishTuning.BubbleStartScale, 1f,
             MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(Age / Math.Max(1f, PurpleClubberfishTuning.BubbleGrowTicks), 0f, 1f)));
 
-        // x = along the velocity, y = across it. Stretched by speed, a launch stretch that settles, a wobble; across = 1 / along.
+        // x = width, y = height (the bubble never turns). Taller while it is fast, a launch stretch that settles, a wobble; the area stays.
         Vector2 Stretch()
         {
             float along = 1f + Projectile.velocity.Length() * PurpleClubberfishTuning.BubbleStretchPerSpeed;
@@ -52,9 +56,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             along *= 1f + PurpleClubberfishTuning.BubbleLaunchStretch * Math.Max(0f, 1f - Age / Math.Max(1f, PurpleClubberfishTuning.BubbleLaunchSettleTicks));
             along *= 1f + PurpleClubberfishTuning.BubbleWobble * (float)Math.Sin(Age * PurpleClubberfishTuning.BubbleWobbleSpeed + Projectile.identity);
             along = Math.Max(0.5f, along);
-            Vector2 shape = new Vector2(along, 1f / along);
+            Vector2 shape = new Vector2(1f / along, along);
             if (Popping)
-                shape = Vector2.Lerp(shape, new Vector2(PurpleClubberfishTuning.PopSquashAlong, PurpleClubberfishTuning.PopSquashAcross),
+                shape = Vector2.Lerp(shape, new Vector2(PurpleClubberfishTuning.PopSquashAcross, PurpleClubberfishTuning.PopSquashAlong),
                     MathHelper.Clamp(Projectile.localAI[1] / Math.Max(1f, PurpleClubberfishTuning.PopSquashTicks), 0f, 1f));
             return shape;
         }
@@ -62,10 +66,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         public override void AI()
         {
             Projectile.localAI[0]++;
-            Projectile.velocity *= PurpleClubberfishTuning.BubbleDrag;
-            Projectile.velocity.Y -= PurpleClubberfishTuning.BubbleRise * Main.player[Projectile.owner].gravDir;
-            if (Projectile.velocity.LengthSquared() > 0.04f)
-                Projectile.rotation = Projectile.velocity.ToRotation();
+            // The launch velocity slows to a stop over BubbleMoveTicks.
+            float moved = MathHelper.Clamp(Age / Math.Max(1f, PurpleClubberfishTuning.BubbleMoveTicks), 0f, 1f);
+            Projectile.velocity = launchVelocity * (float)Math.Pow(1f - moved, PurpleClubberfishTuning.BubbleDecelPower);
             Lighting.AddLight(Projectile.Center, 0.35f, 0.6f, 0.15f);
             if (!Main.dedServ && Age % 3f == 0f)
             {
@@ -74,10 +77,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             }
 
             if (Popping)
-            {
                 Projectile.localAI[1]++;
-                Projectile.velocity *= 0.6f;
-            }
             if (!IsOwner)
                 return;
             if (Popping)
@@ -133,7 +133,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 texture = TextureAssets.Projectile[ProjectileID.Bubble].Value;
             }
             Vector2 stretch = Stretch() * Size;
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Color.White, Projectile.rotation, texture.Size() * 0.5f, stretch, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Color.White, 0f, texture.Size() * 0.5f, stretch, SpriteEffects.None, 0);
             return false;
         }
     }

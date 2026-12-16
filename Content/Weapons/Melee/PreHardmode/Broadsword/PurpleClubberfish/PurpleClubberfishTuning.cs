@@ -81,10 +81,10 @@
         // ---- the burp: at the top of the bounce the mouth opens and one bubble leaves ----
         public static int MouthLingerTicks => 6;        // the mouth stays open this long after the hold
         public static float MouthForwardPx => 0f;      // the bubble starts this far past the head tip
-        public static float BurpOutward => 1f;        // how much of the surface normal is added to the reflected direction (keeps it off the tile)
-        public static float BubbleSpeed => 1f;
-        public static float BubbleDrag => 0.99f;       // the speed is multiplied by this every tick
-        public static float BubbleRise => 0.001f;        // the pull up per tick
+
+        public static float BubbleSpeed => 7f;         // the launch speed (px/tick) ...
+        public static int BubbleMoveTicks => BubbleLifeTicks;        // ... which slows to a stop over this many ticks (the bubble then hangs in place)
+        public static float BubbleDecelPower => 2f;     // 1 = steady slowing, higher = fast at first, then a long gentle stop (travel = speed * ticks / (power + 1))
         public static int BubbleSafeTicks => 6;         // a tile touch is ignored this long after launch
         public static int BubbleLifeTicks => 100;
         public static int BubbleGrowTicks => 12;       // from BubbleStartScale to full size
@@ -93,13 +93,17 @@
         public static float BubbleHitRadiusPx => 22f;   // an enemy this close to the center pops it (at full size)
         public static float BubbleLaunchStretch => 0.6f;     // extra stretch at launch that settles ...
         public static int BubbleLaunchSettleTicks => 14;     // ... over this many ticks
-        public static float BubbleStretchPerSpeed => 0.04f;  // stretch along the velocity per pixel/tick of speed
+        public static float BubbleStretchPerSpeed => 0.04f;  // how much taller the bubble is per pixel/tick of speed (the bubble no longer turns, so it stretches up and down)
         public static float BubbleStretchMax => 1.5f;
         public static float BubbleWobble => 0.04f;
         public static float BubbleWobbleSpeed => 0.25f;
         public static int PopSquashTicks => 3;          // the bubble squashes flat for this many ticks before it pops
         public static float PopSquashAlong => 0.55f;    // the shape it squashes to (along the velocity, across it)
         public static float PopSquashAcross => 1.7f;
+        public static int PopCloudCount => 8;           // green cloud gores thrown out when the bubble pops
+        public static float PopCloudSpeed => 3.5f;
+        public static float PopCloudScaleMin => 0.9f;
+        public static float PopCloudScaleMax => 1.6f;
 
         // ---- the pop: a cursed inferno blast (damage numbers) ----
         public static float BlastDamageMultiplier => 0.8f;   // of the swing's damage, once per enemy

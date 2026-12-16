@@ -55,7 +55,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         bool hitSoundPlayed;
         bool endDecided;
         bool burped;               // the burp at the top of the bounce has played (every machine); the owner has sent the bubble
-        Vector2 burpDirection;     // owner only: the club's direction reflected off the tile, the way the bubble leaves
+
         int swingCount;            // the SwingIndex this machine is playing; a different one arriving means the owner started the next swing
         bool armFree;              // the put-away: the arm and the item pose have been handed back to the player
         Vector2 ownerFrom;
@@ -465,11 +465,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                     continue; // the head started the slam inside a block (a low ceiling, a wall behind): not an impact
                 impactPoint = contact;
                 impactTime = MathHelper.Lerp(hitFrom, hitTo, fraction);
-                // The bubble leaves along the club's direction reflected off the surface, nudged outward so it does not pop on the tile.
-                Vector2 normal = SurfaceNormal(contact);
-                Vector2 club = (LagSpine.PointOn(sample, 1f) - LagSpine.PointOn(sample, PurpleClubberfishTuning.TileHitFromAlong)).SafeNormalize(normal);
-                Vector2 bounced = club - 2f * Vector2.Dot(club, normal) * normal;
-                burpDirection = (bounced + normal * PurpleClubberfishTuning.BurpOutward).SafeNormalize(normal);
+
                 Projectile.ai[1] = (int)Projectile.ai[1] | 1;
                 Projectile.netUpdate = true;
                 PlayImpact(contact);
@@ -520,10 +516,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             if (burped || impactTime < 0f || spine.Length < 2 || time < impactTime + PurpleClubberfishTuning.BounceTicks)
                 return;
             burped = true;
+            // Everything is taken from the pose of THIS tick (the burp moment), not from the tile hit: the bubble starts at the head tip as it is
+            // now and flies away from the player's hand along the line of the fish.
+            PoseAt(time, out float arm, out _);
+            Vector2 hand = HeldSwordPose.HandWorld(owner, WorldOf(arm, time));
             Vector2 tip = LagSpine.PointOn(spine, 1f);
-            Vector2 forward = (tip - LagSpine.PointOn(spine, 0.85f)).SafeNormalize(Vector2.UnitX * Facing);
-            Vector2 direction = IsOwner && burpDirection != Vector2.Zero ? burpDirection : forward;
-            Vector2 mouth = tip + forward * (PurpleClubberfishTuning.MouthForwardPx * Projectile.scale);
+            Vector2 direction = (tip - hand).SafeNormalize(Vector2.UnitX * Facing);
+            Vector2 mouth = tip + direction * (PurpleClubberfishTuning.MouthForwardPx * Projectile.scale);
             PurpleClubberfishFx.Burp(mouth, direction);
             if (!IsOwner)
                 return;
