@@ -87,8 +87,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         public static int MouthLingerTicks => 6;        // the mouth stays open this long after the hold
         public static float MouthForwardPx => 0f;      // the bubble starts this far past the head tip
 
-        public static float BubbleSpeed => 7f;         // the launch speed (px/tick) ...
-        public static int BubbleMoveTicks => BubbleLifeTicks;        // ... which slows to a stop over this many ticks (the bubble then hangs in place)
+        public static float BubbleSpeed => 4f;         // the launch speed (px/tick) ...
+        public static int BubbleMoveTicks => 140;        // ... which slows to a stop over this many ticks (the bubble then hangs in place)
         public static float BubbleDecelPower => 2f;     // 1 = steady slowing, higher = fast at first, then a long gentle stop (travel = speed * ticks / (power + 1))
         public static int BubbleSafeTicks => 6;         // a tile touch is ignored this long after launch
         public static int BubbleLifeTicks => 100;
@@ -96,7 +96,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         public static float BubbleStartScale => 0.2f;
         public static float BubbleScale => 1.5f;        // full size as a multiple of CursedBubble.png
         public static float BubbleHitRadiusPx => 22f;   // an enemy this close to the center pops it (at full size)
-        public static float BubbleWobblePx => 0.8f;    // side to side sway, like the Breathing Reed's bubbles: pixels moved per tick at the sway's peak
+        public static float BubbleLaunchStretch => 0.6f;     // extra stretch at launch that settles ...
+        public static int BubbleLaunchSettleTicks => 14;     // ... over this many ticks
+        public static float BubbleStretchPerSpeed => 0.04f;  // stretch along the velocity per pixel/tick of speed (squeezed across it, the area stays)
+        public static float BubbleStretchMax => 1.5f;
+        public static int PopSquashTicks => 6;          // the bubble squashes flat for this many ticks before it pops
+        public static float PopSquashAlong => 0.55f;    // the shape it squashes to (along the velocity, across it)
+        public static float PopSquashAcross => 1.7f;
+        public static float BubbleWobblePx => 0.4f;    // side to side sway, like the Breathing Reed's bubbles: pixels moved per tick at the sway's peak
         public static float BubbleWobbleSpeed => 0.1f;  // how fast it sways (radians per tick)
         public static float BubbleWobbleScale => 0.08f; // the bubble breathes in and out by this much (0.08 = 8%) in time with the sway
         public static float BubbleRise => 0.04f;        // it floats up: upward speed gained per tick ...
@@ -123,7 +130,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         public static float BlastKnockbackMultiplier => 0.5f;
         public static float BlastRadiusPx => 70f;
         public static int BlastHitTicks => 4;           // the blast can hurt for this long
-        public static int BlastCloudTicks => 70;        // the cloud of cursed flame dust lingers this long
-        public static int BlastDebuffTicks => 30;      // Cursed Inferno on every enemy hit
+        public static int BlastCloudTicks => 50;        // the cloud of cursed flame dust lingers this long
+        public static int BlastDebuffTicks => 20;      // Cursed Inferno on every enemy hit
     }
 }

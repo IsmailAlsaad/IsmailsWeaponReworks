@@ -26,6 +26,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         float Age => Projectile.localAI[0];
         bool IsOwner => Projectile.owner == Main.myPlayer;
         float wobbleScale = 1f;                 // the bubble breathes in and out a little with its sway
+        bool Popping => Projectile.ai[0] == 1f; // set by the owner (synced): the bubble is squashing flat, then pops
         Vector2 launchVelocity;                 // the velocity it was shot with (every machine gets it in the spawn); the slowing is computed from it
 
         public override void SetDefaults()
@@ -48,6 +49,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
         float Size => PurpleClubberfishTuning.BubbleScale * MathHelper.Lerp(PurpleClubberfishTuning.BubbleStartScale, 1f,
             MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(Age / Math.Max(1f, PurpleClubberfishTuning.BubbleGrowTicks), 0f, 1f)));
 
+        // x = along the velocity, y = across it. Stretched by speed, a launch stretch that settles; across = 1 / along; flat when popping.
+        Vector2 Stretch()
+        {
+            float along = 1f + Projectile.velocity.Length() * PurpleClubberfishTuning.BubbleStretchPerSpeed;
+            along = Math.Min(along, PurpleClubberfishTuning.BubbleStretchMax);
+            along *= 1f + PurpleClubberfishTuning.BubbleLaunchStretch * Math.Max(0f, 1f - Age / Math.Max(1f, PurpleClubberfishTuning.BubbleLaunchSettleTicks));
+            along = Math.Max(0.5f, along);
+            Vector2 shape = new Vector2(along, 1f / along);
+            if (Popping)
+                shape = Vector2.Lerp(shape, new Vector2(PurpleClubberfishTuning.PopSquashAlong, PurpleClubberfishTuning.PopSquashAcross),
+                    MathHelper.Clamp(Projectile.localAI[1] / Math.Max(1f, PurpleClubberfishTuning.PopSquashTicks), 0f, 1f));
+            return shape;
+        }
+
         public override void AI()
         {
             Projectile.localAI[0]++;
@@ -55,6 +70,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             float moved = MathHelper.Clamp(Age / Math.Max(1f, PurpleClubberfishTuning.BubbleMoveTicks), 0f, 1f);
             float rise = Math.Min(PurpleClubberfishTuning.BubbleRise * Age, PurpleClubberfishTuning.BubbleRiseMax);
             Projectile.velocity = launchVelocity * (float)Math.Pow(1f - moved, PurpleClubberfishTuning.BubbleDecelPower) + new Vector2(0f, -rise);
+            if (Projectile.velocity.LengthSquared() > 0.04f)
+                Projectile.rotation = Projectile.velocity.ToRotation();
             float wave = (float)Math.Cos(Age * PurpleClubberfishTuning.BubbleWobbleSpeed + Projectile.identity);
             Vector2 side = launchVelocity.SafeNormalize(Vector2.UnitX).RotatedBy(MathHelper.PiOver2);
             Projectile.position += side * wave * PurpleClubberfishTuning.BubbleWobblePx;
@@ -66,8 +83,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 dust.noGravity = true;
             }
 
-            if (IsOwner && (Age > PurpleClubberfishTuning.BubbleLifeTicks || TouchesEnemy() || (Age > PurpleClubberfishTuning.BubbleSafeTicks && TouchesTile())))
-                Projectile.Kill();
+            if (Popping)
+                Projectile.localAI[1]++;
+            if (!IsOwner)
+                return;
+            if (Popping)
+            {
+                if (Projectile.localAI[1] >= PurpleClubberfishTuning.PopSquashTicks)
+                    Projectile.Kill();
+            }
+            else if (Age > PurpleClubberfishTuning.BubbleLifeTicks || TouchesEnemy() || (Age > PurpleClubberfishTuning.BubbleSafeTicks && TouchesTile()))
+            {
+                Projectile.ai[0] = 1f;
+                Projectile.netUpdate = true;
+            }
         }
 
         // Owner only.
@@ -110,7 +139,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
                 Main.instance.LoadProjectile(ProjectileID.Bubble);
                 texture = TextureAssets.Projectile[ProjectileID.Bubble].Value;
             }
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Color.White, 0f, texture.Size() * 0.5f, Size * wobbleScale, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Color.White, Projectile.rotation, texture.Size() * 0.5f, Stretch() * (Size * wobbleScale), SpriteEffects.None, 0);
             return false;
         }
     }

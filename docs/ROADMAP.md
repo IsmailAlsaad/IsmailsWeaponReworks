@@ -37,7 +37,7 @@ so that it works with hot reload
 - [~] Fix batch (2026-12-16, applied, untested): (1) Trident: the dash streak was invisible because a thrust lays every point on one line (a zero-width fan); new `HeldSpearProjectile.TrailSideWidth` hook (Trident 18) makes a strip across the shaft; the sprite is now drawn by `BehindHandLayer` (over the body, under the hand). Other held spears still use the old zero-width streak (set `TrailSideWidth` to fix one). (2) Volcano: `HitLengthScale` + magenta hit line under `ShowBladeDebug`. (3) Blood Butcherer: the bite eases toward the cursor until the jaws slam (`BiteAimEase`), the locked aim travels in ai[2]. (4) Swordfish: `HitStartFraction`, `HitLengthFraction`, `DebugHitbox` (on; turn off after tuning); the shared spear debug line is magenta. (5) Flails: each has its own `FlailTuning.LightColor` (the shared loop had hard-coded orange light).
 
 - [ ] Bone Sword (planned 2026-12-16, section 43; plan only, nothing built, next is patch B1): two states: an INTACT sword with one heavy slow swing that breaks in half on the first enemy it hits (the edge tumbles into the ground and rattles, purely visual), and a BROKEN handle with a shorter hitbox and fast swings whose hits have a 1/3 chance to spurt a bone (the Candy Cane Sword's candy style, vanilla bone sprite, smaller pickup radius, own pickup sound); 5 bones collected regrow the edge and the next swing is heavy again; patches B1 (state, swings, break), B2 (edge), B3 (bones, regrow), B4 (polish); art: IntactBoneSword.png, BrokenBoneSwordEdge.png, BrokenBoneSwordHandle.png; sounds in Assets/Sounds/BoneSword/
-- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0, C1, C1b, C2, C3, C4 and C5 applied, untested; next is the polish pass from the test results): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
+- [~] Purple Clubberfish (planned 2026-12-15, section 42; patches C0, C1, C1b, C2, C3, C4, C5 and C6 applied, untested; next is the polish pass from the test results): heavy lagging fish club, tile hit shakes the ground and burps a cursed flame bubble that pops into a cursed inferno cloud; patches C0 (shared mesh and spine), C1 (swing), C2 (bubble), C3 (polish); art: ClosedMouthClubberFish.png, OpenMouthClubberFish.png (50x52), CursedBubble.png
 
 - [~] Tentacle Spike (section 41): T1 tested, passed; T2 (the 3 spikes) and T2b (all on one side, flip for the down swing) applied, untested; next is T3 (polish)
 - [~] Falcon Blade (section 40): patches F1, F1b, F1c tested 2026-12-13, passed; F2, F2b, F2c (one enemy bounce, then latch into the next enemy) applied 2026-12-13, F2c untested; next is F3 (cap and polish)
@@ -2133,7 +2133,7 @@ T2 test: three spikes on the blade, both facings and flipped gravity; one hit gi
 
 Next prompt for a new chat: "Tentacle Spike (docs/ROADMAP.md section 41): T2 test results: <paste>. If they pass, implement patch T3 (polish)."
 
-## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0, C1, C1b, C2, C3, C4 and C5 applied, untested]
+## 42. Purple Clubberfish (vanilla `ItemID.PurpleClubberfish`, Broadsword) [planned 2026-12-15; C0, C1, C1b, C2, C3, C4, C5 and C6 applied, untested]
 
 Design (Ismail): the same lagging-tentacle trick as the Tentacle Spike, but heavy. The fish is a club that bends along a spine while swung (handle follows the hand, the head drags). It swings slowly and hits hard, and when it hits a tile the ground shakes and the fish burps a big cursed flame bubble out of its mouth. The bubble launches out, squashes and stretches along its velocity, and pops into a small cursed inferno cloud explosion.
 
@@ -2231,7 +2231,13 @@ C4 test: hit a vertical wall, the floor and a ceiling: the bubble always leaves 
 
 C5 test: the bubble is round and stays upright, sways, floats up, slows to a stop, pops instantly; the clouds are green, fade, and every PopCloud number in Tuning visibly changes them; smash the floor with the cursor to the side, above and behind the player: the fish bounces toward the cursor and the bubble follows that line; second player sees the same bounce.
 
-Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C2 to C5 test results: <paste>. Fix what failed, then tune from the test and hook Ismail's art (OpenMouthClubberFish.png, CursedBubble.png). Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."
+### C6 (applied, untested): squash and stretch back
+
+C5 tested good except that the bubble no longer squashed and stretched. C6 restores the C3 behavior (this supersedes the C5 "round, never turns" line): the bubble faces its velocity again, is stretched along it by speed (`BubbleStretchPerSpeed`, `BubbleStretchMax`) with a launch stretch that settles (`BubbleLaunchStretch`, `BubbleLaunchSettleTicks`) and squeezed across it (area kept), and squashes flat for `PopSquashTicks` before it pops (owner sets ai[0] = 1 with `netUpdate`, every machine squashes, the owner then kills it). The C5 sway, rise and breathing pulse stay. Removed: nothing; the old stretch-wobble (`BubbleWobble`) stays gone, the breathing pulse `BubbleWobbleScale` replaces it.
+
+C6 test: the bubble is long and thin when fast, rounds out as it slows (and turns with the rising float), flattens for a moment before each pop (enemy, tile, timeout); the second player sees the same.
+
+Next prompt for a new chat: "Purple Clubberfish (docs/ROADMAP.md section 42): C6 test results: <paste>. Mark section 42 tested if it passes, then hook Ismail's art (OpenMouthClubberFish.png, CursedBubble.png) and tune. Clone the repo first; the fish art is in Content/Weapons/Melee/PreHardmode/Broadsword/PurpleClubberfish/."
 
 ## 43. Bone Sword (vanilla `ItemID.BoneSword`, Broadsword) [planned 2026-12-16; nothing built yet]
 
