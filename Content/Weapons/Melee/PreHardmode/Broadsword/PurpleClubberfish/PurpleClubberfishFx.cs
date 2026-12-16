@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.ID;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.PurpleClubberfish
@@ -80,8 +81,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Purp
             for (int i = 0; i < count; i++)
             {
                 float side = i % 2 == 0 ? 1f : -1f;
-                Vector2 velocity = tangent * side * Main.rand.NextFloat(1.5f, 7f) + normal * Main.rand.NextFloat(0.5f, 3.5f);
-                Vector2 spot = point + normal * 2f + tangent * side * Main.rand.NextFloat(0f, 10f);
+                Vector2 velocity = tangent * side * Main.rand.NextFloat(1.5f, 0f) + normal * Main.rand.NextFloat(0.5f, 5f);
+
+                //Vector2 velocity = normal * Main.rand.NextFloat(0f, 5f);
+                Vector2 spot = point + normal * 2f + tangent * side * Main.rand.NextFloat(0f, 40f);
                 int dustType = known > 0 ? types[Main.rand.Next(known)] : DustID.Dirt;
                 Dust dust = Dust.NewDustPerfect(spot, dustType, velocity, 0, default, Main.rand.NextFloat(1.1f, 1.3f));
                 dust.noGravity = false;

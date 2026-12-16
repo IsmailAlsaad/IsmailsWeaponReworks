@@ -21,8 +21,8 @@
 
         // ---- timing: slow wind-up, hold, fast slam, long recovery (about 58 ticks, vanilla is 35) ----
         public static int GrowTicks => 6;               // the fish appears in the hand at the start of the first swing (a chained swing has it already)
-        public static int WindUpTicks => 22;
-        public static int HoldTicks => 6;
+        public static int WindUpTicks => 26;
+        public static int HoldTicks => 8;
         public static int SlamTicks => 8;
         public static int RecoverTicks => 22;           // the fish eases back to hanging (a swing that hit nothing)
         public static int BounceTicks => 8;             // after a tile impact: the fish springs back off the tile
@@ -34,14 +34,14 @@
         public static float MinHitSize => 0.25f;        // smaller than this it can't hit
 
         // ---- the bend ----
-        public static float LagTicks => 4f;             // how far behind the handle the head is
-        public static float LagPower => 1.2f;           // 1 = the delay grows evenly along the fish; higher = the handle half stays stiffer
+        public static float LagTicks => 6f;             // how far behind the handle the head is
+        public static float LagPower => 1f;           // 1 = the delay grows evenly along the fish; higher = the handle half stays stiffer
         public static float MaxBendDeg => 95f;          // the head never bends further than this from the handle
         public static float CurlDeg => 0f;              // not used by the fish
         public static int Segments => 12;               // cross sections of the bent mesh
 
         // ---- the fish and its swing hit ----
-        public static float FishScale => 1.15f;
+        public static float FishScale => 1f;
         public static float GripOffset => 5f;          // how far up the handle the hand holds it (sprite pixels)
         public static float HitStart => 0.3f;           // the part of the length that hits (0 = hand, 1 = head)
         public static float HitWidth => 30f;
@@ -61,42 +61,42 @@
         public static int TileSweepSteps => 6;          // poses tested across one tick's motion
 
         // ---- feel ----
-        public static float EnemyHitShake => 4f;
-        public static float TileShake => 12f;
-        public static int TileShakeFrames => 24;
+        public static float EnemyHitShake => 8f;
+        public static float TileShake => 8f;
+        public static int TileShakeFrames => 16;
         public static float HitSoundVolume => 0.8f;
         public static float ThudVolume => 0.6f;
-        public static int TileDustCount => 22;
+        public static int TileDustCount => 12;
         public static float FlingMinSpeed => 12f;       // the head flings purple dust while it moves faster than this (pixels per tick)
 
         // ---- the trail: wide, from the head toward the middle of the fish ----
-        public static float TrailOuterPx => 80f;        // the outer edge sits this far from the base of the fish along the base-to-tip direction (pixels at scale 1), no matter where the tip is
-        public static float TrailInner => 0.4f;         // the inner edge, as a fraction of TrailOuterPx (0 = the base)
+        public static float TrailOuterPx => 55f;        // the outer edge sits this far from the base of the fish along the base-to-tip direction (pixels at scale 1), no matter where the tip is
+        public static float TrailInner => -0.2f;         // the inner edge, as a fraction of TrailOuterPx (0 = the base)
         public static int TrailSamplesPerTick => 6;
-        public static int TrailLifeTicks => 10;
+        public static int TrailLifeTicks => 15;
         public static float TrailOpacity => 0.5f;
         public static float TrailWhiteAt => 0.7f;       // how far down the trail (0..1) the purple has turned fully white
-        public static int TrailRampTicks => 20;         // the trail starts as a point and widens to full over this many ticks (0 = full width at once; the shared default)
+        public static int TrailRampTicks => 25;         // the trail starts as a point and widens to full over this many ticks (0 = full width at once; the shared default)
 
         // ---- the burp: at the top of the bounce the mouth opens and one bubble leaves ----
         public static int MouthLingerTicks => 6;        // the mouth stays open this long after the hold
-        public static float MouthForwardPx => 14f;      // the bubble starts this far past the head tip
-        public static float BurpOutward => 0.5f;        // how much of the surface normal is added to the reflected direction (keeps it off the tile)
-        public static float BubbleSpeed => 11f;
-        public static float BubbleDrag => 0.975f;       // the speed is multiplied by this every tick
-        public static float BubbleRise => 0.12f;        // the pull up per tick
+        public static float MouthForwardPx => 0f;      // the bubble starts this far past the head tip
+        public static float BurpOutward => 1f;        // how much of the surface normal is added to the reflected direction (keeps it off the tile)
+        public static float BubbleSpeed => 1f;
+        public static float BubbleDrag => 0.99f;       // the speed is multiplied by this every tick
+        public static float BubbleRise => 0.001f;        // the pull up per tick
         public static int BubbleSafeTicks => 6;         // a tile touch is ignored this long after launch
         public static int BubbleLifeTicks => 100;
         public static int BubbleGrowTicks => 12;       // from BubbleStartScale to full size
         public static float BubbleStartScale => 0.2f;
-        public static float BubbleScale => 1.1f;        // full size as a multiple of CursedBubble.png
+        public static float BubbleScale => 1.5f;        // full size as a multiple of CursedBubble.png
         public static float BubbleHitRadiusPx => 22f;   // an enemy this close to the center pops it (at full size)
         public static float BubbleLaunchStretch => 0.6f;     // extra stretch at launch that settles ...
         public static int BubbleLaunchSettleTicks => 14;     // ... over this many ticks
         public static float BubbleStretchPerSpeed => 0.04f;  // stretch along the velocity per pixel/tick of speed
         public static float BubbleStretchMax => 1.5f;
-        public static float BubbleWobble => 0.06f;
-        public static float BubbleWobbleSpeed => 0.35f;
+        public static float BubbleWobble => 0.04f;
+        public static float BubbleWobbleSpeed => 0.25f;
         public static int PopSquashTicks => 3;          // the bubble squashes flat for this many ticks before it pops
         public static float PopSquashAlong => 0.55f;    // the shape it squashes to (along the velocity, across it)
         public static float PopSquashAcross => 1.7f;
@@ -107,6 +107,6 @@
         public static float BlastRadiusPx => 70f;
         public static int BlastHitTicks => 4;           // the blast can hurt for this long
         public static int BlastCloudTicks => 70;        // the cloud of cursed flame dust lingers this long
-        public static int BlastDebuffTicks => 300;      // Cursed Inferno on every enemy hit
+        public static int BlastDebuffTicks => 30;      // Cursed Inferno on every enemy hit
     }
 }
