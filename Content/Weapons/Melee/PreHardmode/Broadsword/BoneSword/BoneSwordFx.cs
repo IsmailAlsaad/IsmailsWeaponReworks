@@ -71,7 +71,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
 
             if (ModContent.HasAsset(SoundFolder + "BoneBreak"))
             {
-                SoundEngine.PlaySound(new SoundStyle(SoundFolder + "BoneBreak") { Volume = BoneSwordTuning.BreakSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, position);
+                SoundEngine.PlaySound(new SoundStyle(SoundFolder + "BoneBreak",1,2) { Volume = BoneSwordTuning.BreakSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, position);
             }
             else
             {
