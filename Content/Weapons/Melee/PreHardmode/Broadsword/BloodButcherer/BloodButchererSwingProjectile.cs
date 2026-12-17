@@ -859,82 +859,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bloo
             Projectile.netUpdate = true;
         }
 
-        // The body of the bite: a rectangle (BiteBodyWidth wide) from the player's center to the sword tip. The wedge starts at the pivot,
-        // which is out in front of the player, so an enemy right next to the player was in a blind spot; this covers everything between.
-        bool BodyTouches(Rectangle box)
-        {
-            float width = BloodButchererTuning.BiteBodyWidth;
-            if (width <= 0f)
-                return false;
-            Vector2 start = Owner.Center;
-            Vector2 end = pivot + bladeDir * jawLength;
-            Vector2 axis = end - start;
-            float length = axis.Length();
-            if (length < 1f)
-                return false;
-            axis /= length;
-            Vector2 side = new Vector2(-axis.Y, axis.X);
-            float halfWidth = width * 0.5f;
-
-            // The rectangle's bounding box against the enemy's box (the world axes).
-            float reachX = Math.Abs(side.X) * halfWidth;
-            float reachY = Math.Abs(side.Y) * halfWidth;
-            if (box.Right < Math.Min(start.X, end.X) - reachX || box.Left > Math.Max(start.X, end.X) + reachX
-                || box.Bottom < Math.Min(start.Y, end.Y) - reachY || box.Top > Math.Max(start.Y, end.Y) + reachY)
-                return false;
-
-            // The enemy's box against the rectangle's own two axes (along the blade and across it).
-            Vector2 half = new Vector2(box.Width, box.Height) * 0.5f;
-            Vector2 offset = box.Center.ToVector2() - start;
-            float alongExtent = Math.Abs(axis.X) * half.X + Math.Abs(axis.Y) * half.Y;
-            float acrossExtent = Math.Abs(side.X) * half.X + Math.Abs(side.Y) * half.Y;
-            float along = Vector2.Dot(offset, axis);
-            float across = Vector2.Dot(offset, side);
-            return along + alongExtent >= 0f && along - alongExtent <= length && Math.Abs(across) <= halfWidth + acrossExtent;
-        }
-
-        // The catch wedge: the triangle between the pivot and the two jaw tips at full gape, plus the body rectangle from the player to the
-        // sword tip (BodyTouches). The bite is quick, so it is tested against the full gape for the whole bite: forgiving on purpose.
+        // The catch wedge: the triangle between the pivot and the two jaw tips at full gape, plus the body rectangle (BiteBodyWidth wide) from the
+        // player's center to the sword tip, so there is no blind spot right next to the player. The bite is quick, so it is tested against the
+        // full gape for the whole bite: forgiving on purpose. The test itself lives in Common/WedgeHit.cs (the Stylish Scissors use it too).
         bool WedgeTouches(Rectangle box)
         {
-            if (BodyTouches(box))
-                return true;
-
-            float spread = MathHelper.ToRadians(BloodButchererTuning.JawOpenDeg);
-            Vector2 a = pivot;
-            Vector2 b = pivot + bladeDir.RotatedBy(spread) * jawLength;
-            Vector2 c = pivot + bladeDir.RotatedBy(-spread) * jawLength;
-
-            // A boss's hitbox can swallow the whole wedge (the player stands inside it): none of its corners is in the triangle then, so the
-            // triangle's own corners are tested against the box too.
-            if (box.Contains(a.ToPoint()) || box.Contains(b.ToPoint()) || box.Contains(c.ToPoint()))
-                return true;
-
-            if (InTriangle(box.Center.ToVector2(), a, b, c)
-                || InTriangle(box.TopLeft(), a, b, c) || InTriangle(box.TopRight(), a, b, c)
-                || InTriangle(box.BottomLeft(), a, b, c) || InTriangle(box.BottomRight(), a, b, c))
-                return true;
-
-            // A thin enemy can cross an edge without having a corner inside.
-            float point = 0f;
-            return Collision.CheckAABBvLineCollision(box.TopLeft(), box.Size(), a, b, 4f, ref point)
-                || Collision.CheckAABBvLineCollision(box.TopLeft(), box.Size(), b, c, 4f, ref point)
-                || Collision.CheckAABBvLineCollision(box.TopLeft(), box.Size(), c, a, 4f, ref point);
-        }
-
-        static bool InTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
-        {
-            float d1 = Side(p, a, b);
-            float d2 = Side(p, b, c);
-            float d3 = Side(p, c, a);
-            bool negative = d1 < 0f || d2 < 0f || d3 < 0f;
-            bool positive = d1 > 0f || d2 > 0f || d3 > 0f;
-            return !(negative && positive);
-        }
-
-        static float Side(Vector2 p, Vector2 a, Vector2 b)
-        {
-            return (p.X - b.X) * (a.Y - b.Y) - (a.X - b.X) * (p.Y - b.Y);
+            return WedgeHit.Touches(box, Owner.Center, pivot + bladeDir * jawLength, BloodButchererTuning.BiteBodyWidth, pivot, bladeDir, jawLength, MathHelper.ToRadians(BloodButchererTuning.JawOpenDeg));
         }
 
         // ---- effects and trails (every machine) ----

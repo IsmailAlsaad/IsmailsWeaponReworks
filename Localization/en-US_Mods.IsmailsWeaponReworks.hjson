@@ -47,6 +47,7 @@ Projectiles: {
 	ShroomerangBurstProjectile.DisplayName: Shroomerang Burst Projectile
 	StarfuryBlastProjectile.DisplayName: Starfury Blast Projectile
 	BloodButchererSwingProjectile.DisplayName: Blood Butcherer Swing Projectile
+	StylishScissorsSnipProjectile.DisplayName: Stylish Scissors Snip Projectile
 	SpearThrustProjectile.DisplayName: Spear Thrust Projectile
 	SwordfishThrustProjectile.DisplayName: Swordfish Thrust Projectile
 	StormSpearThrustProjectile.DisplayName: Storm Spear Thrust Projectile
