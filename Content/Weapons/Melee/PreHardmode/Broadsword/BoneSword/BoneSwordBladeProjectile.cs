@@ -7,6 +7,7 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BoneSword
 {
@@ -134,7 +135,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
                 return;
             seenBroken = broken;
             if (broken)
-                BoneSwordFx.Break(pose.Hand + pose.Direction * (Tune.BladeLength * Projectile.scale * BoneSwordTuning.BreakAlong), pose.Direction);
+                BoneSwordFx.Break(BreakPoint(), pose.Direction);
+        }
+
+        // Where on the blade the sword snaps (the burst and the edge start here).
+        Vector2 BreakPoint()
+        {
+            return Projectile.Center + Projectile.rotation.ToRotationVector2() * (Tune.BladeLength * Projectile.scale * BoneSwordTuning.BreakAlong);
         }
 
         // Owner's client, for every true melee hit (the damage is already done): the first enemy a HEAVY swing hits breaks the sword.
@@ -147,6 +154,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             state.Broken = true;
             state.Bones = 0;
             brokeThisSwing = true;
+
+            // The snapped-off edge flies away from the hit (a normal projectile: the other machines get it in its spawn packet).
+            Player owner = Main.player[Projectile.owner];
+            Vector2 away = (target.Center - owner.Center).SafeNormalize(new Vector2(Projectile.spriteDirection >= 0 ? 1f : -1f, 0f));
+            Vector2 velocity = away * Main.rand.NextFloat(BoneSwordTuning.EdgeThrowSpeedMin, BoneSwordTuning.EdgeThrowSpeedMax) + new Vector2(0f, -BoneSwordTuning.EdgeThrowUp);
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), BreakPoint(), velocity, ModContent.ProjectileType<BoneSwordEdgeProjectile>(), 0, 0f, Projectile.owner,
+                Main.rand.NextFloat(), Projectile.rotation, Projectile.spriteDirection >= 0 ? 1f : -1f);
         }
     }
 }

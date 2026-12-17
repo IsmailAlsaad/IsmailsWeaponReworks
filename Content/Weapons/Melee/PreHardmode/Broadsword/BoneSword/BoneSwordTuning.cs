@@ -12,15 +12,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         // ---- the intact sword: one heavy, slow swing (about 40 ticks at 1x melee speed) ----
         public static float HeavySwingLowDeg => 80f;
         public static float HeavySwingHighDeg => -80f;
-        public static int HeavyAnticipateTicks => 18;       // the long wind-up from the ready pose
-        public static int HeavyChainAnticipateTicks => 20;  // the wind-up of a swing that flows out of the previous one
+        public static int HeavyAnticipateTicks => 28;       // the long wind-up from the ready pose
+        public static int HeavyChainAnticipateTicks => 30;  // the wind-up of a swing that flows out of the previous one
         public static float HeavyAnticipateDeg => 40f;
         public static float HeavyChainAnticipateDeg => 44f; // keep above HeavyOvershootDeg
         public static int HeavySwingTicks => 12;            // the slam
-        public static int HeavyRecoverTicks => 10;
+        public static int HeavyRecoverTicks => 30;
         public static float HeavySwingEasePower => 2.5f;
         public static float HeavyOvershootDeg => 12f;
-        public static float HeavyAnticipateTiltDeg => 22f;
+        public static float HeavyAnticipateTiltDeg => 10f;
         public static float HeavyHitLengthScale => 1f;
         public static float HeavyHitWidth => 22f;
         public static float HeavyDamageMultiplier => 1.8f;     // of the item's damage
@@ -28,7 +28,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public static float HeavyHitShake => 6f;               // camera punch on a hit (the base scales it by 0.6)
         public static float HeavyTrailLagTicks => 0.5f;
         public static float HeavyTrailOuter => 1f;
-        public static float HeavyTrailInnerLow => 0.55f;
+        public static float HeavyTrailInnerLow => 0f;
         public static float HeavyTrailExpandBy => 0.8f;
         public static int HeavyTrailLifeTicks => 16;
         public static int HeavyTrailRails => 6;
@@ -87,5 +87,32 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public static float HeavySwingSoundPitch => -0.45f;
         public static float BrokenSwingSoundVolume => 0.6f;
         public static float BrokenSwingSoundPitch => 0.35f;
+
+        // ---- the edge that snaps off (BoneSwordEdgeProjectile, purely visual) ----
+        public static float EdgeThrowSpeedMin => 3f;        // thrown away from the hit, this fast ...
+        public static float EdgeThrowSpeedMax => 5.5f;
+        public static float EdgeThrowUp => 4f;              // ... and this much upward
+        public static float EdgeGravity => 0.32f;
+        public static float EdgeMaxFallSpeed => 12f;
+        public static float EdgeAirDrag => 0.99f;
+        public static float EdgeSpinMin => 0.15f;           // radians per tick while it tumbles
+        public static float EdgeSpinMax => 0.3f;
+        public static float EdgeWallBounce => 0.4f;         // speed kept when it hits a wall or a ceiling (it keeps falling)
+        public static int EdgeBoxPx => 6;                  // its tile collision box
+        public static float EdgeTipFactor => 0.9f;          // the tip is this fraction of half the sprite's diagonal from its middle
+        public static float EdgeEmbedPx => 6f;              // how deep the tip is driven below the floor
+        public static float EdgeStuckTiltDeg => 25f;        // stuck, it leans up to this far either way from straight down
+        public static float EdgeFallbackScale => 0.5f;      // the vanilla Bone Sword sprite is drawn this big while BrokenBoneSwordEdge.png is missing
+        public static int EdgeFlightMaxTicks => 240;        // it fades away if it never lands
+        public static int EdgeSnapTicks => 5;               // the plunge into the ground
+        public static int EdgeRattleTicks => 44;            // the wobble dies out over this long
+        public static float EdgeRattleAmpDeg => 22f;
+        public static float EdgeRattlePeriodTicks => 3.5f;
+        public static int EdgeStuckTicks => 180;             // it stays stuck this long after the rattle
+        public static int EdgeFadeTicks => 60;
+        public static float EdgeTrailChance => 0.35f;       // per tick in flight: a bone speck
+        public static int EdgeLandDust => 8;
+        public static float EdgeLandSoundVolume => 0.8f;
+        public static float EdgeRattleSoundVolume => 0.6f;
     }
 }

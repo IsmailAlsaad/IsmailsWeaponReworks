@@ -50,6 +50,62 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             }
         }
 
+        // A bone speck off the tumbling edge.
+        public static void EdgeTrail(Vector2 position, Vector2 velocity)
+        {
+            if (Main.dedServ)
+                return;
+            Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(4f, 4f), DustID.Bone, -velocity * 0.1f + Main.rand.NextVector2Circular(0.6f, 0.6f), 0, default, Main.rand.NextFloat(0.6f, 1f));
+            dust.noGravity = true;
+        }
+
+        // The edge drives its tip into the floor at 'point': a puff of dirt and bone, and a thud.
+        public static void EdgeLand(Vector2 point)
+        {
+            if (Main.dedServ)
+                return;
+            for (int i = 0; i < BoneSwordTuning.EdgeLandDust; i++)
+            {
+                int type = DustID.Bone;// i % 2 == 0 ? DustID.Bone : DustID.Dirt;
+                Dust dust = Dust.NewDustPerfect(point + new Vector2(Main.rand.NextFloat(-5f, 5f), -2f), type, new Vector2(Main.rand.NextFloat(-2.5f, 2.5f), -Main.rand.NextFloat(0.5f, 3f)), 0, default, Main.rand.NextFloat(0.8f, 1.3f));
+                dust.noGravity = false;
+            }
+            SoundEngine.PlaySound(SoundID.Dig with { Volume = BoneSwordTuning.EdgeLandSoundVolume, Pitch = -0.3f, PitchVariance = 0.1f, MaxInstances = 3 }, point);
+        }
+
+        // The stuck edge rattles ('strength' 0..1: the first rattle is full, the echo softer). Ismail's BoneRattle file when it exists, otherwise a vanilla bone hit.
+        public static void EdgeRattle(Vector2 point, float strength)
+        {
+            if (Main.dedServ)
+                return;
+            float volume = BoneSwordTuning.EdgeRattleSoundVolume * strength;
+            if (ModContent.HasAsset(SoundFolder + "BoneRattle"))
+                SoundEngine.PlaySound(new SoundStyle(SoundFolder + "BoneRattle") { Volume = volume, PitchVariance = 0.1f, MaxInstances = 3 }, point);
+            else
+                SoundEngine.PlaySound(SoundID.NPCHit2 with { Volume = volume, Pitch = 0.6f, PitchVariance = 0.15f, MaxInstances = 3 }, point);
+        }
+
+        // A little dust shaken loose while the edge rattles.
+        public static void EdgeRattleDust(Vector2 point)
+        {
+            if (Main.dedServ)
+                return;
+            Dust dust = Dust.NewDustPerfect(point + new Vector2(Main.rand.NextFloat(-4f, 4f), -1f), DustID.Bone, new Vector2(Main.rand.NextFloat(-1f, 1f), -Main.rand.NextFloat(0.3f, 1.5f)), 0, default, Main.rand.NextFloat(0.6f, 0.9f));
+            dust.noGravity = false;
+        }
+
+        // The edge is gone.
+        public static void EdgeFade(Vector2 point)
+        {
+            if (Main.dedServ)
+                return;
+            //for (int i = 0; i < 5; i++)
+            //{
+            //    Dust dust = Dust.NewDustPerfect(point + Main.rand.NextVector2Circular(5f, 5f), i % 2 == 0 ? DustID.Bone : DustID.Smoke, Main.rand.NextVector2Circular(1.2f, 1.2f), i % 2 == 0 ? 0 : 120, default, Main.rand.NextFloat(0.7f, 1f));
+            //    dust.noGravity = true;
+            //}
+        }
+
         // The sword snaps in half at 'position' (on the blade), the swing running along 'direction'.
         public static void Break(Vector2 position, Vector2 direction)
         {
@@ -69,7 +125,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             }
             CameraShake.Punch(position, BoneSwordTuning.BreakShake, BoneSwordTuning.BreakShakeFrames);
 
-            if (ModContent.HasAsset(SoundFolder + "BoneBreak"))
+            if (ModContent.HasAsset(SoundFolder + "BoneBreak1"))
             {
                 SoundEngine.PlaySound(new SoundStyle(SoundFolder + "BoneBreak",1,2) { Volume = BoneSwordTuning.BreakSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, position);
             }

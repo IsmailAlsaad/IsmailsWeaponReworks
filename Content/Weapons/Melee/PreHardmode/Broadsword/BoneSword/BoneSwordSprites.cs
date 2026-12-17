@@ -18,6 +18,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         static Asset<Texture2D> handle;
         static bool triedIntact;
         static bool triedHandle;
+        static Asset<Texture2D> edge;
+        static bool triedEdge;
 
         public static Texture2D Intact
         {
@@ -49,6 +51,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             }
         }
 
+        // BrokenBoneSwordEdge.png (24 x 24, the snapped-off edge), null until the file exists.
+        public static Texture2D Edge
+        {
+            get
+            {
+                if (Main.dedServ)
+                    return null;
+                if (!triedEdge)
+                {
+                    triedEdge = true;
+                    ModContent.RequestIfExists<Texture2D>(Folder + "BrokenBoneSwordEdge", out edge, AssetRequestMode.ImmediateLoad);
+                }
+                return edge != null && edge.IsLoaded ? edge.Value : null;
+            }
+        }
+
         // Called from BoneSwordGlobalItem.Unload so a reload never keeps a texture of the unloaded mod.
         public static void Unload()
         {
@@ -56,6 +74,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             handle = null;
             triedIntact = false;
             triedHandle = false;
+            edge = null;
+            triedEdge = false;
         }
     }
 }
