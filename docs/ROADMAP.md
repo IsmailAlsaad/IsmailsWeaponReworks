@@ -2351,4 +2351,7 @@ Replaces S3's parts (the multiplayer paragraph and patch list above that mention
 ### Test checklist (S4)
 Right click throws the whole scissors; holding left does nothing until they are caught. An enemy hit: they stick, it bleeds, they follow it (bosses, worms, immovable enemies). Enemy dies: they fall, implant, wait. Recall from an enemy: burst and red trail, no damage number; Bleeding ends within a second. Recall mid-flight or from a floor: no damage. Two players see the same spot.
 
+### Patch S4b as built (2026-12-17, applied, untested)
+From the S4 tests: the return trail now ends at the player's centre (a last point added in OnKill); the floor rattle and the stuck shudder pivot on the tip; a squelch every `BleedSoundIntervalTicks` while a stuck enemy Bleeds (`StylishScissorsFx.Bleed`, vanilla sound).
+
 Next prompt for a new chat: "Stylish Scissors (docs/ROADMAP.md section 44): S4 test results: <paste>. Patch S5 please (juice and polish: hit sounds for other players through `RemoteHitTracker`, tooltips). Clone the repo first; the thrown scissors are `StylishScissorsThrownProjectile`."

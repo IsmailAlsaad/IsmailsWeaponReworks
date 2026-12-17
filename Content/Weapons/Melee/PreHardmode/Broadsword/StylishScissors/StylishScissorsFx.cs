@@ -113,6 +113,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             Dust.NewDustPerfect(contact, DustID.Blood, new Vector2(Main.rand.NextFloat(-0.4f, 0.4f), 1f), 0, default, 1.1f);
         }
 
+        public static void Bleed(Vector2 contact)
+        {
+            if (!Main.dedServ)
+                SoundEngine.PlaySound(SoundID.NPCHit13 with { Volume = StylishScissorsTuning.BleedSoundVolume, Pitch = StylishScissorsTuning.BleedSoundPitch, PitchVariance = 0.2f, MaxInstances = 3 }, contact);
+        }
+
         // The tear-out: looks and sound only.
         public static void TearOut(Vector2 contact, Vector2 outward)
         {

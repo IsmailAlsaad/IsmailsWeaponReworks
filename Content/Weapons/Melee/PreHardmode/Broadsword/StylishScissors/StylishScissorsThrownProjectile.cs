@@ -146,6 +146,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 StylishScissorsFx.Drip(ContactPoint);
             if (IsOwner && stuckTicks % Math.Max(1, Tune.BleedRefreshTicks) == 0)
                 npc.AddBuff(BuffID.Bleeding, Tune.BleedTicks); // AddBuff syncs itself
+            if (stuckTicks > 0 && stuckTicks % Math.Max(1, Tune.BleedSoundIntervalTicks) == 0 && npc.HasBuff(BuffID.Bleeding))
+                StylishScissorsFx.Bleed(ContactPoint);
             stuckTicks++;
         }
 
@@ -317,6 +319,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         {
             if (caught)
                 StylishScissorsFx.PlaySnap(Projectile.Center, 0f); // the halves merge
+            // The catch happens a little short of the player: the trail's head carries on to the centre, then the line fades into it.
+            if (InReturn)
+                trail?.Add(Main.player[Projectile.owner].Center);
             DetachedTrails.Hand(trail);
             trail = null;
         }
@@ -348,8 +353,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 rotation += (float)Math.Sin(stuckTicks * Tune.RattleSpeed) * MathHelper.ToRadians(Tune.RattleDeg) * left;
             }
             Color light = Lighting.GetColor((int)(Projectile.Center.X / 16f), (int)((Projectile.Center.Y - 8f) / 16f));
-            // Shudder about the contact point while stuck, so the tip does not move.
-            Vector2 screw = State == Stuck ? ContactPoint - rotation.ToRotationVector2() * TipReach : Projectile.Center;
+            // Rattle and shudder about the tip, so it stays put and the handles swing.
+            Vector2 tip = Projectile.Center + Projectile.rotation.ToRotationVector2() * Tune.ThrownTipPx;
+            Vector2 screw = tip - rotation.ToRotationVector2() * Tune.ThrownTipPx;
             DrawScissors(screw, rotation, facing, 1f, light);
             return false;
         }

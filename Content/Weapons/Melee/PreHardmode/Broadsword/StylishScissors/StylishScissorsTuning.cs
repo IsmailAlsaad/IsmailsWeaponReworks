@@ -63,6 +63,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         public static int BleedTicks => 45;                  // Bleeding put on ...
         public static int BleedRefreshTicks => 20;           // ... this often while stuck (damage per second: Common/BleedNPC)
         public static int DripIntervalTicks => 10;
+        public static int BleedSoundIntervalTicks => 60;     // a wet squelch this often while the enemy Bleeds
+        public static float BleedSoundVolume => 0.5f;
+        public static float BleedSoundPitch => -0.3f;
         public static float DropPopSpeed => 2f;              // the little hop when the enemy is gone
 
         // ---- the tear-out (right click while stuck; looks only) ----
