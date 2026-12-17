@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using IsmailsWeaponReworks.Common;
 using IsmailsWeaponReworks.Common.ChargedBlade;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -42,6 +43,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         bool syncedBroken;      // non-owner machines: the owner's latched value, from the extra AI
         bool brokeThisSwing;    // the owner's client: the sword broke inside this swing, nothing more is hit
         bool seenBroken;        // every machine: the state the break effects were last played for
+        bool boneSpurtedThisSwing; // the owner's client: this swing already spurted its one bone
+        int regrowLight;        // every machine: ticks of regrow glow left
 
         public override void OnSpawn(IEntitySource source)
         {
@@ -69,6 +72,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         {
             latchedBroken = Projectile.owner == Main.myPlayer ? OwnerBroken : syncedBroken;
             brokeThisSwing = false;
+            boneSpurtedThisSwing = false;
         }
 
         // A swing that broke the sword hits nothing more (Colliding also stops the other enemies of the same tick).
@@ -127,15 +131,35 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         // Every machine, for every hit it sees: a few bone chips.
         protected override void FxHitSpark(Vector2 position, float charge) { BoneSwordFx.HitSpark(position); }
 
-        // Every machine, every tick: when the owner's state turns broken (the owner sees it at once, the others when it reaches them) the sword snaps.
+        // Every machine, every tick: when the owner's state turns broken (the owner sees it at once, the others when it reaches them) the sword snaps;
+        // when it turns intact again (the 5th bone) the edge grows back with a flash. Bones are only picked up while the sword is held, so this blade exists then.
         protected override void TickVisuals(ChargedBladePose pose)
         {
+            if (regrowLight > 0)
+            {
+                Lighting.AddLight(BladeTip(), new Vector3(1f, 0.95f, 0.8f) * BoneSwordTuning.RegrowLight * regrowLight / System.Math.Max(1, BoneSwordTuning.RegrowLightTicks));
+                regrowLight--;
+            }
+
             bool broken = OwnerBroken;
             if (broken == seenBroken)
                 return;
             seenBroken = broken;
             if (broken)
+            {
                 BoneSwordFx.Break(BreakPoint(), pose.Direction);
+            }
+            else
+            {
+                BoneSwordFx.Regrow(Projectile.Center, BladeTip());
+                regrowLight = BoneSwordTuning.RegrowLightTicks;
+            }
+        }
+
+        // The tip of the full blade (the intact sword's reach).
+        Vector2 BladeTip()
+        {
+            return Projectile.Center + Projectile.rotation.ToRotationVector2() * (Tune.BladeLength * Projectile.scale);
         }
 
         // Where on the blade the sword snaps (the burst and the edge start here).
@@ -144,10 +168,30 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             return Projectile.Center + Projectile.rotation.ToRotationVector2() * (Tune.BladeLength * Projectile.scale * BoneSwordTuning.BreakAlong);
         }
 
-        // Owner's client, for every true melee hit (the damage is already done): the first enemy a HEAVY swing hits breaks the sword.
+        // Owner's client, a hit of a BROKEN swing (a kill included): a BoneChance (1/3) that a bone spurts from the contact point. A swing spurts at most ONE
+        // bone: every enemy it hits rolls only until one spurted. Nothing spurts once the sword has regrown (a swing that began broken and finished after the
+        // 5th bone): that bone could not be picked up.
+        void SpurtBone(NPC target)
+        {
+            if (boneSpurtedThisSwing || !OwnerBroken || Main.rand.NextFloat() >= BoneSwordTuning.BoneChance)
+                return;
+
+            Vector2 hand = Projectile.Center;
+            Vector2 tip = hand + Projectile.rotation.ToRotationVector2() * (Tune.BladeLength * Projectile.scale * Tune.HitLengthScale);
+            Vector2 point = Contact.EntryPoint(hand, tip, target.Hitbox);
+            BoneProjectile.SpawnOne(Projectile.GetSource_FromThis(), Main.player[Projectile.owner], point);
+            boneSpurtedThisSwing = true;
+        }
+
+        // Owner's client, for every true melee hit (the damage is already done): a broken swing may spurt a bone; the first enemy a HEAVY swing hits breaks the sword.
         protected override void OnOwnerHit(NPC target, NPC.HitInfo hit, bool fullBefore)
         {
-            if (latchedBroken || brokeThisSwing)
+            if (latchedBroken)
+            {
+                SpurtBone(target);
+                return;
+            }
+            if (brokeThisSwing)
                 return;
 
             BoneSwordPlayer state = Main.player[Projectile.owner].GetModPlayer<BoneSwordPlayer>();

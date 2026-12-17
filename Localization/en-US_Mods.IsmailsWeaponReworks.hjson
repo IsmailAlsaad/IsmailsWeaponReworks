@@ -133,6 +133,7 @@ Projectiles: {
 	FalconBladeThrownProjectile.DisplayName: Falcon Blade Thrown Projectile
 	BoneSwordBladeProjectile.DisplayName: Bone Sword Blade Projectile
 	BoneSwordEdgeProjectile.DisplayName: Bone Sword Edge Projectile
+	BoneProjectile.DisplayName: Bone Projectile
 }
 
 Configs: {

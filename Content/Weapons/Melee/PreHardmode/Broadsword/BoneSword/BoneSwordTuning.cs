@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using IsmailsWeaponReworks.Common;
+using Microsoft.Xna.Framework;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BoneSword
 {
@@ -87,6 +88,62 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public static float HeavySwingSoundPitch => -0.45f;
         public static float BrokenSwingSoundVolume => 0.6f;
         public static float BrokenSwingSoundPitch => 0.35f;
+
+        // ---- the bones (BoneProjectile): the numbers are the bone's own, nothing is shared with the Candy Cane Sword's ----
+        public static float BoneChance => 1f / 3f;          // per broken-sword melee hit (a kill included) until one spurted; a swing spurts at most ONE bone
+        public static int MaxBones => 12;                   // alive per player; one more makes the oldest break
+        public static int BoneLifeTicks => 600;
+        public static int BonesToRegrow => 5;               // bones picked up that regrow the edge
+        public static int PickupDelayTicks => 25;           // a fresh bone cannot be picked up (or pulled) yet
+        public static int PickupRange => 16;                // how far outside the player's box a bone is picked up
+        public static float MagnetRange => 40f;             // a bone drifts toward its owner (holding the broken sword) inside this distance
+        public static int BoneHitboxSize => 6;
+        public static float BoneDrawScale => 1f;
+        public static int PopInTicks => 6;                  // it grows from half size to full size this fast
+        public static float BoneLight => 0.15f;
+        public static float PopSpeedMin => 4.5f;            // upward speed of a spurting bone
+        public static float PopSpeedMax => 7f;
+        public static float PopSideSpeed => 2.5f;           // sideways speed, random both ways
+        public static float BoneGravity => 0.28f;
+        public static float BoneMaxFallSpeed => 12f;
+        public static float BoneAirDrag => 0.995f;
+        public static float BoneBounceKeep => 0.45f;
+        public static float BoneGroundFriction => 0.86f;
+        public static float BoneSettleSpeed => 1.2f;        // a bounce slower than this stops
+        public static float BoneSpinMin => 0.06f;           // radians per tick in the air, random direction
+        public static float BoneSpinMax => 0.22f;
+        public static float BoneGroundSpinKeep => 0.85f;
+        public static float BoneMagnetAccel => 0.9f;
+        public static float BoneMagnetMaxSpeed => 10f;
+        public static float BoneMagnetDamp => 0.96f;
+        public static int BoneSpawnDustCount => 4;
+        public static int BonePickupDustCount => 8;
+        public static int BoneBreakDustCount => 6;
+        public static float BoneSpawnSoundVolume => 0.35f;
+        public static float BonePickupSoundVolume => 0.7f;
+        public static float BoneBreakSoundVolume => 0.3f;
+
+        // The bone's own numbers above, handed to the shared Common/PopPhysics.
+        public static PopTune Pop => new PopTune
+        {
+            Gravity = BoneGravity,
+            MaxFallSpeed = BoneMaxFallSpeed,
+            AirDrag = BoneAirDrag,
+            GroundFriction = BoneGroundFriction,
+            GroundSpinKeep = BoneGroundSpinKeep,
+            BounceKeep = BoneBounceKeep,
+            SettleSpeed = BoneSettleSpeed,
+            MagnetAccel = BoneMagnetAccel,
+            MagnetDamp = BoneMagnetDamp,
+            MagnetMaxSpeed = BoneMagnetMaxSpeed
+        };
+
+        // ---- the regrow (the 5th bone) ----
+        public static int RegrowDustCount => 26;            // sparkle along the new edge
+        public static int RegrowBurstCount => 10;           // flash burst at the tip
+        public static float RegrowSoundVolume => 0.9f;
+        public static int RegrowLightTicks => 14;           // the blade lights up and fades over this long
+        public static float RegrowLight => 0.9f;
 
         // ---- the edge that snaps off (BoneSwordEdgeProjectile, purely visual) ----
         public static float EdgeThrowSpeedMin => 3f;        // thrown away from the hit, this fast ...

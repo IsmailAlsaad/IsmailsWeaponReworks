@@ -106,6 +106,73 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             //}
         }
 
+        // A bone spurts out of an enemy (every machine, on the bone's first tick).
+        public static void BoneSpawn(Vector2 position)
+        {
+            if (Main.dedServ)
+                return;
+            for (int i = 0; i < BoneSwordTuning.BoneSpawnDustCount; i++)
+            {
+                Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(4f, 4f), DustID.Bone, Main.rand.NextVector2Circular(2f, 2f), 0, default, Main.rand.NextFloat(0.8f, 1.1f));
+                dust.noGravity = true;
+            }
+            SoundEngine.PlaySound(SoundID.NPCHit2 with { Volume = BoneSwordTuning.BoneSpawnSoundVolume, Pitch = 0.5f, PitchVariance = 0.2f, MaxInstances = 2 }, position);
+        }
+
+        // The owner picked a bone up (every machine sees the bone vanish). Ismail's BonePickup1-3 when they exist, otherwise a vanilla grab.
+        public static void BonePickup(Vector2 position)
+        {
+            if (Main.dedServ)
+                return;
+            for (int i = 0; i < BoneSwordTuning.BonePickupDustCount; i++)
+            {
+                Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(4f, 4f), i % 3 == 0 ? DustID.WhiteTorch : DustID.Bone, Main.rand.NextVector2Circular(3.5f, 3.5f), 0, default, Main.rand.NextFloat(0.9f, 1.3f));
+                dust.noGravity = true;
+            }
+            //if (ModContent.HasAsset(SoundFolder + "BonePickup1"))
+            //    SoundEngine.PlaySound(new SoundStyle(SoundFolder + "BonePickup", 1, 3) { Volume = BoneSwordTuning.BonePickupSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, position);
+            //else
+                SoundEngine.PlaySound(SoundID.NPCHit2 with { Volume = BoneSwordTuning.BonePickupSoundVolume, Pitch = 0f, PitchVariance = 0.1f, MaxInstances = 3 }, position);
+        }
+
+        // A bone runs out of time (or the oldest is pushed out): it crumbles.
+        public static void BoneBreak(Vector2 position)
+        {
+            if (Main.dedServ)
+                return;
+            for (int i = 0; i < BoneSwordTuning.BoneBreakDustCount; i++)
+            {
+                Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(4f, 4f), DustID.Bone, Main.rand.NextVector2Circular(2.5f, 2.5f), 0, default, Main.rand.NextFloat(0.7f, 1.1f));
+                dust.noGravity = Main.rand.NextBool();
+            }
+            SoundEngine.PlaySound(SoundID.NPCHit2 with { Volume = BoneSwordTuning.BoneBreakSoundVolume, Pitch = 0.2f, PitchVariance = 0.2f, MaxInstances = 3 }, position);
+        }
+
+        // The edge grows back (every machine, when the synced state turns intact): sparkle along the blade from the hand to the tip, a burst at the tip,
+        // Ismail's SwordRegrow1-2 when they exist. The blade's glow is the caller's (BoneSwordBladeProjectile.TickVisuals).
+        public static void Regrow(Vector2 hand, Vector2 tip)
+        {
+            if (Main.dedServ)
+                return;
+            Vector2 along = (tip - hand).SafeNormalize(Vector2.UnitX);
+            for (int i = 0; i < BoneSwordTuning.RegrowDustCount; i++)
+            {
+                Vector2 point = Vector2.Lerp(hand, tip, Main.rand.NextFloat()) + Main.rand.NextVector2Circular(3f, 3f);
+                Vector2 side = along.RotatedBy(MathHelper.PiOver2 * (Main.rand.NextBool() ? 1f : -1f)) * Main.rand.NextFloat(0.5f, 2.5f);
+                Dust dust = Dust.NewDustPerfect(point, i % 3 == 0 ? DustID.WhiteTorch : DustID.Bone, side + along * Main.rand.NextFloat(0f, 1.5f), 0, default, Main.rand.NextFloat(1f, 1.5f));
+                dust.noGravity = true;
+            }
+            for (int i = 0; i < BoneSwordTuning.RegrowBurstCount; i++)
+            {
+                Dust flash = Dust.NewDustPerfect(tip, DustID.WhiteTorch, Main.rand.NextVector2Circular(4.5f, 4.5f), 0, default, Main.rand.NextFloat(1.2f, 1.8f));
+                flash.noGravity = true;
+            }
+            if (ModContent.HasAsset(SoundFolder + "SwordRegrow1"))
+                SoundEngine.PlaySound(new SoundStyle(SoundFolder + "SwordRegrow", 1, 2) { Volume = BoneSwordTuning.RegrowSoundVolume, PitchVariance = 0.1f, MaxInstances = 2 }, tip);
+            else
+                SoundEngine.PlaySound(SoundID.Item29 with { Volume = BoneSwordTuning.RegrowSoundVolume, Pitch = 0.2f, MaxInstances = 2 }, tip);
+        }
+
         // The sword snaps in half at 'position' (on the blade), the swing running along 'direction'.
         public static void Break(Vector2 position, Vector2 direction)
         {

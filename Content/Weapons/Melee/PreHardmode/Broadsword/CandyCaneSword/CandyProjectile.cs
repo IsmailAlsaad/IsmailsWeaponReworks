@@ -58,9 +58,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
 
         int Style => Math.Max(0, (int)Projectile.ai[1]) % Math.Max(1, CandyCaneSwordTuning.StyleCount);
 
-        // A number from 0 to 1 that is the same on every machine for this candy (the start rotation and spin are drawn from it).
-        float Seed => ((Projectile.identity * 7919 + Projectile.owner * 104729) & 1023) / 1023f;
-
         public override void SetDefaults()
         {
             Projectile.width = CandyCaneSwordTuning.HitboxSize;
@@ -142,8 +139,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         public static void SpawnOne(IEntitySource source, Player owner, Vector2 position, int damage, CandyKind kind, int sourceNpc)
         {
             EnforceCap(owner, 1);
-            Vector2 velocity = new Vector2(Main.rand.NextFloat(-CandyCaneSwordTuning.PopSideSpeed, CandyCaneSwordTuning.PopSideSpeed),
-                -Main.rand.NextFloat(CandyCaneSwordTuning.PopSpeedMin, CandyCaneSwordTuning.PopSpeedMax));
+            Vector2 velocity = PopPhysics.PopVelocity(CandyCaneSwordTuning.PopSideSpeed, CandyCaneSwordTuning.PopSpeedMin, CandyCaneSwordTuning.PopSpeedMax);
             Spawn(source, owner, position, velocity, damage, kind, sourceNpc);
         }
 
@@ -397,10 +393,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         {
             started = true;
             Projectile.timeLeft = CandyKinds.LifeTicks(Kind) + 120; // our own timer (Age) ends it first
-            float seed = Seed;
-            Projectile.rotation = seed * MathHelper.TwoPi;
-            float fraction = (seed * 7.3f) % 1f;
-            spin = MathHelper.Lerp(CandyCaneSwordTuning.SpinMin, CandyCaneSwordTuning.SpinMax, fraction) * (seed < 0.5f ? -1f : 1f);
+            spin = PopPhysics.Start(Projectile, CandyCaneSwordTuning.SpinMin, CandyCaneSwordTuning.SpinMax);
             if (!IsFruit) // a ring of fruit candies plays one chime for the whole ring (FruitcakeChakramFx.PlayBurst)
                 CandyCaneSwordFx.Spawn(Projectile.Center, Kind);
         }
@@ -441,33 +434,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
                 if (nearest != null)
                 {
                     magnet = true;
-                    Vector2 to = nearest.Center - Projectile.Center;
-                    float distance = to.Length();
-                    if (distance > 1f)
-                        Projectile.velocity += to / distance * CandyCaneSwordTuning.MagnetAccel;
-                    Projectile.velocity *= CandyCaneSwordTuning.MagnetDamp;
-                    if (Projectile.velocity.Length() > CandyCaneSwordTuning.MagnetMaxSpeed)
-                        Projectile.velocity = Vector2.Normalize(Projectile.velocity) * CandyCaneSwordTuning.MagnetMaxSpeed;
+                    PopPhysics.Magnet(Projectile, nearest.Center, CandyCaneSwordTuning.Pop);
                 }
                 if (Main.netMode != NetmodeID.Server)
                     TryRequest(kind);
             }
 
-            if (!magnet)
-            {
-                Projectile.velocity.Y = Math.Min(Projectile.velocity.Y + CandyCaneSwordTuning.Gravity, CandyCaneSwordTuning.MaxFallSpeed);
-                Projectile.velocity.X *= CandyCaneSwordTuning.AirDrag;
-            }
-
-            bool onGround = Collision.SolidCollision(Projectile.position + new Vector2(0f, Projectile.height), Projectile.width, 2);
-            if (onGround && !magnet)
-            {
-                Projectile.velocity.X *= CandyCaneSwordTuning.GroundFriction;
-                if (Math.Abs(Projectile.velocity.X) < 0.05f)
-                    Projectile.velocity.X = 0f;
-                spin *= CandyCaneSwordTuning.GroundSpinKeep;
-            }
-            Projectile.rotation += spin;
+            PopPhysics.Step(Projectile, ref spin, magnet, CandyCaneSwordTuning.Pop);
 
             if (!Main.dedServ)
             {
@@ -498,17 +471,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
                 return false;
             }
 
-            bool bounced = false;
-            if (Projectile.velocity.X != oldVelocity.X)
-                Projectile.velocity.X = -oldVelocity.X * CandyCaneSwordTuning.BounceKeep;
-            if (Projectile.velocity.Y != oldVelocity.Y)
-            {
-                Projectile.velocity.Y = -oldVelocity.Y * CandyCaneSwordTuning.BounceKeep;
-                if (Math.Abs(Projectile.velocity.Y) < CandyCaneSwordTuning.SettleSpeed)
-                    Projectile.velocity.Y = 0f;
-                else
-                    bounced = true;
-            }
+            bool bounced = PopPhysics.Bounce(Projectile, oldVelocity, CandyCaneSwordTuning.Pop);
             if (bounced && Projectile.owner == Main.myPlayer)
                 Projectile.netUpdate = true; // the other machines catch up with the real position
             return false;
@@ -545,8 +508,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         {
             CandyKind kind = Kind;
             float alpha = 1f;
-            float grow = Math.Min(1f, (Age + 1) / (float)Math.Max(1, CandyCaneSwordTuning.PopInTicks));
-            float scale = 0.5f + 0.5f * grow;
+            float scale = PopPhysics.PopInScale(Age, CandyCaneSwordTuning.PopInTicks);
             Vector2 position = Projectile.Center - Main.screenPosition;
 
             if (!sheetTried)

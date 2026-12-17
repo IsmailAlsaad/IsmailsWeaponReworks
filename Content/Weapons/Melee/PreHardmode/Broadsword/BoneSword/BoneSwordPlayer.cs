@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BoneSword
 {
     /// <summary>
-    /// The Bone Sword's state and its held blade. 'Broken' (the sword is only a handle) and 'Bones' (collected so far, used from patch B3 on) are decided by
+    /// The Bone Sword's state and its held blade. 'Broken' (the sword is only a handle) and 'Bones' (picked up so far; the 5th regrows the sword, see CollectBone) are decided by
     /// the owner's client and mirrored to everyone through the BoneSwordState packet (SyncPlayer / SendClientChanges, so a joining player gets it too),
     /// because every machine needs 'Broken' to draw the right sprite. The state survives swapping the item away and dying; it is not saved to the
     /// character. Whenever the Bone Sword is held (and its rework is on) and no BoneSwordBladeProjectile exists, the owner's client spawns one.
@@ -18,6 +18,23 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
     {
         public bool Broken;
         public int Bones;
+
+        /// <summary>The player holds the Bone Sword (and its rework is on). Readable on every machine (the held item is synced by vanilla).</summary>
+        public bool HoldsSword => !Player.dead && ReworkToggle.Holds(Player, ItemID.BoneSword);
+
+        /// <summary>Bones are picked up (and drift toward the player) only while he HOLDS the BROKEN sword. Readable on every machine (Broken is synced).</summary>
+        public bool CanCollect => Broken && HoldsSword;
+
+        /// <summary>Owner's client: a bone was picked up. The BoneSwordBonesToRegrow-th one regrows the edge: the sword is intact again and the count starts over. The next swing is heavy; a broken swing that is already running finishes as broken (it was latched).</summary>
+        public void CollectBone()
+        {
+            Bones++;
+            if (Bones >= BoneSwordTuning.BonesToRegrow)
+            {
+                Broken = false;
+                Bones = 0;
+            }
+        }
 
         public override void CopyClientState(ModPlayer targetCopy)
         {

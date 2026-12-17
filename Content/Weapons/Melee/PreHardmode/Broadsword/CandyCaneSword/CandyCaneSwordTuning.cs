@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using IsmailsWeaponReworks.Common;
+using Microsoft.Xna.Framework;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.CandyCaneSword
 {
@@ -41,6 +42,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Cand
         public static float SpinMin => 0.06f;           // radians per tick in the air, random direction
         public static float SpinMax => 0.22f;
         public static float GroundSpinKeep => 0.85f;    // spin kept per tick on the ground
+
+        // The candy's own numbers above, handed to the shared Common/PopPhysics (gravity, drag, friction, bounce, magnet drift).
+        public static PopTune Pop => new PopTune
+        {
+            Gravity = Gravity,
+            MaxFallSpeed = MaxFallSpeed,
+            AirDrag = AirDrag,
+            GroundFriction = GroundFriction,
+            GroundSpinKeep = GroundSpinKeep,
+            BounceKeep = BounceKeep,
+            SettleSpeed = SettleSpeed,
+            MagnetAccel = MagnetAccel,
+            MagnetDamp = MagnetDamp,
+            MagnetMaxSpeed = MagnetMaxSpeed
+        };
 
         // ---- pickup (green and yellow) ----
         public static int PickupDelayTicks => 25;       // a fresh candy cannot be picked up yet
