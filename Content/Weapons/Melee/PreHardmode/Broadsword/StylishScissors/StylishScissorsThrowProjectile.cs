@@ -10,8 +10,8 @@ using Tune = IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.S
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.StylishScissors
 {
     /// <summary>
-    /// The arm of the right-click throw (the Bloody Machete's whip). Both halves are in the hand until the release tick, then only the kept one.
-    /// It deals no damage; on the release tick the owner spawns the StylishScissorsHalfProjectile.
+    /// The arm of the right-click throw (the Bloody Machete's whip). The shut scissors are in the hand until the release tick, then the hand is empty.
+    /// It deals no damage; on the release tick the owner spawns the StylishScissorsThrownProjectile.
     /// MULTIPLAYER: ai[0] = start arm angle (facing-local), ai[1] = the aim captured at the click. Every machine runs the same pose from them.
     /// </summary>
     public class StylishScissorsThrowProjectile : ModProjectile
@@ -24,12 +24,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         static int ReleaseTick => Tune.ThrowWindupTicks + Tune.ThrowSnapTicks;
 
         int timer;
-        int finishedTicks;
         float bladeAngle;
         Vector2 screw;
-
-        // Over: the one-half blade may take the hand (it stays drawn until that one exists, so the hand is never empty).
-        public bool Finished => timer >= ReleaseTick + Tune.ThrowRecoverTicks;
 
         public override void SetDefaults()
         {
@@ -53,15 +49,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 return;
             }
 
-            if (Finished)
+            if (timer >= ReleaseTick + Tune.ThrowRecoverTicks)
             {
-                if (finishedTicks == 0)
-                {
-                    owner.itemAnimation = 0;
-                    owner.itemTime = 0;
-                }
-                if (++finishedTicks > 2)
-                    Projectile.Kill();
+                owner.itemAnimation = 0;
+                owner.itemTime = 0;
+                Projectile.Kill();
                 return;
             }
 
@@ -90,8 +82,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 if (Projectile.owner == Main.myPlayer)
                 {
                     Vector2 velocity = ThrowArc.Velocity(screw, Main.MouseWorld, Tune.ThrowGravity, Tune.ThrowAvgSpeed, Tune.ThrowMinFlightTicks, Tune.ThrowMaxSpeed);
-                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), screw, velocity, ModContent.ProjectileType<StylishScissorsHalfProjectile>(),
-                        Projectile.damage, Projectile.knockBack, Projectile.owner, StylishScissorsHalfProjectile.Flying, Facing, Main.MouseWorld.Y);
+                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), screw, velocity, ModContent.ProjectileType<StylishScissorsThrownProjectile>(),
+                        Projectile.damage, Projectile.knockBack, Projectile.owner, StylishScissorsThrownProjectile.Flying, Facing, Main.MouseWorld.Y);
                 }
             }
             timer++;
@@ -99,18 +91,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
 
         public override bool PreDraw(ref Color lightColor)
         {
-            if (timer == 0 || (Finished && Main.player[Projectile.owner].ownedProjectileCounts[ModContent.ProjectileType<StylishScissorsBladeProjectile>()] > 0))
-                return false;
-
-            bool holdingBoth = timer <= ReleaseTick;
-            if (StylishScissorsArt.Ready)
-            {
-                if (holdingBoth)
-                    StylishScissorsHalfProjectile.DrawHalf(Tune.ThrowUpperHalf, screw, bladeAngle, Facing, 1f, lightColor);
-                StylishScissorsHalfProjectile.DrawHalf(!Tune.ThrowUpperHalf, screw, bladeAngle, Facing, 1f, lightColor);
-            }
-            else
-                StylishScissorsHalfProjectile.DrawHalf(true, screw, bladeAngle, Facing, 1f, lightColor);
+            if (timer > 0 && timer <= ReleaseTick)
+                StylishScissorsThrownProjectile.DrawScissors(screw, bladeAngle, Facing, 1f, lightColor);
             return false;
         }
     }

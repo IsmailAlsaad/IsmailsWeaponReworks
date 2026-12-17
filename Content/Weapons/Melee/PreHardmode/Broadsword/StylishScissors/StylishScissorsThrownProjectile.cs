@@ -11,24 +11,31 @@ using Tune = IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.S
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.StylishScissors
 {
     /// <summary>
-    /// The thrown half. FLYING: an arc under gravity with a spin, bouncing off walls. IMPLANTED: tip sunk in a floor tile, rattling and
-    /// throwing sparks, staying there until the right click recalls it. RETURNING: a straight line to the player, tip facing away.
+    /// The thrown scissors, shut. FLYING: an arc under gravity with a spin, bouncing off walls. STUCK: tip in the first enemy it hits, moving
+    /// with it while the enemy Bleeds (Common/BleedNPC). DROPPING: the enemy is gone, it falls. IMPLANTED: tip sunk in a floor, rattling and
+    /// sparking until recalled. RETURNING / SNAP RETURN (torn out of an enemy): back to the player, harmless, looks only.
     /// Its rotation is the world direction of the tip; its centre is the screw.
-    /// MULTIPLAYER: ai[0] = state, ai[1] = facing, ai[2] = the cursor height of the throw (platforms above it are passed through). The owner's
-    /// client decides landing, recall and damage and sets netUpdate on each state change. Every machine runs flight, rattle, trail, sparks,
-    /// sound and catch on its own copy. No custom packets.
+    /// MULTIPLAYER: ai[0] = state, ai[1] = facing, ai[2] = the cursor height of the throw (platforms above it are passed through). While stuck
+    /// ai[1] = enemy index + contact distance / 1024, ai[2] = contact angle from the enemy's centre and velocity = the way the tip points (the
+    /// Bloody Machete's encoding). The owner's client decides landing, sticking, dropping, recall, damage and Bleeding and sets netUpdate on
+    /// each state change. Every machine runs the movement, trails, effects, sounds and catch on its own copy. No custom packets.
     /// </summary>
-    public class StylishScissorsHalfProjectile : ModProjectile
+    public class StylishScissorsThrownProjectile : ModProjectile
     {
         public const int Flying = 0;
         public const int Implanted = 1;
-        public const int Returning = 3; // 2 is kept for "stuck in an enemy" (next patch)
+        public const int Stuck = 2;
+        public const int Returning = 3;
+        public const int SnapReturn = 4;
+        public const int Dropping = 5;
 
         public override string Texture => "Terraria/Images/Item_3352";
 
         int State => (int)Projectile.ai[0];
         bool IsOwner => Projectile.owner == Main.myPlayer;
-        int Facing => Projectile.ai[1] >= 0f ? 1 : -1;
+        bool InReturn => State == Returning || State == SnapReturn;
+        float TipReach => Tune.ThrownTipPx - Tune.StickSinkPx; // screw to the contact point
+        Vector2 ContactPoint => Projectile.Center + Projectile.rotation.ToRotationVector2() * TipReach;
 
         // Per-machine state, never synced.
         int ticks;
@@ -41,6 +48,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         int spinSide;
         bool caught;
         PixelTrail trail;
+        int facing = 1;   // captured on the first tick: ai[1] is reused while stuck
+        int stuckTicks;
+        int stuckType;
 
         public override void SetDefaults()
         {
@@ -61,8 +71,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         // Owner's client: the right click. Nothing to do if it is already on its way back.
         public void Recall()
         {
-            if (State != Returning)
-                SetState(Returning);
+            if (!InReturn)
+                SetState(State == Stuck ? SnapReturn : Returning);
         }
 
         void SetState(int state)
@@ -81,17 +91,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             }
             if (ticks == 0)
             {
-                spinSide = Facing;
+                facing = (State == Stuck ? Projectile.velocity.X : Projectile.ai[1]) >= 0f ? 1 : -1;
+                spinSide = facing;
                 if (State == Flying)
                     Projectile.rotation = Projectile.velocity.ToRotation();
             }
 
-            if (IsOwner && State != Returning && Vector2.Distance(owner.Center, Projectile.Center) > Tune.ThrownMaxDistancePx)
-                SetState(Returning);
+            if (IsOwner && !InReturn && Vector2.Distance(owner.Center, Projectile.Center) > Tune.ThrownMaxDistancePx)
+                Recall();
 
             trail?.Tick();
 
-            if (State == Returning)
+            if (InReturn)
             {
                 if (Return(owner))
                     return;
@@ -99,12 +110,52 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             else
             {
                 Projectile.timeLeft = 10000;
-                if (State == Implanted || landed)
+                if (State == Stuck)
+                    Cling();
+                else if (State == Implanted || landed)
                     Stand();
                 else
                     Fly();
             }
             ticks++;
+        }
+
+        public override bool ShouldUpdatePosition() => State != Stuck;
+
+        // Stuck in an enemy: follows it. The owner keeps a short Bleeding topped up, so it ends shortly after the scissors are torn out.
+        void Cling()
+        {
+            landed = false; // another machine may have guessed a landing before the owner's packet
+            Projectile.rotation = Projectile.velocity.ToRotation(); // fixed at the hit, synced
+            int index = (int)Projectile.ai[1];
+            float depth = (Projectile.ai[1] - index) * 1024f;
+            NPC npc = index >= 0 && index < Main.maxNPCs ? Main.npc[index] : null;
+            if (stuckTicks == 0 && npc != null && npc.active)
+                stuckType = npc.type;
+            if (npc == null || !npc.active || npc.type != stuckType)
+            {
+                if (IsOwner)
+                    Drop();
+                return;
+            }
+            Projectile.Center = npc.Center + Projectile.ai[2].ToRotationVector2() * depth - Projectile.rotation.ToRotationVector2() * TipReach;
+
+            if (stuckTicks == 0)
+                StylishScissorsFx.Stick(ContactPoint, -Projectile.rotation.ToRotationVector2());
+            else if (stuckTicks % Math.Max(1, Tune.DripIntervalTicks) == 0)
+                StylishScissorsFx.Drip(ContactPoint);
+            if (IsOwner && stuckTicks % Math.Max(1, Tune.BleedRefreshTicks) == 0)
+                npc.AddBuff(BuffID.Bleeding, Tune.BleedTicks); // AddBuff syncs itself
+            stuckTicks++;
+        }
+
+        // Owner only: the enemy is gone, the scissors fall and wait on the floor.
+        void Drop()
+        {
+            Projectile.ai[1] = facing;
+            Projectile.ai[2] = Projectile.Center.Y;
+            Projectile.velocity = new Vector2(0f, -Tune.DropPopSpeed);
+            SetState(Dropping);
         }
 
         void Fly()
@@ -191,14 +242,23 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 returnFromRotation = Projectile.rotation;
                 Projectile.velocity = Vector2.Zero;
                 Projectile.timeLeft = Tune.ReturnTimeoutTicks;
-                Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
-                StylishScissorsFx.PullOut(Projectile.Center);
+                if (State == SnapReturn)
+                {
+                    StylishScissorsFx.TearOut(ContactPoint, -Projectile.rotation.ToRotationVector2());
+                    DetachedTrails.Hand(trail);
+                    trail = Main.dedServ ? null : new PixelTrail(new StylishScissorsRecallTrailStyle(), IsOwner);
+                }
+                else
+                    StylishScissorsFx.PullOut(Projectile.Center);
             }
             returnTicks++;
 
             Vector2 toOwner = owner.Center - Projectile.Center;
             float distance = toOwner.Length();
-            float speed = Math.Min(Tune.ReturnMaxSpeed, Math.Max(Projectile.velocity.Length() + Tune.ReturnAcceleration, Tune.ReturnStartSpeed));
+            bool fast = State == SnapReturn;
+            float speed = Math.Min(fast ? Tune.SnapReturnMaxSpeed : Tune.ReturnMaxSpeed,
+                Math.Max(Projectile.velocity.Length() + (fast ? Tune.SnapReturnAcceleration : Tune.ReturnAcceleration),
+                    fast ? Tune.SnapReturnStartSpeed : Tune.ReturnStartSpeed));
             if (distance <= Math.Max(speed, Tune.ReturnCatchDistance))
             {
                 caught = true;
@@ -223,21 +283,34 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
 
         // ---- hits ----
 
+        // Only the way out hurts: nothing while stuck, falling, planted or coming back.
         public override bool? CanDamage()
         {
-            return State == Implanted || (State == Flying && landed) ? false : (bool?)null;
+            return State == Flying && !landed ? (bool?)null : false;
         }
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            bool back = State == Returning;
-            modifiers.SourceDamage *= back ? Tune.ReturnDamageMultiplier : Tune.ThrowDamageMultiplier;
-            modifiers.Knockback *= back ? Tune.ReturnKnockbackMultiplier : Tune.ThrowKnockbackMultiplier;
+            modifiers.SourceDamage *= Tune.ThrowDamageMultiplier;
+            modifiers.Knockback *= Tune.ThrowKnockbackMultiplier;
         }
 
+        // Owner's client only. An enemy that survives the hit gets the scissors stuck in it.
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             StylishScissorsFx.PlayHit(target.Center);
+            if (State != Flying || landed || !target.active || target.life <= 0)
+                return;
+
+            // Where it touched, as enemy index + distance / 1024 and the angle, so every machine puts it at the same spot.
+            Vector2 offset = Contact.EntryPoint(Projectile.Center - Projectile.velocity, Projectile.Center, target.Hitbox) - target.Center;
+            float length = Math.Min(offset.Length(), 1000f);
+            float angle = length > 0.01f ? offset.ToRotation() : (-Projectile.velocity).ToRotation();
+            Projectile.ai[1] = target.whoAmI + length / 1024f;
+            Projectile.ai[2] = angle;
+            Vector2 contact = target.Center + angle.ToRotationVector2() * length;
+            Projectile.velocity = (contact - Main.player[Projectile.owner].MountedCenter).SafeNormalize(-angle.ToRotationVector2());
+            SetState(Stuck);
         }
 
         public override void OnKill(int timeLeft)
@@ -252,7 +325,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
 
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
-            (State == Implanted ? behindNPCsAndTiles : overPlayers).Add(index);
+            if (State == Implanted || (State == Flying && landed))
+                behindNPCsAndTiles.Add(index);
+            else if (State == Stuck)
+                behindNPCs.Add(index); // the enemy covers the sunk tip
+            else
+                overPlayers.Add(index);
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -264,20 +342,30 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 float left = 1f - landedTicks / (float)Math.Max(1, Tune.RattleTicks);
                 rotation += (float)Math.Sin(landedTicks * Tune.RattleSpeed) * MathHelper.ToRadians(Tune.RattleDeg) * left;
             }
+            else if (State == Stuck && stuckTicks < Tune.StickShudderTicks)
+            {
+                float left = 1f - stuckTicks / (float)Math.Max(1, Tune.StickShudderTicks);
+                rotation += (float)Math.Sin(stuckTicks * Tune.RattleSpeed) * MathHelper.ToRadians(Tune.RattleDeg) * left;
+            }
             Color light = Lighting.GetColor((int)(Projectile.Center.X / 16f), (int)((Projectile.Center.Y - 8f) / 16f));
-            DrawHalf(Tune.ThrowUpperHalf, Projectile.Center, rotation, Facing, 1f, light);
+            // Shudder about the contact point while stuck, so the tip does not move.
+            Vector2 screw = State == Stuck ? ContactPoint - rotation.ToRotationVector2() * TipReach : Projectile.Center;
+            DrawScissors(screw, rotation, facing, 1f, light);
             return false;
         }
 
-        // One half with its screw at 'screw' and its tip pointing along 'tipAngle' (world). Facing left mirrors it like a vanilla sword.
-        // The throw arm draws with this too.
-        public static void DrawHalf(bool upperHalf, Vector2 screw, float tipAngle, int facing, float scale, Color light)
+        // The shut scissors: both halves with their screw at 'screw' and the tip pointing along 'tipAngle' (world). The throw arm draws with
+        // this too. Facing left mirrors them like a vanilla sword.
+        public static void DrawScissors(Vector2 screw, float tipAngle, int facing, float scale, Color light)
         {
-            Texture2D texture = StylishScissorsArt.Half(upperHalf).Value;
             float rotation = tipAngle + MathHelper.ToRadians(facing > 0 ? 45f : 135f);
             SpriteEffects effects = facing > 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            Main.EntitySpriteDraw(texture, screw - Main.screenPosition, null, Color.Lerp(light, Color.White, 0.2f), rotation,
-                new Vector2(texture.Width, texture.Height) * 0.5f, scale, effects, 0);
+            for (int half = 0; half < 2; half++)
+            {
+                Texture2D texture = StylishScissorsArt.Half(half == 1).Value; // the lower half first, the upper on top
+                Main.EntitySpriteDraw(texture, screw - Main.screenPosition, null, Color.Lerp(light, Color.White, 0.2f), rotation,
+                    new Vector2(texture.Width, texture.Height) * 0.5f, scale, effects, 0);
+            }
         }
     }
 }

@@ -24,15 +24,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         public static bool ReaimBetweenSnips => true;        // the triple follows the cursor while reopening (false = locks at the first snip)
         public static int ComboResetTicks => 30;             // button up this long restarts the cycle
 
-        public static float SwingDamageMultiplier => 1f;     // the one-half swing
-        public static float SwingKnockbackMultiplier => 1f;
-        public static float ThrowDamageMultiplier => 1f;     // the thrown half on the way out
+        public static float ThrowDamageMultiplier => 1f;     // the thrown scissors on the way out; coming back never hurts
         public static float ThrowKnockbackMultiplier => 1f;
-        public static float ReturnDamageMultiplier => 1f;    // and on the way back
-        public static float ReturnKnockbackMultiplier => 0.5f;
 
         // ---- right click: the throw ----
-        public static bool ThrowUpperHalf => true;           // which half is thrown; the other is swung
         public static int RightClickBufferTicks => 12;       // a right click during a snip is remembered this long
         public static int ThrowWindupTicks => 9;
         public static int ThrowSnapTicks => 6;               // released on the last tick
@@ -61,6 +56,24 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         public static int ReturnTurnTicks => 7;
         public static int ReturnTimeoutTicks => 600;
         public static float ThrownMaxDistancePx => 2400f;    // farther than this it returns by itself
+
+        // ---- stuck in an enemy ----
+        public static float StickSinkPx => 10f;              // how far the tip sits inside the enemy
+        public static int StickShudderTicks => 20;
+        public static int BleedTicks => 45;                  // Bleeding put on ...
+        public static int BleedRefreshTicks => 20;           // ... this often while stuck (damage per second: Common/BleedNPC)
+        public static int DripIntervalTicks => 10;
+        public static float DropPopSpeed => 2f;              // the little hop when the enemy is gone
+
+        // ---- the tear-out (right click while stuck; looks only) ----
+        public static float SnapReturnStartSpeed => 18f;
+        public static float SnapReturnAcceleration => 3f;
+        public static float SnapReturnMaxSpeed => 40f;
+        public static float TearShake => 7f;
+        public static int RecallTrailLifeTicks => 14;
+        public static float RecallTrailWidth => 10f;
+        public static Color RecallTrailHeadColor => new Color(255, 255, 255);
+        public static Color RecallTrailTailColor => new Color(150, 150, 150);
 
         // ---- hitbox (does not change what you see) ----
         public static float BladeLength => 40f;       // hand to the blade tips; the art should measure about this

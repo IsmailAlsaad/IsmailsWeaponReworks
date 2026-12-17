@@ -9,9 +9,8 @@ using Tune = IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.S
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.StylishScissors
 {
     /// <summary>
-    /// Owner's client only: the hold combo's place in the cycle (the step travels in the snip's spawn packet), the right click (throw, then
-    /// recall) and keeping the one-half blade in the hand while the other half is out. All it does is spawn projectiles and flip the half's
-    /// state, which sync themselves.
+    /// Owner's client only: the hold combo's place in the cycle (the step travels in the snip's spawn packet) and the right click (throw,
+    /// then recall). All it does is spawn projectiles and ask the thrown scissors to come back, which sync themselves.
     /// </summary>
     public class StylishScissorsPlayer : ModPlayer
     {
@@ -41,10 +40,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             return null;
         }
 
-        bool Throwing => Find(Player.whoAmI, ModContent.ProjectileType<StylishScissorsThrowProjectile>())?.ModProjectile is StylishScissorsThrowProjectile arm && !arm.Finished;
+        bool Throwing => Find(Player.whoAmI, ModContent.ProjectileType<StylishScissorsThrowProjectile>()) != null;
 
-        // No snip may start: a half is out, the throw is running, or a right click is waiting for the running snip to end.
-        public bool BlocksSnip => rightBuffer > 0 || Throwing || Find(Player.whoAmI, ModContent.ProjectileType<StylishScissorsHalfProjectile>()) != null;
+        // No left click attack: the scissors are out, being thrown, or a right click is waiting for the running snip to end.
+        public bool BlocksSnip => rightBuffer > 0 || Throwing || Find(Player.whoAmI, ModContent.ProjectileType<StylishScissorsThrownProjectile>()) != null;
 
         public override void PostUpdate()
         {
@@ -69,32 +68,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             if (pressed)
                 rightBuffer = Tune.RightClickBufferTicks;
 
-            Projectile half = Find(Player.whoAmI, ModContent.ProjectileType<StylishScissorsHalfProjectile>());
-            bool throwing = Throwing;
-            if (rightBuffer > 0)
+            if (rightBuffer <= 0)
+                return;
+            Projectile thrown = Find(Player.whoAmI, ModContent.ProjectileType<StylishScissorsThrownProjectile>());
+            if (thrown != null)
             {
-                if (half != null)
-                {
-                    (half.ModProjectile as StylishScissorsHalfProjectile)?.Recall();
-                    rightBuffer = 0;
-                }
-                else if (!throwing && !SnipRunning())
-                {
-                    rightBuffer = 0;
-                    Throw();
-                    throwing = true;
-                }
-                else
-                    rightBuffer--;
+                (thrown.ModProjectile as StylishScissorsThrownProjectile)?.Recall();
+                rightBuffer = 0;
             }
-
-            if (half != null && !throwing && Find(Player.whoAmI, ModContent.ProjectileType<StylishScissorsBladeProjectile>()) == null)
+            else if (!Throwing && !SnipRunning())
             {
+                rightBuffer = 0;
                 step = 0;
-                Item item = Player.HeldItem;
-                Projectile.NewProjectile(Player.GetSource_ItemUse(item), Player.MountedCenter, Vector2.Zero, ModContent.ProjectileType<StylishScissorsBladeProjectile>(),
-                    Player.GetWeaponDamage(item), Player.GetWeaponKnockback(item, item.knockBack), Player.whoAmI);
+                Throw();
             }
+            else
+                rightBuffer--;
         }
 
         bool SnipRunning()

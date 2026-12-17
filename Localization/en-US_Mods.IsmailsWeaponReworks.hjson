@@ -49,8 +49,7 @@ Projectiles: {
 	BloodButchererSwingProjectile.DisplayName: Blood Butcherer Swing Projectile
 	StylishScissorsSnipProjectile.DisplayName: Stylish Scissors Snip Projectile
 	StylishScissorsThrowProjectile.DisplayName: Stylish Scissors Throw
-	StylishScissorsHalfProjectile.DisplayName: Stylish Scissors Half
-	StylishScissorsBladeProjectile.DisplayName: Stylish Scissors Single Blade
+	StylishScissorsThrownProjectile.DisplayName: Thrown Stylish Scissors
 	SpearThrustProjectile.DisplayName: Spear Thrust Projectile
 	SwordfishThrustProjectile.DisplayName: Swordfish Thrust Projectile
 	StormSpearThrustProjectile.DisplayName: Storm Spear Thrust Projectile

@@ -95,6 +95,43 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             //MetalSparks.Burst(ground, ground + new Vector2(0f, 8f), Color.White, 2);
         }
 
+        // ---- in an enemy ----
+
+        // 'outward' points from the enemy back along the scissors.
+        public static void Stick(Vector2 contact, Vector2 outward)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.NPCHit18 with { Volume = 0.8f, Pitch = -0.2f }, contact);
+            Blood(contact, outward, 0.9f, 1f, 4f, 12);
+        }
+
+        public static void Drip(Vector2 contact)
+        {
+            if (Main.dedServ)
+                return;
+            Dust.NewDustPerfect(contact, DustID.Blood, new Vector2(Main.rand.NextFloat(-0.4f, 0.4f), 1f), 0, default, 1.1f);
+        }
+
+        // The tear-out: looks and sound only.
+        public static void TearOut(Vector2 contact, Vector2 outward)
+        {
+            if (Main.dedServ)
+                return;
+            PlaySnap(contact, -0.2f);
+            if (ModContent.HasAsset(SoundFolder + "ScissorSwingHit1"))
+                SoundEngine.PlaySound(new SoundStyle(SoundFolder + "ScissorSwingHit", 1, 3) { Volume = StylishScissorsTuning.HitSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, contact);
+            Blood(contact, outward, 0.7f, 3f, 11f, 10);
+            Blood(contact, outward, MathHelper.Pi, 1f, 6f, 5);
+            CameraShake.Punch(contact, StylishScissorsTuning.TearShake, 14);
+        }
+
+        static void Blood(Vector2 position, Vector2 direction, float spread, float minSpeed, float maxSpeed, int count)
+        {
+            for (int i = 0; i < count; i++)
+                Dust.NewDustPerfect(position, DustID.Blood, direction.RotatedByRandom(spread) * Main.rand.NextFloat(minSpeed, maxSpeed), 0, default, Main.rand.NextFloat(1.1f, 1.8f));
+        }
+
         // ---- dust ----
 
         // The scissors come out: a couple of glints at the screw.
