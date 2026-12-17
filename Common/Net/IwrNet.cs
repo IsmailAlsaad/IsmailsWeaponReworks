@@ -41,6 +41,9 @@ namespace IsmailsWeaponReworks.Common.Net
                 case IwrPacket.MandibleRingPush:
                     Content.Weapons.Melee.PreHardmode.Broadsword.MandibleBlade.MandibleBladeNet.ReadPush(reader, whoAmI);
                     break;
+                case IwrPacket.BoneSwordState:
+                    Content.Weapons.Melee.PreHardmode.Broadsword.BoneSword.BoneSwordPlayer.ReadState(reader, whoAmI);
+                    break;
             }
         }
     }

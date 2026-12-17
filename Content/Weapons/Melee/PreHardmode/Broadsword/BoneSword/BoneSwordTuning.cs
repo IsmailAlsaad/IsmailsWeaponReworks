@@ -1,0 +1,91 @@
+﻿using Microsoft.Xna.Framework;
+
+namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BoneSword
+{
+    /// <summary>
+    /// Every tunable number of the Bone Sword (ticks: 60 = 1 second, lengths in pixels). The sword has two swings, both through the shared charged
+    /// blade (Common/ChargedBlade): the HEAVY one of the intact sword and the BROKEN one of the handle. BoneSwordBladeTune hands the right set to the
+    /// blade; everything not listed here is the wooden swords' (WoodenSwordTuning). Properties instead of fields, so hot reload can tweak them.
+    /// </summary>
+    public static class BoneSwordTuning
+    {
+        // ---- the intact sword: one heavy, slow swing (about 40 ticks at 1x melee speed) ----
+        public static float HeavySwingLowDeg => 80f;
+        public static float HeavySwingHighDeg => -80f;
+        public static int HeavyAnticipateTicks => 18;       // the long wind-up from the ready pose
+        public static int HeavyChainAnticipateTicks => 20;  // the wind-up of a swing that flows out of the previous one
+        public static float HeavyAnticipateDeg => 40f;
+        public static float HeavyChainAnticipateDeg => 44f; // keep above HeavyOvershootDeg
+        public static int HeavySwingTicks => 12;            // the slam
+        public static int HeavyRecoverTicks => 10;
+        public static float HeavySwingEasePower => 2.5f;
+        public static float HeavyOvershootDeg => 12f;
+        public static float HeavyAnticipateTiltDeg => 22f;
+        public static float HeavyHitLengthScale => 1f;
+        public static float HeavyHitWidth => 22f;
+        public static float HeavyDamageMultiplier => 1.8f;     // of the item's damage
+        public static float HeavyKnockbackMultiplier => 1.6f;
+        public static float HeavyHitShake => 6f;               // camera punch on a hit (the base scales it by 0.6)
+        public static float HeavyTrailLagTicks => 0.5f;
+        public static float HeavyTrailOuter => 1f;
+        public static float HeavyTrailInnerLow => 0.55f;
+        public static float HeavyTrailExpandBy => 0.8f;
+        public static int HeavyTrailLifeTicks => 16;
+        public static int HeavyTrailRails => 6;
+        public static float HeavyTrailOpacity => 0.5f;
+
+        // ---- the broken sword: only the handle, fast short swings ----
+        public static float BrokenSwingLowDeg => 65f;
+        public static float BrokenSwingHighDeg => -65f;
+        public static int BrokenAnticipateTicks => 3;
+        public static int BrokenChainAnticipateTicks => 5;
+        public static float BrokenAnticipateDeg => 10f;
+        public static float BrokenChainAnticipateDeg => 16f; // keep above BrokenOvershootDeg
+        public static int BrokenSwingTicks => 8;
+        public static int BrokenRecoverTicks => 6;
+        public static float BrokenSwingEasePower => 2f;
+        public static float BrokenOvershootDeg => 6f;
+        public static float BrokenAnticipateTiltDeg => 6f;
+        public static float BrokenHitLengthScale => 0.45f;     // of the full blade: the handle's reach
+        public static float BrokenHitWidth => 16f;
+        public static float BrokenDamageMultiplier => 1f;
+        public static float BrokenKnockbackMultiplier => 0.8f;
+        public static float BrokenHitShake => 0.5f;
+        public static float BrokenTrailLagTicks => 0.3f;
+        public static float BrokenTrailOuter => 0.55f;
+        public static float BrokenTrailInnerLow => 0.15f;
+        public static float BrokenTrailExpandBy => 0.8f;
+        public static int BrokenTrailLifeTicks => 9;
+        public static int BrokenTrailRails => 4;
+        public static float BrokenTrailOpacity => 0.3f;
+
+        // ---- hand and light ----
+        public static float GripOffset => 0f;       // pixels up from the end of the handle along the blade at scale 1 (visual only)
+        public static float GripSideOffset => 0f;   // sideways grip (visual only)
+        public static float SwingLight => 0.25f;
+
+        // ---- trail look (bone white) ----
+        public static float PixelSize => 2f;
+        public static float TailLifeScale => 0.45f;
+        public static Color TrailCore => new Color(255, 252, 238);
+        public static Color TrailMid => new Color(228, 218, 186);
+        public static Color TrailDeep => new Color(150, 135, 105);
+
+        // ---- the break ----
+        public static float BreakAlong => 0.6f;     // where along the blade the break dust bursts (0 = hand, 1 = tip)
+        public static int BreakDustCount => 22;
+        public static int BreakChipCount => 8;
+        public static float BreakDustSpeed => 5f;
+        public static float BreakShake => 5f;
+        public static int BreakShakeFrames => 14;
+        public static float BreakSoundVolume => 1f;
+
+        // ---- dust and sound of the swings ----
+        public static int HitSparkCount => 3;
+        public static float SwingDustChance => 0.5f; // per tick of a heavy strike
+        public static float HeavySwingSoundVolume => 0.9f;
+        public static float HeavySwingSoundPitch => -0.45f;
+        public static float BrokenSwingSoundVolume => 0.6f;
+        public static float BrokenSwingSoundPitch => 0.35f;
+    }
+}
