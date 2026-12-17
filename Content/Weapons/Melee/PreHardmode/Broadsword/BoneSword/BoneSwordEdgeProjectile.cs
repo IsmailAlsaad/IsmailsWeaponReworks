@@ -48,7 +48,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             Projectile.hostile = false;
             Projectile.damage = 0;
             Projectile.penetrate = -1;
-            Projectile.tileCollide = true;
+            Projectile.tileCollide = false;   // walls, ceilings and the floor are probed in Fly(), like the Bloody Machete
             Projectile.ignoreWater = true;
             Projectile.timeLeft = BoneSwordTuning.EdgeFlightMaxTicks;
             Projectile.hide = BehindTiles;   // DrawBehind is only asked for hidden projectiles
@@ -94,42 +94,63 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
                 return;
             }
 
-            Projectile.velocity.Y = Math.Min(Projectile.velocity.Y + BoneSwordTuning.EdgeGravity, BoneSwordTuning.EdgeMaxFallSpeed);
-            Projectile.velocity.X *= BoneSwordTuning.EdgeAirDrag;
+            Fly();
+        }
+
+        // The flight, with the Bloody Machete's ground search instead of a tile-collision box (the box hit the floor with the sprite still in the air,
+        // and the speed that was left was thrown away, so the edge stuck in the air). A wall only turns it round, a ceiling stops the rise, and the
+        // floor is probed below the lowest point of the tumbling sprite: the first floor it reaches takes it (Land).
+        void Fly()
+        {
+            Vector2 velocity = Projectile.velocity;
+            velocity.Y = Math.Min(velocity.Y + BoneSwordTuning.EdgeGravity, BoneSwordTuning.EdgeMaxFallSpeed);
+            velocity.X *= BoneSwordTuning.EdgeAirDrag;
+
+            Vector2 center = Projectile.Center;
+            if (velocity.X != 0f)
+            {
+                int side = Math.Sign(velocity.X);
+                if (TileProbe.FindWall(center, velocity.X + side * BoneSwordTuning.EdgeWallReachPx, out Vector2 wall))
+                    velocity.X *= -BoneSwordTuning.EdgeWallBounce;
+            }
+            if (velocity.Y < 0f && !Collision.CanHitLine(center, 1, 1, center + new Vector2(0f, velocity.Y), 1, 1))
+                velocity.Y = 0f;
+
+            if (velocity.Y > 0f)
+            {
+                float reach = TipDistance * Math.Abs((float)Math.Sin(Projectile.rotation + TipOffset));
+                if (TileProbe.FindTileBelow(center.X, center.Y, reach + velocity.Y, out Vector2 found))
+                {
+                    Land(found);
+                    return;
+                }
+            }
+
+            Projectile.velocity = velocity;
             Projectile.rotation += MathHelper.Lerp(BoneSwordTuning.EdgeSpinMin, BoneSwordTuning.EdgeSpinMax, Roll) * Facing;
             if (!Main.dedServ && Main.rand.NextFloat() < BoneSwordTuning.EdgeTrailChance)
                 BoneSwordFx.EdgeTrail(Projectile.Center, Projectile.velocity);
         }
 
-        // A wall or a ceiling only turns it round; the first floor it falls onto sticks it.
-        public override bool OnTileCollide(Vector2 oldVelocity)
+        // The exact top of the floor at x: TileProbe samples every 2 px and counts a half block as a whole tile, so a 2 x 2 box is dropped from just above
+        // the probed point and Collision.TileCollision (which knows half blocks, slopes and platforms) says where it really stops.
+        static float ExactFloor(Vector2 probed)
         {
-            if (Stuck)
-                return false;
-
-            Vector2 velocity = Projectile.velocity;
-            if (Projectile.velocity.Y != oldVelocity.Y)
-            {
-                if (oldVelocity.Y > 0f)
-                {
-                    Land();
-                    return false;
-                }
-                velocity.Y = -oldVelocity.Y * BoneSwordTuning.EdgeWallBounce;
-            }
-            if (Projectile.velocity.X != oldVelocity.X)
-                velocity.X = -oldVelocity.X * BoneSwordTuning.EdgeWallBounce;
-            Projectile.velocity = velocity;
-            return false;
+            Vector2 box = new Vector2(probed.X - 1f, probed.Y - 6f);
+            float drop = BoneSwordTuning.EdgeFloorSnapPx;
+            Vector2 move = Collision.TileCollision(box, new Vector2(0f, drop), 2, 2, false, false, 1);
+            if (move.Y >= drop - 0.01f)
+                return probed.Y;   // nothing stopped the box (should not happen): keep the probed point
+            return box.Y + 2f + move.Y;
         }
 
-        void Land()
+        // Every machine: the floor at 'probed' took the edge. The sprite plunges from where it is into its stuck pose (StuckStep).
+        void Land(Vector2 probed)
         {
             landCenter = Projectile.Center;
             landRotation = Projectile.rotation;
-            surface = new Vector2(Projectile.Center.X, Projectile.Bottom.Y);
+            surface = new Vector2(probed.X, ExactFloor(probed));
             Projectile.velocity = Vector2.Zero;
-            Projectile.tileCollide = false;
             Projectile.localAI[1] = Math.Max(1f, Age);
             Projectile.timeLeft = BoneSwordTuning.EdgeSnapTicks + BoneSwordTuning.EdgeRattleTicks + BoneSwordTuning.EdgeStuckTicks + BoneSwordTuning.EdgeFadeTicks;
             BoneSwordFx.EdgeLand(surface);

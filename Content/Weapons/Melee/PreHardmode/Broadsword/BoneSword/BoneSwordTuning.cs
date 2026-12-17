@@ -24,6 +24,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public static float HeavyAnticipateTiltDeg => 10f;
         public static float HeavyHitLengthScale => 1f;
         public static float HeavyHitWidth => 22f;
+        public static int HeavySweepHitSteps => 6;          // the hit line is tested at this many poses between two ticks (a fast strike needs more)
         public static float HeavyDamageMultiplier => 1.8f;     // of the item's damage
         public static float HeavyKnockbackMultiplier => 1.6f;
         public static float HeavyHitShake => 6f;               // camera punch on a hit (the base scales it by 0.6)
@@ -47,8 +48,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public static float BrokenSwingEasePower => 2f;
         public static float BrokenOvershootDeg => 6f;
         public static float BrokenAnticipateTiltDeg => 6f;
-        public static float BrokenHitLengthScale => 0.45f;     // of the full blade: the handle's reach
+        public static float BrokenHitLengthScale => 0.6f;     // of the full blade: the handle's reach
         public static float BrokenHitWidth => 16f;
+        public static int BrokenSweepHitSteps => 6;         // the hit line is tested at this many poses between two ticks (a fast strike needs more)
         public static float BrokenDamageMultiplier => 1f;
         public static float BrokenKnockbackMultiplier => 0.8f;
         public static float BrokenHitShake => 0.5f;
@@ -59,6 +61,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public static int BrokenTrailLifeTicks => 9;
         public static int BrokenTrailRails => 4;
         public static float BrokenTrailOpacity => 0.3f;
+
+        // ---- hitbox debug (visual only, the same on every machine that draws it) ----
+        // The hit is a LINE from the hand along the blade, BrokenHitLengthScale (or HeavyHitLengthScale) of the full blade long and
+        // BrokenHitWidth (HeavyHitWidth) thick, tested at BrokenSweepHitSteps poses between two ticks. The debug draws:
+        //   green line = the full blade (the sprite's reach), magenta rectangle = the hit line with its width (bright while the strike can hit,
+        //   dim otherwise), faint magenta = the pose one tick ago with the tip's path between the two, green dot = the hand, magenta dot = the hit tip.
+        // The set that is drawn follows the sword: the broken one while it is broken, the heavy one while it is intact.
+        public static bool ShowBrokenHitboxDebug => false;
+        public static bool ShowHeavyHitboxDebug => false;
 
         // ---- hand and light ----
         public static float GripOffset => 0f;       // pixels up from the end of the handle along the blade at scale 1 (visual only)
@@ -155,7 +166,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public static float EdgeSpinMin => 0.15f;           // radians per tick while it tumbles
         public static float EdgeSpinMax => 0.3f;
         public static float EdgeWallBounce => 0.4f;         // speed kept when it hits a wall or a ceiling (it keeps falling)
-        public static int EdgeBoxPx => 6;                  // its tile collision box
+        public static float EdgeWallReachPx => 10f;        // how far ahead of its middle the edge touches a wall (it bounces off)
+        public static float EdgeFloorSnapPx => 20f;        // how far below the probed floor point the exact floor is searched (half blocks, slopes)
+        public static int EdgeBoxPx => 6;                  // its size (hitbox size only: there is no tile collision, the flight probes the tiles)
         public static float EdgeTipFactor => 0.9f;          // the tip is this fraction of half the sprite's diagonal from its middle
         public static float EdgeEmbedPx => 6f;              // how deep the tip is driven below the floor
         public static float EdgeStuckTiltDeg => 25f;        // stuck, it leans up to this far either way from straight down

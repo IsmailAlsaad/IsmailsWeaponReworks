@@ -93,7 +93,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public float MaxSpeed => inner.MaxSpeed;
         public int TrailSamplesPerTick => inner.TrailSamplesPerTick;
         public float TrailInnerHigh => inner.TrailInnerHigh;
-        public int SweepHitSteps => inner.SweepHitSteps;
+        public int SweepHitSteps => B ? BoneSwordTuning.BrokenSweepHitSteps : BoneSwordTuning.HeavySweepHitSteps;
         public float ChargePerHit => inner.ChargePerHit;
         public float GlowMaxAlpha => inner.GlowMaxAlpha;
         public Color OutlineColor => inner.OutlineColor;
