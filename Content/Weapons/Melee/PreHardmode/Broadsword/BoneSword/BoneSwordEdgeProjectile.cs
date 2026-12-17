@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using IsmailsWeaponReworks.Common;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -50,11 +51,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             Projectile.tileCollide = true;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = BoneSwordTuning.EdgeFlightMaxTicks;
+            Projectile.hide = BehindTiles;   // DrawBehind is only asked for hidden projectiles
         }
 
         public override bool? CanDamage()
         {
             return false;
+        }
+
+        // Drawn behind the tiles (the ground hides the part of the edge that is driven into it). EdgeBehindTilesWhileFlying false = only once it is stuck.
+        bool BehindTiles => BoneSwordTuning.EdgeDrawBehindTiles && (Stuck || BoneSwordTuning.EdgeBehindTilesWhileFlying);
+
+        public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
+        {
+            if (BehindTiles)
+                behindNPCsAndTiles.Add(index);
         }
 
         // Half the sprite's diagonal times EdgeTipFactor: how far the tip is from the sprite's middle.
@@ -75,6 +86,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             if (Projectile.localAI[0] == 0f)
                 Projectile.rotation = Projectile.ai[1] - TipOffset;   // starts pointing along the blade
             Projectile.localAI[0]++;
+            Projectile.hide = BehindTiles;
 
             if (Stuck)
             {

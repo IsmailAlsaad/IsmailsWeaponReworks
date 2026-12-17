@@ -114,5 +114,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         public static int EdgeLandDust => 8;
         public static float EdgeLandSoundVolume => 0.8f;
         public static float EdgeRattleSoundVolume => 0.6f;
+        public static bool EdgeDrawBehindTiles => true;     // the edge is drawn behind the tiles, so the ground hides its buried part
+        public static bool EdgeBehindTilesWhileFlying => true; // false: only once it is stuck (while it tumbles it is drawn in front)
     }
 }

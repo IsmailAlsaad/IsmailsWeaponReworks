@@ -43,11 +43,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
         {
             if (Main.dedServ)
                 return;
-            for (int i = 0; i < BoneSwordTuning.HitSparkCount; i++)
-            {
-                Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(6f, 6f), DustID.Bone, Main.rand.NextVector2Circular(2.5f, 2.5f), 0, default, Main.rand.NextFloat(0.8f, 1.2f));
-                dust.noGravity = true;
-            }
+            //for (int i = 0; i < BoneSwordTuning.HitSparkCount; i++)
+            //{
+            //    Dust dust = Dust.NewDustPerfect(position + Main.rand.NextVector2Circular(6f, 6f), DustID.Bone, Main.rand.NextVector2Circular(2.5f, 2.5f), 0, default, Main.rand.NextFloat(0.8f, 1.2f));
+            //    dust.noGravity = true;
+            //}
         }
 
         // A bone speck off the tumbling edge.
