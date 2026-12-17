@@ -24,6 +24,44 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         public static bool ReaimBetweenSnips => true;        // the triple follows the cursor while reopening (false = locks at the first snip)
         public static int ComboResetTicks => 30;             // button up this long restarts the cycle
 
+        public static float SwingDamageMultiplier => 1f;     // the one-half swing
+        public static float SwingKnockbackMultiplier => 1f;
+        public static float ThrowDamageMultiplier => 1f;     // the thrown half on the way out
+        public static float ThrowKnockbackMultiplier => 1f;
+        public static float ReturnDamageMultiplier => 1f;    // and on the way back
+        public static float ReturnKnockbackMultiplier => 0.5f;
+
+        // ---- right click: the throw ----
+        public static bool ThrowUpperHalf => true;           // which half is thrown; the other is swung
+        public static int RightClickBufferTicks => 12;       // a right click during a snip is remembered this long
+        public static int ThrowWindupTicks => 9;
+        public static int ThrowSnapTicks => 6;               // released on the last tick
+        public static int ThrowRecoverTicks => 10;
+        public static float ThrowRestArmDeg => 25f;
+        public static float ThrowRaisedArmDeg => -110f;
+        public static float ThrowAvgSpeed => 12f;            // lower = a higher, slower arc
+        public static int ThrowMinFlightTicks => 12;
+        public static float ThrowMaxSpeed => 26f;
+        public static float ThrowGravity => 0.35f;
+        public static float ThrowMaxFallSpeed => 18f;
+        public static float SpinPerSpeed => 0.035f;          // radians per tick for every pixel per tick of speed
+        public static int ThrownHitboxPx => 30;
+        public static float ThrownTipPx => 22f;              // screw to the tip in the art
+        public static float WallBounce => 0.5f;
+        public static float BounceMinSpeed => 1.5f;
+        public static float SinkPx => 10f;                   // how far the tip sinks into the floor
+        public static int RattleTicks => 28;
+        public static float RattleDeg => 13f;
+        public static float RattleSpeed => 1.9f;
+        public static float ImpactShake => 2.5f;
+        public static float ReturnStartSpeed => 6f;
+        public static float ReturnAcceleration => 1.1f;
+        public static float ReturnMaxSpeed => 22f;
+        public static float ReturnCatchDistance => 28f;
+        public static int ReturnTurnTicks => 7;
+        public static int ReturnTimeoutTicks => 600;
+        public static float ThrownMaxDistancePx => 2400f;    // farther than this it returns by itself
+
         // ---- hitbox (does not change what you see) ----
         public static float BladeLength => 40f;       // hand to the blade tips; the art should measure about this
         public static float HandleLength => 14f;      // hand to the screw (the pivot of both halves)

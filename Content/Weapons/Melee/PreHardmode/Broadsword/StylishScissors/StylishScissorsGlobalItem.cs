@@ -36,6 +36,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         // no longer counts, so the next one can start on the very next tick.
         public override bool CanUseItem(Item item, Player player)
         {
+            if (player.GetModPlayer<StylishScissorsPlayer>().BlocksSnip)
+                return false; // the one-half blade watches the left button itself
             int type = ModContent.ProjectileType<StylishScissorsSnipProjectile>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {

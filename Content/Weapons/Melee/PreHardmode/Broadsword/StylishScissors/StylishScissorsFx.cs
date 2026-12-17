@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using IsmailsWeaponReworks.Common;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
@@ -43,6 +44,55 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 return;
             if (ModContent.HasAsset(SoundFolder + "ScissorSwingHit1"))
                 SoundEngine.PlaySound(new SoundStyle(SoundFolder + "ScissorSwingHit", 1, 3) { Volume = StylishScissorsTuning.HitSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, position);
+        }
+
+        // ---- the thrown half ----
+
+        public static void PlayThrow(Vector2 position)
+        {
+            if (!Main.dedServ)
+                SoundEngine.PlaySound(SoundID.Item1 with { Volume = 0.9f, Pitch = 0.2f, PitchVariance = 0.1f }, position);
+        }
+
+        public static void Whoosh(Vector2 position)
+        {
+            if (!Main.dedServ)
+                SoundEngine.PlaySound(SoundID.Item7 with { Volume = 0.45f, Pitch = 0.3f, PitchVariance = 0.15f }, position);
+        }
+
+        public static void PullOut(Vector2 position)
+        {
+            if (!Main.dedServ)
+                SoundEngine.PlaySound(SoundID.Item7 with { Volume = 0.7f, Pitch = 0.5f }, position);
+        }
+
+        // 'side' is the way it was going into the wall (+1 right, -1 left).
+        public static void Bounce(Vector2 contact, int side)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.8f, Pitch = 0.1f }, contact);
+            MetalSparks.Burst(contact, contact + new Vector2(side * 8f, 4f), Color.White);
+        }
+
+        public static void Implant(Vector2 ground)
+        {
+            if (Main.dedServ)
+                return;
+            if (!TileSound.PlayHit((int)(ground.X / 16f), (int)(ground.Y / 16f)))
+                SoundEngine.PlaySound(SoundID.Dig, ground);
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.8f }, ground);
+            CameraShake.Punch(ground, StylishScissorsTuning.ImpactShake, 10);
+            MetalSparks.Burst(ground, ground + new Vector2(0f, 8f), Color.White);
+        }
+
+        // 'left' goes from 1 to 0.
+        public static void Rattle(Vector2 ground, float left)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.35f * left, Pitch = 0.6f, MaxInstances = 4 }, ground);
+            //MetalSparks.Burst(ground, ground + new Vector2(0f, 8f), Color.White, 2);
         }
 
         // ---- dust ----

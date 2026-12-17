@@ -72,6 +72,9 @@ namespace IsmailsWeaponReworks.Common
         public readonly SweepTrailStyle Style;
         public readonly bool IsOwner;
 
+        /// <summary>If set, the samples are offsets from this position (read at draw time), so the fan moves with whatever it returns.</summary>
+        public Func<Vector2> Anchor { get; set; }
+
         readonly List<Vector2> outers = new List<Vector2>();
         readonly List<Vector2> inners = new List<Vector2>();
         readonly List<int> births = new List<int>();
@@ -162,11 +165,12 @@ namespace IsmailsWeaponReworks.Common
                 ages = new float[count + 16];
             }
 
+            Vector2 shift = Anchor?.Invoke() ?? Vector2.Zero;
             for (int i = 0; i < count; i++)
             {
                 float along = i / (float)(count - 1);
-                outerArray[i] = outers[i];
-                innerArray[i] = inners[i];
+                outerArray[i] = outers[i] + shift;
+                innerArray[i] = inners[i] + shift;
                 expands[i] = (taperFraction > 0f ? MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp(along / taperFraction, 0f, 1f)) : 1f) * ramps[i]; // taper: 0 at the oldest sample; ramp: 0 at the first sample laid
                 ages[i] = MathHelper.Clamp((clock - births[i]) / Math.Max(1f, Style.LifeTicks * scales[i]), 0f, 1f);
             }

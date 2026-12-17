@@ -70,6 +70,10 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         protected virtual void OnOwnerSwingBegan() { }
         /// <summary>Sideways grip, in pixels at scale 1 (visual only, the reach and the hit line stay): positive slides the sprite toward the lower side of the blade, negative toward the upper side, whichever way the player faces. 0 = the hilt corner sits in the hand.</summary>
         protected virtual float GripSideOffset => 0f;
+        /// <summary>The point of the sprite that sits in the hand. By default the hilt corner ('origin'); a sprite that is gripped elsewhere returns its own point.</summary>
+        protected virtual Vector2 SpriteOrigin(Texture2D texture, int spriteDirection, Vector2 origin) => origin;
+        /// <summary>True = the swing trail moves with the player instead of staying where it was swung. Default: false.</summary>
+        protected virtual bool TrailFollowsOwner => false;
 
         // Where the sprite is drawn relative to the hand: back along the blade by the grip offset, and sideways by GripSideOffset.
         Vector2 SpriteGripShift()
@@ -719,6 +723,8 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             float tilt = SwingTiltAt(time);
             Vector2 shift = Vector2.Lerp(lastOwnerCenter, Owner.Center, fraction) - Owner.Center;
             Vector2 hand = HeldSwordPose.HandWorld(Owner, WorldArm(arm)) + shift;
+            if (TrailFollowsOwner)
+                hand -= shift + Owner.Center + new Vector2(0f, Owner.gfxOffY);
             Vector2 direction = HeldSwordPose.BladeDirectionWorld(Owner, WorldBlade(arm, tilt));
             float length = TotalLength;
             // The fan starts as a line at the tip and its inner edge slides down the blade toward the hand while the strike builds up; a
@@ -730,6 +736,11 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             {
                 trailStyle = CreateTrailStyle();
                 trail = new SweepTrail(trailStyle, IsOwner);
+                if (TrailFollowsOwner)
+                {
+                    Player owner = Owner;
+                    trail.Anchor = () => owner.Center + new Vector2(0f, owner.gfxOffY);
+                }
             }
             // 'along' = where in the strike this sample is; the style (TailFirst) makes the tail live shorter, so it fades out first.
             float along = MathHelper.Clamp((time - StrikeStart) / Math.Max(0.01f, Tune.SwingTicks * timeScale), 0f, 1f);
@@ -856,6 +867,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
 
             Texture2D texture = SpriteOverride ?? SpriteAsset.Value;
             HeldSwordPose.Sprite(texture, Projectile.spriteDirection, out Vector2 origin, out float rotationOffset, out SpriteEffects effects);
+            origin = SpriteOrigin(texture, Projectile.spriteDirection, origin);
 
             Vector2 position = Projectile.Center + SpriteGripShift() - Main.screenPosition;
             float rotation = Projectile.rotation + rotationOffset;
@@ -904,7 +916,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
                     position += stabShake + Projectile.rotation.ToRotationVector2() * (stabSlide * stabBlend);
                 pose.SpritePosition = position;
                 pose.SpriteRotation = Projectile.rotation + rotationOffset;
-                pose.SpriteOrigin = origin;
+                pose.SpriteOrigin = SpriteOrigin(texture, Projectile.spriteDirection, origin);
                 pose.SpriteSize = new Vector2(texture.Width, texture.Height);
                 pose.Effects = effects;
             }
