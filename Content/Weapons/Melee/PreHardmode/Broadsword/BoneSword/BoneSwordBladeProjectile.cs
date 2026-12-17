@@ -96,6 +96,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bone
             return base.Colliding(projHitbox, targetHitbox);
         }
 
+        // A fresh click with the intact sword always starts with a downward heavy swing; a held click then alternates up, down, up.
+        protected override bool FirstSwingDown => !latchedBroken;
+
         protected override float OwnerCharge(Player owner) { return 0f; }
 
         protected override void AddOwnerCharge(Player owner, float amount) { }

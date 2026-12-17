@@ -125,9 +125,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         public static Color TrailCoreColor => new Color(255, 255, 255, 0); // additive core
 
         // ---- sound ----
-        public static float LungeSoundVolume => 0.3f;
+        public static float LungeSoundVolume => 0.5f;
         public static float SnapPitchStep => 0.12f;   // each further snip of the triple sounds this much higher
-        public static float SnapSoundVolume => 1f;    // ScissorsSnap1-3
+        public static float SnapSoundVolume => 1.5f;    // ScissorsSnap1-3
         public static float HitSoundVolume => 0.8f;   // ScissorSwingHit1-3, when a snip lands on an enemy
 
         // Art (StylishScissors_UpperHalf.png and StylishScissors_LowerHalf.png in this folder): drawn like a vanilla sword, tip to the upper

@@ -44,6 +44,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 return;
             if (ModContent.HasAsset(SoundFolder + "ScissorSwingHit1"))
                 SoundEngine.PlaySound(new SoundStyle(SoundFolder + "ScissorSwingHit", 1, 3) { Volume = StylishScissorsTuning.HitSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, position);
+            for (int i = 0; i < 3; i++)
+            {
+                Dust.NewDustPerfect(position, DustID.Blood, Main.rand.NextVector2Circular(3f,3f), 0, default, 1.1f);
+            }
         }
 
         // ---- the thrown half ----
@@ -127,6 +131,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             PlaySnap(contact, -0.2f);
             if (ModContent.HasAsset(SoundFolder + "ScissorSwingHit1"))
                 SoundEngine.PlaySound(new SoundStyle(SoundFolder + "ScissorSwingHit", 1, 3) { Volume = StylishScissorsTuning.HitSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, contact);
+            SoundEngine.PlaySound(SoundID.NPCDeath1 with { Volume = 0.7f, Pitch = 0.5f , PitchVariance = 0.3f}, contact);
             Blood(contact, outward, 0.7f, 3f, 11f, 10);
             Blood(contact, outward, MathHelper.Pi, 1f, 6f, 5);
             CameraShake.Punch(contact, StylishScissorsTuning.TearShake, 14);

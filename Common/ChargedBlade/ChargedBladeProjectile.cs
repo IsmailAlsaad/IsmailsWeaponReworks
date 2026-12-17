@@ -92,6 +92,9 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         /// <summary>Every machine, every time a new swing begins (also a chained one). OnOwnerSwingBegan is the owner-only one.</summary>
         protected virtual void OnSwingBegan() { }
 
+        /// <summary>True: a swing that does NOT flow out of a previous one (a fresh click) always travels from high to low, whatever pose the sword was in. A held click still alternates up and down after it. By default false.</summary>
+        protected virtual bool FirstSwingDown => false;
+
         /// <summary>The sprite the sword is drawn with (and measured from). By default the projectile's own texture; the wooden swords return the held item's sprite.</summary>
         protected virtual ReLogic.Content.Asset<Texture2D> SpriteAsset => TextureAssets.Projectile[Type];
 
@@ -151,6 +154,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         float aim;                // the swing's aim
         float timeScale = 1f;     // 1 / the swing's speed
         bool isChained;           // this swing flows out of the previous one
+        bool swingUp;             // the running swing travels from low to high
         float startArmRel;        // the swing's start pose: arm relative to the aim (mirrored by the facing, positive = below) ...
         float startTilt;          // ... and the blade tilt
         float armRel;             // the current swing pose
@@ -203,7 +207,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
 
         float TotalLength => Tune.BladeLength * Projectile.scale;
 
-        bool IsUp => startArmRel > 0f;
+        bool IsUp => swingUp;
         float Travel => IsUp ? -1f : 1f;
 
         float FromArm => Rad(IsUp ? Tune.SwingLowDeg : Tune.SwingHighDeg);
@@ -645,6 +649,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             trail = null;
             trailStyle = null;
             OnSwingBegan();
+            swingUp = startArmRel > 0f && !(!chain && FirstSwingDown);
 
             if (IsOwner)
             {
