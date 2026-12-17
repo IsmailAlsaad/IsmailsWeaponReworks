@@ -27,14 +27,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             //SoundEngine.PlaySound(SoundID.Item1 with { Volume = StylishScissorsTuning.LungeSoundVolume, Pitch = 0.5f, PitchVariance = 0.1f }, position);
         }
 
-        public static void PlaySnap(Vector2 position)
+        public static void PlaySnap(Vector2 position, float pitch)
         {
             if (Main.dedServ)
                 return;
             if (ModContent.HasAsset(SoundFolder + "ScissorsSnap1"))
-                SoundEngine.PlaySound(new SoundStyle(SoundFolder + "ScissorsSnap", 1, 3) { Volume = StylishScissorsTuning.SnapSoundVolume, PitchVariance = 0.1f, MaxInstances = 3 }, position);
+                SoundEngine.PlaySound(new SoundStyle(SoundFolder + "ScissorsSnap", 1, 3) { Volume = StylishScissorsTuning.SnapSoundVolume, Pitch = MathHelper.Clamp(pitch, -1f, 1f), PitchVariance = 0.1f, MaxInstances = 3 }, position);
             else
-                SoundEngine.PlaySound(SoundID.Item1 with { Volume = StylishScissorsTuning.SnapSoundVolume, Pitch = 0.9f, PitchVariance = 0.1f }, position);
+                SoundEngine.PlaySound(SoundID.Item1 with { Volume = StylishScissorsTuning.SnapSoundVolume, Pitch = MathHelper.Clamp(0.6f + pitch, -1f, 1f), PitchVariance = 0.1f }, position);
         }
 
         public static void PlayHit(Vector2 position)

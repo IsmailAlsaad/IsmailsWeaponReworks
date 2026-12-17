@@ -40,6 +40,10 @@ namespace IsmailsWeaponReworks.Common
         public readonly PixelTrailStyle Style;
         public readonly bool IsOwner;
 
+        /// <summary>If set, the points are offsets from this position (read at draw time), so the trail moves with whatever it returns, also
+        /// after the trail was handed to DetachedTrails. Null = the points are world positions.</summary>
+        public Func<Vector2> Anchor { get; set; }
+
         readonly List<Vector2> positions = new List<Vector2>();
         readonly List<int> births = new List<int>();
         Vector2[] drawPoints = new Vector2[0];
@@ -103,12 +107,13 @@ namespace IsmailsWeaponReworks.Common
             }
 
             float jitter = Style.Jitter;
+            Vector2 shift = Anchor?.Invoke() ?? Vector2.Zero;
             for (int i = 0; i < count; i++)
             {
                 Vector2 point = positions[i];
                 if (jitter > 0f)
                     point += new Vector2((births[i] * 7 % 9 - 4) / 4f, (births[i] * 11 % 9 - 4) / 4f) * jitter;
-                drawPoints[i] = point;
+                drawPoints[i] = point + shift;
                 drawAges[i] = AgeAt(i);
             }
 

@@ -49,9 +49,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         Vector2 handPos;         // where the scissors are held (the hand plus the lunge)
         Vector2 pivot;           // the screw
         float bladeLength;       // screw to the tips, in pixels (scaled)
-        Vector2 lastOwnerCenter;
         bool finished;           // the timeline is over: the scissors stay drawn in the hand until the next snip takes over (see AI)
         int finishedTicks;
+        int hitSnip;             // the snip of this projectile whose hits are being counted (0 = the first)
         PixelTrail tipA;
         PixelTrail tipB;
         Vector2 lastTipA;
@@ -65,15 +65,30 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         static int ThrustStart => Tune.WindupTicks;
         static int HoldStart => ThrustStart + Tune.ThrustTicks;
         static int SnipStart => HoldStart + Tune.HoldTicks;
-        static int SnipEnd => SnipStart + Tune.SnipTicks;
-        static int TotalTicks => SnipEnd + Tune.RecoverTicks;
+
+        // ai[0] = the combo step, from the spawn packet. The last step of the cycle snips several times: snip, shut, reopen, snip, ...
+        int SnipCount => (int)Projectile.ai[0] >= Tune.NormalSnips ? Math.Max(1, Tune.TripleSnips) : 1;
+        static int CycleTicks => Tune.SnipTicks + Tune.ShutTicks + Tune.ReopenTicks;
+        static int SnipStartOf(int index) => SnipStart + index * CycleTicks;
+        int LastSnipStart => SnipStartOf(SnipCount - 1);
+        int SnipEnd => LastSnipStart + Tune.SnipTicks; // the end of the LAST snip
+        int TotalTicks => SnipEnd + Tune.RecoverTicks;
+
+        // Which snip is slamming shut at this time, or -1 if none is.
+        int SnipAt(float time)
+        {
+            if (time < SnipStart || time >= SnipEnd)
+                return -1;
+            int index = (int)((time - SnipStart) / CycleTicks);
+            return time - SnipStartOf(index) < Tune.SnipTicks ? index : -1;
+        }
 
         bool Crossed(float at)
         {
             return prevTimer < at && timer >= at;
         }
 
-        bool Damaging => timer >= SnipStart && timer < SnipEnd;
+        bool Damaging => SnipAt(timer) >= 0;
 
         float HitLength => bladeLength * Tune.HitLengthScale;
         float HitSpread => MathHelper.ToRadians(Tune.OpenDeg * Tune.HitSpreadScale);
@@ -95,8 +110,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 return thrust;
             if (time < SnipEnd)
             {
-                float u = (time - SnipStart) / Math.Max(1, Tune.SnipTicks);
-                return MathHelper.Lerp(thrust, held, 1f - (float)Math.Pow(1f - u, 2));
+                float local = (time - SnipStart) % CycleTicks;
+                if (local < Tune.SnipTicks)
+                    return MathHelper.Lerp(thrust, held, 1f - (float)Math.Pow(1f - local / Math.Max(1, Tune.SnipTicks), 2));
+                float back = MathHelper.Clamp((local - Tune.SnipTicks - Tune.ShutTicks) / Math.Max(1, Tune.ReopenTicks), 0f, 1f);
+                return MathHelper.Lerp(held, thrust, back);
             }
             return MathHelper.Lerp(held, 0f, MathHelper.SmoothStep(0f, 1f, (time - SnipEnd) / Math.Max(1, Tune.RecoverTicks)));
         }
@@ -114,8 +132,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 return 1f;
             if (time < SnipEnd)
             {
-                float u = (time - SnipStart) / Math.Max(1, Tune.SnipTicks);
-                return 1f - (float)Math.Pow(u, 2.5);
+                float local = (time - SnipStart) % CycleTicks;
+                if (local < Tune.SnipTicks)
+                    return 1f - (float)Math.Pow(local / Math.Max(1, Tune.SnipTicks), 2.5);
+                float u = MathHelper.Clamp((local - Tune.SnipTicks - Tune.ShutTicks) / Math.Max(1, Tune.ReopenTicks), 0f, 1f);
+                return 1f - (1f - u) * (1f - u); // 0 while shut, then springs open for the next snip
             }
             return 0f;
         }
@@ -182,13 +203,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 }
                 openAmount = OpenAt(timer);
                 ApplyPose(owner);
-                lastOwnerCenter = owner.Center;
                 return;
             }
 
             if (ticks == 0)
             {
-                lastOwnerCenter = owner.Center;
                 startAim = Projectile.ai[2]; // the spawn packet carries it, so every machine starts from the same aim
                 speedScale = Projectile.velocity.X > 0.01f ? MathHelper.Clamp(Projectile.velocity.X, Tune.SpeedScaleMin, Tune.SpeedScaleMax) : 1f; // also from the spawn packet
                 Projectile.velocity = Vector2.Zero;
@@ -212,11 +231,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             flash = Math.Max(0f, flash - 1f / Math.Max(1, Tune.FlashTicks));
             tipA?.Tick();
             tipB?.Tick();
-            lastOwnerCenter = owner.Center;
             ticks++;
 
             prevTimer = timer;
             timer += speedScale;
+
+            // Hits are tested after AI with this new timer value, so the immunity is cleared here, the moment the next snip starts.
+            int live = SnipAt(timer);
+            if (live > 0 && live != hitSnip)
+            {
+                hitSnip = live;
+                Projectile.ResetLocalNPCHitImmunity();
+            }
         }
 
         bool HasSuccessor()
@@ -238,7 +264,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         // exactly that.
         void AimStep()
         {
-            if (timer >= SnipStart)
+            bool locked = Tune.ReaimBetweenSnips ? Damaging || timer >= LastSnipStart : timer >= SnipStart;
+            if (locked)
             {
                 if (IsOwner && !lockSent)
                 {
@@ -251,6 +278,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 return;
             }
 
+            lockSent = false;
             if (IsOwner)
             {
                 float cursor = HeldAim.Capture(Owner);
@@ -294,10 +322,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 StylishScissorsFx.Unsheathe(pivot, bladeDir);
             if (Crossed(ThrustStart))
                 StylishScissorsFx.PlayLunge(handPos);
-            if (Crossed(SnipStart))
+            for (int i = 0; i < SnipCount; i++)
             {
+                if (!Crossed(SnipStartOf(i)))
+                    continue;
                 flash = 1f;
-                StylishScissorsFx.PlaySnap(tips);
+                StylishScissorsFx.PlaySnap(tips, i * Tune.SnapPitchStep);
                 StylishScissorsFx.SnipGlint(tips, bladeDir);
             }
 
@@ -316,36 +346,39 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
                 float fraction = k / (float)samples;
                 float time = MathHelper.Lerp(prevTimer, timer, fraction);
                 if (time >= ThrustStart && time < SnipEnd)
-                    AddTipSample(time, fraction);
+                    AddTipSample(time);
             }
         }
 
-        void AddTipSample(float time, float fraction)
+        void AddTipSample(float time)
         {
             time = Math.Max(0f, time - Tune.TrailLagTicks);
             Player owner = Owner;
             float blade = owner.gravDir == -1f ? -startAim : startAim;
             Vector2 direction = blade.ToRotationVector2();
-            Vector2 shift = Vector2.Lerp(lastOwnerCenter, owner.Center, fraction) - owner.Center;
-            Vector2 hand = HeldSwordPose.HandWorld(owner, startAim) + shift + direction * OffsetAt(time);
+            Vector2 hand = HeldSwordPose.HandWorld(owner, startAim) + direction * OffsetAt(time);
             Vector2 axis = hand + direction * (Tune.HandleLength * Projectile.scale);
             float angle = MathHelper.ToRadians(Tune.OpenDeg) * OpenAt(time);
             float reach = bladeLength * Tune.TrailOuter;
-            Vector2 a = axis + direction.RotatedBy(angle) * reach;
-            Vector2 b = axis + direction.RotatedBy(-angle) * reach;
+            Vector2 anchor = TrailAnchor(owner);
+            Vector2 a = axis + direction.RotatedBy(angle) * reach - anchor;
+            Vector2 b = axis + direction.RotatedBy(-angle) * reach - anchor;
 
             // Skip a sample that sits on the previous one (the hold stands still): a zero-length segment adds nothing.
             if (hasTips && Vector2.DistanceSquared(a, lastTipA) < 0.25f && Vector2.DistanceSquared(b, lastTipB) < 0.25f)
                 return;
 
-            tipA ??= new PixelTrail(new StylishScissorsTrailStyle(), IsOwner);
-            tipB ??= new PixelTrail(new StylishScissorsTrailStyle(), IsOwner);
+            tipA ??= new PixelTrail(new StylishScissorsTrailStyle(), IsOwner) { Anchor = () => TrailAnchor(owner) };
+            tipB ??= new PixelTrail(new StylishScissorsTrailStyle(), IsOwner) { Anchor = () => TrailAnchor(owner) };
             tipA.Add(a);
             tipB.Add(b);
             lastTipA = a;
             lastTipB = b;
             hasTips = true;
         }
+
+        // What the trail points are measured from: the player, including the smoothing offset used when stepping up a tile.
+        static Vector2 TrailAnchor(Player player) => player.Center + new Vector2(0f, player.gfxOffY);
 
         // ---- hits ----
 
@@ -369,6 +402,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             modifiers.HitDirectionOverride = target.Center.X > Owner.Center.X ? 1 : -1;
             modifiers.SourceDamage *= Tune.SnipDamageMultiplier;
             modifiers.Knockback *= Tune.SnipKnockbackMultiplier;
+            if (SnipCount > 1)
+            {
+                modifiers.SourceDamage *= Tune.TripleDamageMultiplier;
+                if (SnipAt(timer) < SnipCount - 1)
+                    modifiers.Knockback *= Tune.TripleEarlyKnockback; // keep the enemy in reach for the next snip
+            }
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)

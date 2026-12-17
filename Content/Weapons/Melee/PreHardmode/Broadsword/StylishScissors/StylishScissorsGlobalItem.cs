@@ -55,8 +55,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             float aim = HeldAim.Capture(player);
             float speed = MathHelper.Clamp(1f + (player.GetTotalAttackSpeed(DamageClass.Melee) - 1f) * StylishScissorsTuning.AttackSpeedInfluence, StylishScissorsTuning.SpeedScaleMin, StylishScissorsTuning.SpeedScaleMax);
 
-            // ai[0] = the combo index (0 for now: the hold combo comes in the next patch), ai[1] = unused, ai[2] = the aim angle.
-            Projectile.NewProjectile(source, player.MountedCenter, new Vector2(speed, 0f), type, damage, knockback, player.whoAmI, 0f, 0f, aim);
+            // ai[0] = the combo step (see StylishScissorsPlayer), ai[1] = unused, ai[2] = the aim angle.
+            int step = player.GetModPlayer<StylishScissorsPlayer>().TakeStep();
+            Projectile.NewProjectile(source, player.MountedCenter, new Vector2(speed, 0f), type, damage, knockback, player.whoAmI, step, 0f, aim);
             return false;
         }
     }

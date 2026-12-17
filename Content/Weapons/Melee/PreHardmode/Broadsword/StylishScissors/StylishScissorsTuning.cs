@@ -13,6 +13,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
         // ---- damage ----
         public static float SnipDamageMultiplier => 1f;      // every enemy inside the open blades when they close, once per snip
         public static float SnipKnockbackMultiplier => 1f;
+        public static float TripleDamageMultiplier => 1f;    // each of the triple's snips (on top of SnipDamageMultiplier)
+        public static float TripleEarlyKnockback => 0.3f;    // knockback fraction of every snip of the triple except the last
+
+        // ---- combo (hold: snip, snip, triple snip) ----
+        public static int NormalSnips => 2;                  // single snips before the triple
+        public static int TripleSnips => 3;                  // fast snips in the last step
+        public static int ShutTicks => 1;                    // the triple: stays shut this long after a snip
+        public static int ReopenTicks => 3;                  // the triple: springs open again this fast
+        public static bool ReaimBetweenSnips => true;        // the triple follows the cursor while reopening (false = locks at the first snip)
+        public static int ComboResetTicks => 30;             // button up this long restarts the cycle
 
         // ---- hitbox (does not change what you see) ----
         public static float BladeLength => 40f;       // hand to the blade tips; the art should measure about this
@@ -62,6 +72,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
 
         // ---- sound ----
         public static float LungeSoundVolume => 0.3f;
+        public static float SnapPitchStep => 0.12f;   // each further snip of the triple sounds this much higher
         public static float SnapSoundVolume => 1f;    // ScissorsSnap1-3
         public static float HitSoundVolume => 0.8f;   // ScissorSwingHit1-3, when a snip lands on an enemy
 
