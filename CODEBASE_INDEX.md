@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-18 | 570 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-18 | 571 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -13,6 +13,7 @@ Project bases -> derived:
 - BurstRingStyle: DefaultBurstRingStyle, MandibleSnapRingStyle
 - ChargedBladeProjectile: BladeOfGrassBladeProjectile, BoneSwordBladeProjectile, CandyCaneSwordBladeProjectile, FalconBladeSwingProjectile, FlymealBladeProjectile, LightsBaneBladeProjectile, NightsEdgeBladeProjectile, OreSwordBladeProjectile, WoodenSwordBladeProjectile, ZombieArmBladeProjectile
 - ChargedBladeTrailStyle: BladeOfGrassSweepTrailStyle, BoneSwordSweepTrailStyle, CandyCaneSwordSweepTrailStyle, FlymealSweepTrailStyle, LightsBaneSweepTrailStyle, NightsEdgeSweepTrailStyle, OreSwordSweepTrailStyle, WoodenSwordSweepTrailStyle, ZombieArmSweepTrailStyle
+- CloudGore: PurpleClubberfishCloudGore
 - DarkLanceOrbTrailStyle: DarkLanceEmberTrailStyle
 - EnchantedBoomerangBase: EnchantedBoomerangProjectile, EtherealBoomerangProjectile
 - FlailFx: BallOHurtFx, BlueMoonFx, FlamingMaceFx, MaceFx, MeatballFx, SunfuryFlailFx
@@ -76,7 +77,7 @@ tModLoader/other bases -> project types:
 - ModCommand (1): GiveWeaponsCommand
 - ModConfig (1): ReworksToggleConfig
 - ModDust (1): BreathingReedAirDust
-- ModGore (1): PurpleClubberfishCloudGore
+- ModGore (1): CloudGore
 - byte (1): IwrPacket
 
 ## Files
@@ -139,6 +140,9 @@ tModLoader/other bases -> project types:
 **ClothQuad.cs** uses: VineDraw
   static class ClothQuad
     +Draw(Texture2D,Vector2,Vector2,Vector2,Vector2,Color)[s]
+**CloudGore.cs**
+  abstract class CloudGore : ModGore
+    #Variant:int[ab] #Drag:float[ab] #Rise:float[ab] #SpinMax:float[ab] #GrowPerTick:float[ab] #FadePerTick:int[ab] #LightInfluence:float[ab] #Tint:Color[ab] +Texture:string[ov] +Update(Gore)[ov] +GetAlpha(Gore,Color)[ov]
 **Contact.cs**
   static class Contact
     +EntryPoint(Vector2,Vector2,Rectangle)[s]
@@ -1303,9 +1307,9 @@ tModLoader/other bases -> project types:
 **PurpleClubberfishBubbleProjectile.cs** uses: PurpleClubberfishBlastProjectile, PurpleClubberfishFx, PurpleClubberfishMesh, PurpleClubberfishTuning, TileDust
   class PurpleClubberfishBubbleProjectile : ModProjectile
     +Texture:string[ov] +OnSpawn(IEntitySource)[ov] +CanDamage()[ov] +AI()[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
-**PurpleClubberfishCloudGore.cs** uses: PurpleClubberfishTuning
-  abstract class PurpleClubberfishCloudGore : ModGore
-    #Variant:int[ab] +Texture:string[ov] +Update(Gore)[ov] +GetAlpha(Gore,Color)[ov]
+**PurpleClubberfishCloudGore.cs** uses: CloudGore, PurpleClubberfishTuning
+  abstract class PurpleClubberfishCloudGore : CloudGore
+    #Drag:float[ov] #Rise:float[ov] #SpinMax:float[ov] #GrowPerTick:float[ov] #FadePerTick:int[ov] #LightInfluence:float[ov] #Tint:Color[ov]
   class PurpleClubberfishCloudGore1 : PurpleClubberfishCloudGore
     #Variant:int[ov]
   class PurpleClubberfishCloudGore2 : PurpleClubberfishCloudGore
