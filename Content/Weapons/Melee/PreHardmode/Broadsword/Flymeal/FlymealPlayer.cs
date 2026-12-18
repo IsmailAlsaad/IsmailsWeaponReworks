@@ -1,16 +1,34 @@
-﻿using Terraria;
+﻿using IsmailsWeaponReworks.Common.Rework;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flymeal
 {
     /// <summary>
-    /// The Flymeal's state on the owner's machine (nothing here is synced): how the last swing ended, so the next one continues from there
-    /// and alternates down and up.
+    /// Keeps the held blade alive: whenever the Flymeal is held (and its rework is on) and no FlymealBladeProjectile exists, the owner's client
+    /// spawns one. The blade removes itself when another item is held. Nothing here is synced: the projectile is a normal owner-spawned projectile.
     /// </summary>
     public class FlymealPlayer : ModPlayer
     {
-        public int LastPhase = -1;       // FlymealSwingProjectile.Phase of the previous swing, -1 = none yet
-        public float LastEndArm;         // where the arm was when the previous swing ended (relative to its aim)
-        public uint LastEndTick;         // Main.GameUpdateCount when it ended
+        public override void PostUpdate()
+        {
+            if (Player.whoAmI != Main.myPlayer || Player.dead || Player.noItems || Player.CCed)
+                return;
+            Item item = Player.HeldItem;
+            if (item.type != ItemID.Flymeal || !ReworkToggle.Holds(Player, item.type))
+                return;
+
+            int type = ModContent.ProjectileType<FlymealBladeProjectile>();
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile projectile = Main.projectile[i];
+                if (projectile.active && projectile.owner == Player.whoAmI && projectile.type == type)
+                    return;
+            }
+            Projectile.NewProjectile(Player.GetSource_ItemUse(item), Player.MountedCenter, Vector2.Zero, type,
+                Player.GetWeaponDamage(item), Player.GetWeaponKnockback(item, item.knockBack), Player.whoAmI);
+        }
     }
 }

@@ -121,8 +121,7 @@ Projectiles: {
 	CandyProjectile.DisplayName: Candy Projectile
 	CandyBlastProjectile.DisplayName: Candy Blast Projectile
 	BeeKeeperIdleProjectile.DisplayName: Bee Keeper Idle Projectile
-	FlymealSwingProjectile.DisplayName: Flymeal Swing Projectile
-	FlymealIdleProjectile.DisplayName: Flymeal Idle Projectile
+	FlymealBladeProjectile.DisplayName: Flymeal Blade Projectile
 	IceBladeIdleProjectile.DisplayName: Ice Blade Idle Projectile
 	PhasebladeIdleProjectile.DisplayName: Phaseblade Idle Projectile
 	StarfuryIdleProjectile.DisplayName: Starfury Idle Projectile

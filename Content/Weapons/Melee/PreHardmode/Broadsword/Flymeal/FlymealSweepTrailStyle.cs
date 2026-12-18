@@ -1,4 +1,5 @@
 ﻿using IsmailsWeaponReworks.Common;
+using IsmailsWeaponReworks.Common.ChargedBlade;
 using Microsoft.Xna.Framework;
 using System;
 using Terraria;
@@ -9,7 +10,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
     /// The trail a Flymeal swing leaves (a SweepTrail): a fan that starts as a thin line at the tip and widens down the blade; pale yellow-green
     /// on the tip edge, sickly green in the middle, deep olive toward the hand, fading from its tail.
     /// </summary>
-    public class FlymealSweepTrailStyle : SweepTrailStyle
+    public class FlymealSweepTrailStyle : ChargedBladeTrailStyle
     {
         public override float Grid => FlymealTuning.PixelSize;
         public override int LifeTicks => FlymealTuning.TrailLifeTicks;

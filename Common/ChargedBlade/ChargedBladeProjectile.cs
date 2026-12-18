@@ -68,6 +68,10 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         protected virtual void OnOwnerHit(NPC target, NPC.HitInfo hit, bool fullBefore) { }
         /// <summary>Owner's client, every time a new swing begins (also a swing chained out of the previous one): the weapon resets whatever it counts per swing. The hit memory of the swing was just cleared.</summary>
         protected virtual void OnOwnerSwingBegan() { }
+        /// <summary>Owner's client, every tick while the strike is damaging (the cutting part of a swing). The Flymeal strikes town NPCs from here, which a projectile never damages by itself.</summary>
+        protected virtual void OnOwnerDamagingTick() { }
+        /// <summary>True when the blade (the same swept line the enemies are tested with) touches the box this tick. 'width' is the hit line's thickness in pixels (use Tune.HitWidth * Projectile.scale).</summary>
+        protected bool BladeTouchesBox(Rectangle box, float width) { return BladeTouches(box, width); }
         /// <summary>Sideways grip, in pixels at scale 1 (visual only, the reach and the hit line stay): positive slides the sprite toward the lower side of the blade, negative toward the upper side, whichever way the player faces. 0 = the hilt corner sits in the hand.</summary>
         protected virtual float GripSideOffset => 0f;
 
@@ -451,6 +455,8 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
                 SwingEffects();
                 if (!IsOwner && Damaging)
                     remoteHits.Update(Projectile, swingSerial, npc => FxHitSpark(npc.Center, chargeShown));
+                if (IsOwner && Damaging)
+                    OnOwnerDamagingTick();
 
                 trail?.Tick();
                 timer++;
