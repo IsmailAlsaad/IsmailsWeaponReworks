@@ -36,7 +36,8 @@ namespace IsmailsWeaponReworks.Common.Umbrella
         // (the server, or the single player) and sent along with it; 0 = none.
         public int Uid;
         static int counter;
-        PixelTrail trail;
+
+        //PixelTrail trail;
 
         UmbrellaTuning Tune => UmbrellaHeldProjectile.SharedTune;
 
@@ -104,15 +105,15 @@ namespace IsmailsWeaponReworks.Common.Umbrella
 
         public override bool PreDraw(Projectile projectile, ref Color lightColor)
         {
-            if (Deflected)
-                trail?.Draw();
+            //if (Deflected)
+            //    trail?.Draw();
             return true;
         }
 
         public override void OnKill(Projectile projectile, int timeLeft)
         {
-            if (Deflected)
-                DetachedTrails.Hand(trail);
+            //if (Deflected)
+            //    DetachedTrails.Hand(trail);
         }
 
         public override void SendExtraAI(Projectile projectile, BitWriter bitWriter, BinaryWriter binaryWriter)
