@@ -12,7 +12,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
         // ---- sword ----
         // The swing itself (the arm, the chained chops, the idle pose, the hit line, the blade length) is exactly the wooden / ore swords':
         // FlymealBladeTune forwards it to WoodenSwordTuning. Only what is below belongs to the Flymeal.
-        public static float GripOffset => 0f;         // where the hand holds the sword: pixels back along the blade from the hilt (visual only; positive slides the sword back through the hand, negative pushes it forward), at scale 1
+        public static float GripOffset => 5f;         // where the hand holds the sword: pixels back along the blade from the hilt (visual only; positive slides the sword back through the hand, negative pushes it forward), at scale 1
         public static float GripSideOffset => 0f;     // sideways: positive slides the sprite toward the lower side of the blade, negative toward the upper side (visual only)
 
         // ---- stinky ----
