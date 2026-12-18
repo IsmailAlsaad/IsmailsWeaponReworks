@@ -86,10 +86,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             FlymealFx.PlayHit(position);
         }
 
+        // Every machine, every tick: fumes drift up off the blade, so the sword itself looks stinky (also while it idles).
+        protected override void TickVisuals(ChargedBladePose pose)
+        {
+            FlymealFx.EdgeStink(pose.Hand, pose.Tip, pose.Striking);
+        }
+
         // Owner's client, for every true melee hit: +StinkAddTicks of Stinky.
         protected override void OnOwnerHit(NPC target, NPC.HitInfo hit, bool fullBefore)
         {
-            FlymealStink.Add(target, FlymealTuning.StinkAddTicks);
+            FlymealStink.Add(target, FlymealTuning.StinkAddTicks, Main.player[Projectile.owner], Projectile.damage);
         }
 
         protected override void OnOwnerSwingBegan()
@@ -114,7 +120,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
                 int damage = (int)(Projectile.damage * multiplier + defenseLoss);
                 int direction = npc.Center.X > Main.player[Projectile.owner].Center.X ? 1 : -1;
                 npc.SimpleStrikeNPC(damage, direction, false, Projectile.knockBack, DamageClass.Melee);
-                FlymealStink.Add(npc, FlymealTuning.StinkAddTicks);
+                FlymealStink.Add(npc, FlymealTuning.StinkAddTicks, Main.player[Projectile.owner], Projectile.damage);
                 FxHitSpark(npc.Center, 0f);
                 CameraShake.Punch(npc.Center, FlymealTuning.HitShake * 0.6f, 8);
             }

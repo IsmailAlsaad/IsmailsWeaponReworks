@@ -11,11 +11,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
     /// </summary>
     public static class FlymealStink
     {
-        public static void Add(NPC npc, int ticks)
+        // 'owner' is the player whose Flymeal did it and 'swingDamage' the sword's damage (the stinkbug stings are a fraction of it): the target
+        // joins the owner's list of stinky enemies (FlymealPlayer.Track), which times the stinkbugs.
+        public static void Add(NPC npc, int ticks, Player owner, int swingDamage)
         {
             int index = npc.FindBuffIndex(BuffID.Stinky);
             int remaining = index >= 0 ? npc.buffTime[index] : 0;
             npc.AddBuff(BuffID.Stinky, Math.Min(FlymealTuning.StinkCapTicks, remaining + ticks));
+            if (!npc.buffImmune[BuffID.Stinky])
+                owner.GetModPlayer<FlymealPlayer>().Track(npc, swingDamage);
         }
     }
 }

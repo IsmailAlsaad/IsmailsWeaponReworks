@@ -19,6 +19,61 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
         public static int StinkAddTicks => 120;       // every hit adds this much to the Stinky debuff's remaining time (2 seconds)
         public static int StinkCapTicks => 1200;      // the stacking never takes the remaining time above this (20 seconds)
 
+        // ---- damage (stinkbug stings) ----
+        public static float StingDamageFraction => 0.25f; // a sting does this fraction of the swing's damage (no knockback; never to town NPCs)
+
+        // ---- stinkbug swarm (the owner's FlymealPlayer times the spawns) ----
+        public static int StinkbugNpcId => 669;       // the vanilla Stinkbug critter: its sprite sheet is the bugs' art (Images/NPC_669)
+        public static int BugFirstTicks => 90;        // the first bug comes this long after Stinky starts on an enemy
+        public static int BugEveryTicks => 120;       // then one more this often while Stinky stays active
+        public static int BugMaxPerEnemy => 3;
+        public static int BugMaxPerPlayer => 30;
+        public static int StinkGraceTicks => 120;     // a target whose Stinky never showed up (immune, or the buff is still in flight) is dropped after this long
+        public static int StingMinTicks => 60;        // a bug stings every random StingMinTicks..StingMaxTicks
+        public static int StingMaxTicks => 180;
+
+        // ---- stinkbug hitbox / size ----
+        public static int BugSize => 12;              // the projectile's square hitbox in pixels (it never hits anything; this is only its size)
+        public static bool ShowBugDebug => false;     // magenta overlay on the bug's hitbox
+
+        // ---- stinkbug hover (the Bee Keeper's wander, over the enemy's head) ----
+        public static float BugHoverHeight => 26f;    // the middle of the swarm, above the enemy's top
+        public static float BugRadiusScale => 0.6f;   // how far sideways a bug wanders, as a fraction of the enemy's width ...
+        public static float BugRadiusMinX => 16f;     // ... but never less than this
+        public static float BugRadiusMaxX => 46f;     // ... and never more than this
+        public static float BugRadiusY => 12f;
+        public static float BugFlutterSpeed => 0.05f; // radians per tick of the wander
+        public static float BugSpring => 0.025f;      // pull toward the wander point
+        public static float BugDamping => 0.9f;       // velocity kept per tick
+        public static float BugMaxSpeed => 8f;
+        public static float BugBuzzJitter => 0.3f;    // random shake added to the velocity
+        public static float BugSnapDistance => 700f;  // a bug further away than this jumps back to its enemy
+        public static float BugFollow => 0.85f;       // how much of the enemy's own motion each bug rides along with
+
+        // ---- stinkbug look ----
+        public static float BugScale => 0.8f;
+        public static int BugPopTicks => 10;          // a new bug grows to full size over this long
+        public static int BugFlapTicks => 3;          // ticks per wing frame
+        public static int BugFrames => 8;             // frames in the vanilla sheet (26x20 each, stacked)
+        public static int BugFlyFrameStart => 4;      // the flying state is this frame and the ones below it
+        public static bool BugSpriteFacesRight => false; // the vanilla critter sprite faces left: flip this if the bugs fly backwards
+        public static int BugLeaveTicks => 40;       // a leaving bug shrinks, fades and rises for this long, then is gone
+        public static float BugLeaveRise => 0.25f;
+        public static float BugLeaveDrift => 0.15f;
+        public static float StingJab => 7f;           // a sting pushes the bug this far toward the enemy and back
+        public static int StingJabTicks => 10;
+        public static int BugFumeOneIn => 40;         // each tick a hovering bug lets off a wisp of fumes with this one-in chance
+
+        // ---- stinky blade edge (fumes drift up off the blade of the held Flymeal) ----
+        public static float EdgeStinkChance => 0.12f; // per tick (60 ticks = 1 second)
+        public static float EdgeStinkStrikeBoost => 1.8f; // times this while the blade is cutting
+        public static float EdgeStinkFrom => 0.3f;    // wisps start this far along the blade (0 = the hand, 1 = the tip) ...
+        public static float EdgeStinkSpread => 4f;    // ... and this many pixels off the line
+        public static float EdgeStinkRiseMin => 0.4f; // upward speed of a wisp
+        public static float EdgeStinkRiseMax => 1.1f;
+        public static float EdgeStinkScaleMin => 0.7f;
+        public static float EdgeStinkScaleMax => 1.1f;
+
         // ---- town NPCs (vanilla's Flymeal rules: 2x, and 4x on the Nurse to beat her self-healing) ----
         public static float TownDamageMultiplier => 2f;
         public static float NurseDamageMultiplier => 4f;
