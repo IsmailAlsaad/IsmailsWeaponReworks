@@ -1,4 +1,5 @@
 ﻿using IsmailsWeaponReworks.Common;
+using IsmailsWeaponReworks.Common.ChargedBlade;
 using Microsoft.Xna.Framework;
 using System;
 using Terraria;
@@ -9,7 +10,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BeeK
     /// The trail a Bee Keeper swing leaves (a SweepTrail): a fan that starts as a thin line at the tip and widens down the blade; pale honey
     /// on the tip edge, amber in the middle, deep orange toward the hand, fading from its tail.
     /// </summary>
-    public class BeeKeeperSweepTrailStyle : SweepTrailStyle
+    public class BeeKeeperSweepTrailStyle : ChargedBladeTrailStyle
     {
         public override float Grid => BeeKeeperTuning.PixelSize;
         public override int LifeTicks => BeeKeeperTuning.TrailLifeTicks;

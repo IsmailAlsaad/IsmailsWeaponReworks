@@ -1,4 +1,5 @@
 ﻿using IsmailsWeaponReworks.Common;
+using IsmailsWeaponReworks.Common.ChargedBlade;
 using Microsoft.Xna.Framework;
 
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Starfury
@@ -9,14 +10,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Star
     /// cream core, the middle is gold and the side toward the hand fades into pink; the fan fades from its tail with age. Every number
     /// is read live from StarfuryTuning, so hot reload works.
     /// </summary>
-    public class StarfurySweepTrailStyle : SweepTrailStyle
+    public class StarfurySweepTrailStyle : ChargedBladeTrailStyle
     {
-        readonly float charge;
-
-        // charge = 0..1 (hits / StarfuryTuning.MaxHits) when the swing started: a higher charge leaves a stronger trail.
-        public StarfurySweepTrailStyle(float charge)
+        // Charge (0..1, hits / StarfuryTuning.MaxHits) is set by the blade while it lays the fan: a higher charge leaves a stronger trail.
+        public StarfurySweepTrailStyle(float charge = 0f)
         {
-            this.charge = charge;
+            Charge = charge;
         }
 
         public override float Grid => StarfuryTuning.PixelSize;
@@ -28,7 +27,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Star
 
         public override Color GetColor(float across, float age)
         {
-            float fade = Falloff(age) * StarfuryTuning.TrailOpacityAt(charge);
+            float fade = Falloff(age) * StarfuryTuning.TrailOpacityAt(Charge);
             Color color = ThreeStop(across, StarfuryTuning.CoreColor, StarfuryTuning.GoldColor, StarfuryTuning.PinkColor);
             return color * (fade * (1f - 0.6f * across));
         }

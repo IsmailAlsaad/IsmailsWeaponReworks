@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -25,7 +26,7 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
     /// start the same swing when the serial changes and run the same timers for pose, trail, sound and sparks. Hits and damage are the
     /// owner's alone (RemoteHitTracker gives the others their hit sparks). No custom packets.
     /// </summary>
-    public abstract partial class ChargedBladeProjectile : ModProjectile, IDrawnBehindCarried
+    public abstract partial class ChargedBladeProjectile : ModProjectile, IDrawnBehindCarried, IBehindHandDrawer
     {
         // ---- what a weapon fills in (everything else is shared) ----
 
@@ -105,6 +106,22 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         /// <summary>A sprite that is not a whole asset (a frame cut out of a sheet, or one that changes color): when this returns a texture it is drawn and measured instead of SpriteAsset. Null = use SpriteAsset.</summary>
         protected virtual Texture2D SpriteOverride => null;
 
+        /// <summary>True = the sword sprite (its glow copies and flash) is drawn INSIDE the player's layers, over the body but UNDER the front arm and hand (Common/BehindHandLayer), exactly like the held idle swords; the trail and DrawAfterBlade stay in PreDraw. By default false (the sprite is drawn by PreDraw, over the hand).</summary>
+        protected virtual bool SpriteBehindHand => false;
+
+        /// <summary>Only with SpriteBehindHand: queue extra DrawData that belongs UNDER the sword sprite (a glow copy, a halo). Positions are screen positions (world minus Main.screenPosition); pose.SpritePosition is a world position.</summary>
+        protected virtual void QueueBehindHandGlow(ref PlayerDrawSet drawInfo, Texture2D texture, ChargedBladePose pose) { }
+
+        /// <summary>True = the weapon drives the arm and the blade itself (the Starfury's star call): a running swing is cut short, no swing starts, and CustomPose gives the pose. Every machine must answer the same from synced state. By default never.</summary>
+        protected virtual bool CustomPoseActive => false;
+
+        /// <summary>The pose while CustomPoseActive. 'customTicks' counts from 0 on the first tick of the custom pose; 'startArm' and 'startTilt' are the facing-local angles (radians) the sword had when it began. Give WORLD angles (like the swing's, in the player's own frame). The sword is then at the pose it ends in when the weapon lets go, and eases into the ready pose from there.</summary>
+        protected virtual void CustomPose(Player owner, int customTicks, float startArm, float startTilt, out float worldArm, out float worldBlade)
+        {
+            worldArm = 0f;
+            worldBlade = 0f;
+        }
+
         /// <summary>A last tint for the sword sprite itself (not the trail, glow or outline): the Zombie Arm turns red while it is tired. By default the color is unchanged.</summary>
         protected virtual Color TintSword(Color color) { return color; }
 
@@ -138,6 +155,10 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         bool pendingChained;
         bool pendingStab;         // a stab the owner started that this machine has not begun yet
         bool syncedOnce;          // the first packet only tells where the stab counter is (a late joiner must not replay an old stab)
+        bool customWas;           // CustomPoseActive on the previous tick
+        int customTicks;          // ticks the custom pose has run
+        float customStartArm;     // the facing-local pose the sword had when the custom pose began
+        float customStartTilt;
         bool rightWasDown;        // owner: the right button on the previous tick (a stab needs a fresh press)
         int stabBuffer;           // owner: ticks a right click during a strike is still remembered
         bool stabbing;
@@ -361,6 +382,13 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             bool charged = chargeTarget >= Tune.ChargedAt;
             outlineShown += ((charged ? 1f : 0f) - outlineShown) * MathHelper.Clamp(Tune.OutlineFade, 0.01f, 1f);
 
+            // A weapon-driven pose (the Starfury's call) cuts a running swing short and keeps the next one from starting.
+            bool custom = CustomPoseActive;
+            if (custom && swinging)
+                EndSwing(owner);
+            if (!custom)
+                customWas = false;
+
             // The impale (right click BELOW full charge, only blades with an ImpaleTune) and the stab (right click at full charge) are checked first, so they win over the next swing.
             TryStartImpale(owner);
             TryStartStab(owner);
@@ -382,6 +410,24 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
             else if (stabbing)
             {
                 StabPose(owner, out worldArm, out worldBlade);
+            }
+            else if (custom)
+            {
+                facing = owner.direction >= 0 ? 1 : -1;
+                if (!customWas)
+                {
+                    customWas = true;
+                    customTicks = 0;
+                    customStartArm = armLocal;
+                    customStartTilt = tiltRad;
+                }
+                CustomPose(owner, customTicks, customStartArm, customStartTilt, out worldArm, out worldBlade);
+                customTicks++;
+                // The ready pose eases from wherever the custom pose ends.
+                armLocal = HeldSwordPose.ToWorld(facing, worldArm);
+                tiltRad = MathHelper.WrapAngle(worldBlade - worldArm) * facing;
+                owner.itemAnimation = 2;
+                owner.itemTime = 2;
             }
             else if (swinging)
             {
@@ -611,8 +657,8 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         // still striking is never interrupted; one that has finished its strike (even if it is already recovering) is flowed out of.
         void TryStartSwing()
         {
-            if (stabbing || impaling)
-                return; // the stab and the impale run their own timelines; a held left click resumes swinging right after them
+            if (stabbing || impaling || CustomPoseActive)
+                return; // the stab, the impale and a weapon-driven pose run their own timelines; a held left click resumes swinging right after them
             bool afterStrike = swinging && timer >= StrikeEnd;
             if (swinging && !afterStrike)
                 return;
@@ -858,8 +904,9 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
         {
             trail?.Draw();
 
-            if (BladeHidden)
+            if (BladeHidden || SpriteBehindHand)
             {
+                // With SpriteBehindHand the sprite itself is queued by AddBehindHandDrawData (under the hand); only the layers in front stay here.
                 DrawAfterBlade(MakePose());
                 DrawBladeDebug();
                 return;
@@ -897,6 +944,33 @@ namespace IsmailsWeaponReworks.Common.ChargedBlade
 
             DrawAfterBlade(MakePose());
             DrawBladeDebug();
+        }
+
+        // Called by BehindHandLayer on every machine, only for a blade with SpriteBehindHand: the sword sprite (and the weapon's glow under it) is
+        // drawn in the player's layers, over the body and under the front arm and hand, like the held idle swords.
+        public void AddBehindHandDrawData(ref PlayerDrawSet drawInfo)
+        {
+            if (!SpriteBehindHand || ticks == 0 || BladeHidden)
+                return;
+            var asset = SpriteAsset;
+            Texture2D texture = SpriteOverride;
+            if (texture == null)
+            {
+                if (!asset.IsLoaded)
+                    return;
+                texture = asset.Value;
+            }
+            HeldSwordPose.Sprite(texture, Projectile.spriteDirection, out Vector2 origin, out float rotationOffset, out SpriteEffects effects);
+
+            Vector2 position = Projectile.Center + SpriteGripShift() - Main.screenPosition;
+            float rotation = Projectile.rotation + rotationOffset;
+            float scale = Projectile.scale * BladeGrow;
+            Color light = Lighting.GetColor((int)(Projectile.Center.X / 16f), (int)(Projectile.Center.Y / 16f));
+
+            QueueBehindHandGlow(ref drawInfo, texture, MakePose());
+            drawInfo.DrawDataCache.Add(new DrawData(texture, position, null, TintSword(Color.Lerp(light, Color.White, 0.2f + 0.5f * flash)), rotation, origin, scale, effects, 0));
+            if (flash > 0.01f)
+                drawInfo.DrawDataCache.Add(new DrawData(texture, position, null, Tune.CoreColor * (0.7f * flash), rotation, origin, scale, effects, 0));
         }
 
         // The sprite's pose for the visual hooks (the same position, rotation and flip PreDraw draws with). SpriteSize stays zero until the
