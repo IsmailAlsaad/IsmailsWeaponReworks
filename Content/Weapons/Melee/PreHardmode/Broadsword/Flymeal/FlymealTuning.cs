@@ -81,6 +81,30 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
         public static float EdgeStinkScaleMin => 0.7f;
         public static float EdgeStinkScaleMax => 1.1f;
 
+        // ---- fart cloud (a stinky enemy died: a no-damage cloud that spreads Stinky) ----
+        public static int CloudStinkTicks => 300;     // +5 s of Stinky on every other enemy inside
+        public static float CloudRadiusPx => 40f;     // the circle that spreads it: 80 px = about 5 tiles wide
+        public static int CloudApplyTicks => 30;      // an enemy that is inside during these first ticks gets it (once each)
+        public static int CloudTicks => 60;           // the cloud lingers this long
+        public static bool CloudAffectsTownNpcs => false; // town NPCs are left alone (critters always are)
+
+        // ---- fart cloud look (the Purple Clubberfish pop in green and yellow) ----
+        public static int CloudRingCount => 22;       // dust in the ring that flies out when the cloud appears
+        public static int CloudGoreCount => 10;       // smoke clouds
+        public static float CloudGoreSpawnRadius => 18f; // they start scattered inside this radius
+        public static float CloudGoreSpeed => 2.5f;   // top starting speed (each cloud gets a random share of it)
+        public static float CloudGoreUpward => 0.4f;  // extra upward push at the start
+        public static float CloudGoreScaleMin => 0.5f;
+        public static float CloudGoreScaleMax => 1.2f;
+        public static float CloudGoreGrowPerTick => 0.02f; // how much each cloud grows every tick
+        public static float CloudGoreSpinMax => 0.04f;     // random spin per tick (radians), either direction
+        public static float CloudGoreDrag => 0.95f;   // the speed is multiplied by this every tick
+        public static float CloudGoreRise => 0.03f;   // upward speed gained per tick
+        public static int CloudGoreStartAlpha => Terraria.Main.rand.Next(60, 150); // 0 = solid, 255 = invisible
+        public static int CloudGoreFadePerTick => 3;  // alpha added per tick: with the start alpha above this sets how long they last
+        public static float CloudGoreLightInfluence => 0.3f; // 0 = glows at its own color, 1 = dark where the world is dark
+        public static Color CloudGoreColor => new Color(197, 234, 211); // the tint (the vanilla smoke is grey): a yellow-green
+
         // ---- town NPCs (vanilla's Flymeal rules: 2x, and 4x on the Nurse to beat her self-healing) ----
         public static float TownDamageMultiplier => 2f;
         public static float NurseDamageMultiplier => 4f;

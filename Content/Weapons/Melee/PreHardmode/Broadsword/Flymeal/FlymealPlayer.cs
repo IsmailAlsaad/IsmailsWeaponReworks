@@ -95,6 +95,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
                 NPC npc = Main.npc[target.Index];
                 if (!npc.active || npc.type != target.Type || npc.life <= 0)
                 {
+                    // It died (the same enemy, its life gone: from any cause, also on this client when someone else struck the last blow), as
+                    // opposed to despawning or leaving: its fart cloud appears where it was.
+                    if (npc.type == target.Type && npc.life <= 0)
+                        SpawnCloud(npc.Center, target.Damage);
                     stinky.RemoveAt(i);
                     continue;
                 }
@@ -141,6 +145,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
                     perEnemy[index]++;
             }
             return count;
+        }
+
+        // Owner's client: the fart cloud of a dead stinky enemy, a real projectile (so every machine sees it). Its damage field carries the sword's
+        // damage, which the enemies it makes stinky use for their stinkbug stings.
+        void SpawnCloud(Vector2 position, int swordDamage)
+        {
+            Projectile.NewProjectile(Player.GetSource_FromThis(), position, Vector2.Zero, ModContent.ProjectileType<FlymealCloudProjectile>(), Math.Max(1, swordDamage), 0f, Player.whoAmI);
         }
 
         // A real projectile (so every machine sees it): ai[0] = the target, ai[1] = 0 (hovering), ai[2] = the bug's seed. It starts high above the

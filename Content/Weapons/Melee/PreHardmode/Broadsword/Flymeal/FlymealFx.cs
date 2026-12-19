@@ -34,7 +34,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
 
         static void Smoke(Vector2 position, Vector2 velocity, float scale)
         {
-            Dust smoke = Dust.NewDustPerfect(position, DustID.Smoke, velocity, 130, FlymealTuning.SmokeColor, scale);
+            Dust smoke = Dust.NewDustPerfect(position, Main.rand.NextBool() ? DustID.Smoke : DustID.FartInAJar, velocity, 130, FlymealTuning.SmokeColor, scale);
             smoke.noGravity = true;
         }
 
@@ -89,6 +89,62 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             if (Main.dedServ)
                 return;
             Smoke(position, new Vector2(Main.rand.NextFloat(-0.2f, 0.2f), -Main.rand.NextFloat(0.3f, 0.7f)), Main.rand.NextFloat(0.6f, 0.9f));
+        }
+
+        // The fart cloud appears (every machine): a ring of green and yellow dust, smoke clouds tinted yellow-green (the Clubberfish pop's shared
+        // CloudGore) and a big fart.
+        public static void CloudPop(Vector2 center)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item16 with { Volume = 1f, Pitch = -0.5f, PitchVariance = 0.1f }, center);
+            SoundEngine.PlaySound(SoundID.Item16 with { Volume = 0.6f, Pitch = -0.1f, PitchVariance = 0.15f }, center);
+            int ring = System.Math.Max(1, FlymealTuning.CloudRingCount);
+            for (int i = 0; i < ring; i++)
+            {
+                Vector2 velocity = (MathHelper.TwoPi * i / ring).ToRotationVector2() * Main.rand.NextFloat(1.5f, 5f);
+                Dust dust = Dust.NewDustPerfect(center, i % 2 == 0 ? DustID.GreenTorch : DustID.YellowTorch, velocity, 60, default, Main.rand.NextFloat(1.2f, 2f));
+                dust.noGravity = true;
+            }
+            for (int i = 0; i < FlymealTuning.CloudGoreCount; i++)
+            {
+                Vector2 velocity = Main.rand.NextVector2Circular(1f, 1f) * Main.rand.NextFloat() * FlymealTuning.CloudGoreSpeed + new Vector2(0f, -FlymealTuning.CloudGoreUpward);
+                float radius = FlymealTuning.CloudGoreSpawnRadius;
+                Vector2 spot = center + new Vector2(-8f, -8f) + Main.rand.NextVector2Circular(radius, radius);
+                float scale = Main.rand.NextFloat(FlymealTuning.CloudGoreScaleMin, FlymealTuning.CloudGoreScaleMax);
+                Gore gore = Gore.NewGorePerfect(new Terraria.DataStructures.EntitySource_Misc("FlymealCloud"), spot, velocity, CloudGoreType(), scale);
+                gore.alpha = FlymealTuning.CloudGoreStartAlpha;
+                gore.rotation = Main.rand.NextFloat(MathHelper.TwoPi);
+            }
+        }
+
+        // One of the three vanilla chimney smoke looks (see FlymealCloudGore).
+        static int CloudGoreType()
+        {
+            switch (Main.rand.Next(3))
+            {
+                case 0: return Terraria.ModLoader.ModContent.GoreType<FlymealCloudGore1>();
+                case 1: return Terraria.ModLoader.ModContent.GoreType<FlymealCloudGore2>();
+                default: return Terraria.ModLoader.ModContent.GoreType<FlymealCloudGore3>();
+            }
+        }
+
+        // The lingering cloud: called every tick for the projectile's life. 'life' runs 0 (just appeared) to 1 (gone); it thins out as it ages.
+        public static void CloudTick(Vector2 center, float radius, float life)
+        {
+            if (Main.dedServ)
+                return;
+            int count = life < 0.5f ? 3 : 1;
+            for (int i = 0; i < count; i++)
+            {
+                if (Main.rand.NextFloat() < life)
+                    continue;
+                Vector2 spot = center + Main.rand.NextVector2Circular(radius * 0.8f, radius * 0.8f);
+                Dust dust = Dust.NewDustPerfect(spot, Main.rand.NextBool() ? DustID.GreenTorch : DustID.YellowTorch, new Vector2(Main.rand.NextFloat(-0.4f, 0.4f), Main.rand.NextFloat(-1.2f, -0.2f)), 70, default, Main.rand.NextFloat(1.1f, 1.8f));
+                dust.noGravity = true;
+            }
+            if (Main.rand.NextBool(3))
+                Smoke(center + Main.rand.NextVector2Circular(radius * 0.7f, radius * 0.7f), new Vector2(0f, -0.5f), Main.rand.NextFloat(1f, 1.6f));
         }
 
         // Green flecks off the blade tip while it strikes.
