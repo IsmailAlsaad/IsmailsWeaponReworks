@@ -19,7 +19,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
     /// From the first wind-up tick until the slam starts, a falling owner is slowed (Common/FallBrakePlayer): the club works a bit like wings.
     /// A held button chains the next swing INSIDE this same projectile (it starts over, nothing is killed and respawned, so the club is never missing).
     /// MULTIPLAYER: the owner's client decides the click, the aim, the swing, the chained swing, the slam moment, the hits and the fall brake.
-    /// ai[0] = aim, ai[1] = flags (bit 0 the slam has started: set by the owner with netUpdate, B2 spawns the gust there; bit 1 this swing chains
+    /// ai[0] = aim, ai[1] = flags (bit 0 the slam has started: set by the owner with netUpdate; the owner also spawns the gust and pushes itself there; bit 1 this swing chains
     /// from the one before; bits 2 and up which swing of the chain this is: a change tells the other machines to start over), ai[2] = the aim of the
     /// swing before; the melee speed travels in SendExtraAI. Every machine runs the same pose, spine and spine trails. No custom packets.
     /// </summary>
@@ -342,9 +342,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
                 BatBatFx.PlaySlam(owner.Center);
                 if (IsOwner)
                 {
-                    // The slam flag (B2 spawns the gust here).
+                    // The slam flag, and the gust: one per swing (slamAnnounced is cleared by StartOver, so a chained swing makes its own).
                     Projectile.ai[1] = (int)Projectile.ai[1] | 1;
                     Projectile.netUpdate = true;
+                    FireGust(owner);
                 }
             }
 
@@ -359,6 +360,37 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
             previousTime = time;
             time += speed;
             ticks++;
+        }
+
+        // ---- the gust ----
+
+        // Owner only, once per swing at the slam. The gust is a normal projectile, so tModLoader syncs it to everyone else: the aim travels in the
+        // spawn velocity, the damage and knockback in the spawn packet. The aim is stored mirrored in flipped gravity, so undo that for the world.
+        void FireGust(Player owner)
+        {
+            Vector2 direction = (owner.gravDir == -1f ? -Aim : Aim).ToRotationVector2();
+            int damage = Math.Max(1, (int)(Projectile.damage * BatBatTuning.SwingDamageMultiplier * BatBatTuning.GustDamageMultiplier));
+            float knockback = Projectile.knockBack * BatBatTuning.SwingKnockbackMultiplier * BatBatTuning.GustKnockbackMultiplier;
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), owner.MountedCenter + direction * BatBatTuning.GustSpawnDistancePx,
+                direction * BatBatTuning.GustSpeedPx, ModContent.ProjectileType<BatBatGustProjectile>(), damage, knockback, Projectile.owner);
+            PushOwner(owner, direction);
+        }
+
+        // Owner's client: the recoil. The push is added to the player's velocity opposite the aim (so a downward swing lifts and an upward one
+        // drives down), weaker on the ground; the result is capped at PlayerPushMaxSpeed, but a player already faster than that is not slowed.
+        // Vanilla's player sync carries the new velocity to everyone else. Mounts, grapples and pulleys are left alone (like the fall brake).
+        static void PushOwner(Player owner, Vector2 direction)
+        {
+            if (BatBatTuning.PlayerPushSpeed <= 0f || owner.dead || owner.mount.Active || owner.grappling[0] >= 0 || owner.pulley)
+                return;
+            float strength = BatBatTuning.PlayerPushSpeed * (owner.velocity.Y == 0f ? BatBatTuning.PlayerPushGroundFactor : 1f);
+            Vector2 before = owner.velocity;
+            Vector2 after = before - direction * strength;
+            float length = after.Length();
+            float limit = Math.Max(BatBatTuning.PlayerPushMaxSpeed, before.Length());
+            if (length > limit)
+                after *= limit / length;
+            owner.velocity = after;
         }
 
         // ---- the spines and their trails ----
