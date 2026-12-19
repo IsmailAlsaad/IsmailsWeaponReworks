@@ -54,15 +54,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
                 Spark(position, velocity * 0.8f, Main.rand.NextFloat(0.6f, 0.9f), DustID.GreenTorch);
         }
 
-        // A new stinkbug arrives: a small green puff and a quiet, high fart.
+        // A new stinkbug arrives (it floats down from above the enemy and fades in, so no burst: it does not pop out of anything): a faint wisp
+        // and a quiet, high fart.
         public static void BugSpawn(Vector2 position)
         {
             if (Main.dedServ)
                 return;
-            for (int i = 0; i < 3; i++)
-                Spark(position, Main.rand.NextVector2Circular(1.5f, 1.5f), Main.rand.NextFloat(0.7f, 1.1f), DustID.GreenTorch);
-            Smoke(position, new Vector2(0f, -0.5f), Main.rand.NextFloat(0.8f, 1.2f));
-            SoundEngine.PlaySound(SoundID.Item16 with { Volume = 0.3f, Pitch = 0.6f, PitchVariance = 0.2f }, position);
+            Smoke(position, new Vector2(0f, 0.3f), Main.rand.NextFloat(0.6f, 0.9f));
+            SoundEngine.PlaySound(SoundID.Item16 with { Volume = 0.25f, Pitch = 0.6f, PitchVariance = 0.2f }, position);
         }
 
         // A stinkbug jabs its enemy: a green spark at the point of contact and (not every time) a tiny sting sound.

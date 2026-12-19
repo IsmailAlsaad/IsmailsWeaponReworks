@@ -43,16 +43,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
         public static float BugRadiusMaxX => 46f;     // ... and never more than this
         public static float BugRadiusY => 12f;
         public static float BugFlutterSpeed => 0.05f; // radians per tick of the wander
-        public static float BugSpring => 0.025f;      // pull toward the wander point
-        public static float BugDamping => 0.9f;       // velocity kept per tick
+        public static float BugLerp => 0.04f;         // each tick a bug closes this fraction of the way to its wander point (a lerp in world coordinates: nothing glues it to the enemy)
+        public static float BugReturnLerp => 0.3f;    // the same, right after a sting (it hurries back up) ...
+        public static float BugReturnSpeed => 16f;    // ... with this fastest step per tick ...
+        public static int BugReturnTicks => 12;       // ... for this many ticks
+        public static int BugSwitchCheckTicks => 15;  // how often a bug looks for a closer stinky enemy
+        public static float BugSwitchMargin => 48f;   // the other enemy must be this much closer than the one it hovers over (stops flip-flopping)
         public static float BugMaxSpeed => 8f;
         public static float BugBuzzJitter => 0.3f;    // random shake added to the velocity
         public static float BugSnapDistance => 700f;  // a bug further away than this jumps back to its enemy
-        public static float BugFollow => 0.85f;       // how much of the enemy's own motion each bug rides along with
+        public static float BugSpawnHeight => 120f;   // a new bug starts this far above the enemy's top and floats down to it
 
         // ---- stinkbug look ----
         public static float BugScale => 0.8f;
-        public static int BugPopTicks => 10;          // a new bug grows to full size over this long
+        public static int BugFadeInTicks => 30;       // a new bug fades in over this long
         public static int BugFlapTicks => 3;          // ticks per wing frame
         public static int BugFrames => 8;             // frames in the vanilla sheet (26x20 each, stacked)
         public static int BugFlyFrameStart => 4;      // the flying state is this frame and the ones below it
@@ -60,8 +64,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
         public static int BugLeaveTicks => 40;       // a leaving bug shrinks, fades and rises for this long, then is gone
         public static float BugLeaveRise => 0.25f;
         public static float BugLeaveDrift => 0.15f;
-        public static float StingJab => 7f;           // a sting pushes the bug this far toward the enemy and back
-        public static int StingJabTicks => 10;
+        public static float StingDiveLerp => 0.3f;    // the dive closes this fraction of the distance to the enemy's center per tick ...
+        public static float StingDiveMinSpeed => 6f;  // ... but at least this many pixels per tick ...
+        public static float StingDiveSpeed => 24f;    // ... and at most this many
+        public static float StingContactDistance => 10f; // the jab lands when the bug is this close to the center
+        public static int StingDiveMaxTicks => 14;    // the jab lands at the latest after this many ticks of diving
         public static int BugFumeOneIn => 40;         // each tick a hovering bug lets off a wisp of fumes with this one-in chance
 
         // ---- stinky blade edge (fumes drift up off the blade of the held Flymeal) ----

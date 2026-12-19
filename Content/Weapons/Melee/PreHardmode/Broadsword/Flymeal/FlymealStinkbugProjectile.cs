@@ -35,9 +35,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
         int stingClock;
         int stingIndex;
         int nextSting;
-        int targetType;      // owner only: the type of the target when the bug was spawned (a reused NPC slot is not the same enemy)
-        float jab;           // 1 right after a sting, fades to 0
-        Vector2 jabDirection = Vector2.UnitY;
+        int targetType;      // owner only: the type of the target (a reused NPC slot is not the same enemy)
+        int diveTicks;       // > 0 while the bug dives at its enemy (a sting under way)
+        int returnTicks;     // > 0 right after a sting: the bug hurries back to its hover spot
         bool facingRight = true;
         float leaveSide;
 
@@ -57,6 +57,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
         }
 
         // ---- AI ----
+
+        // The AI moves the bug itself: it lerps its position in world coordinates, it is never attached to the enemy.
+        public override bool ShouldUpdatePosition()
+        {
+            return false;
+        }
 
         public override void AI()
         {
@@ -91,6 +97,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
                 Projectile.netUpdate = true;
             }
 
+            Vector2 before = Projectile.Center;
             if (leaving)
             {
                 if (leaveTicks == 0)
@@ -105,13 +112,23 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             }
             else
             {
-                Hover(npc);
-                TickSting(npc);
+                // Owner's client: a Stinky enemy that is closer than the one it hovers over attracts the bug (checked now and then, not mid-dive).
+                if (IsOwner && diveTicks == 0 && (ticks + (int)Seed) % Math.Max(1, FlymealTuning.BugSwitchCheckTicks) == 0)
+                    npc = TrySwitch(owner, npc);
+
+                if (diveTicks > 0)
+                    Dive(npc);
+                else
+                {
+                    Hover(npc);
+                    TickSting(npc);
+                }
                 if (Main.rand.NextBool(Math.Max(1, FlymealTuning.BugFumeOneIn)))
                     FlymealFx.BugFume(Projectile.Center);
             }
 
-            jab = Math.Max(0f, jab - 1f / Math.Max(1, FlymealTuning.StingJabTicks));
+            // The velocity is only how far it moved this tick (for the facing and the tilt): the position is set above.
+            Projectile.velocity = Projectile.Center - before;
             if (Math.Abs(Projectile.velocity.X) > 0.3f)
                 facingRight = Projectile.velocity.X > 0f;
             ticks++;
@@ -168,7 +185,24 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             return npc;
         }
 
-        // Where the bug wants to be: a slow wander (two sines with its own speeds and phases, from its seed) above the enemy's head.
+        // Owner's client: switches to the closest other Stinky enemy when it is closer than this one by BugSwitchMargin (so a bug never flips back
+        // and forth). The target index is synced through ai[0]; the bug then simply flies over to its new enemy (Hover lerps it there).
+        NPC TrySwitch(Player owner, NPC npc)
+        {
+            if (npc == null)
+                return null;
+            float current = Vector2.Distance(Projectile.Center, npc.Center);
+            if (!owner.GetModPlayer<FlymealPlayer>().FindCloserStinky(Projectile.Center, TargetIndex, current - FlymealTuning.BugSwitchMargin, out int index, out int type))
+                return npc;
+            Projectile.ai[0] = index;
+            targetType = type;
+            Projectile.netUpdate = true;
+            return Main.npc[index];
+        }
+
+        // Where the bug wants to be: a slow wander (two sines with its own speeds and phases, from its seed) above the enemy's head. The bug does not
+        // follow the enemy: each tick it closes a fraction of the way to that point (a lerp in world coordinates), so it trails behind a moving
+        // enemy, and a new bug (spawned high above) floats down to it.
         void Hover(NPC npc)
         {
             float radiusX = MathHelper.Clamp(npc.width * FlymealTuning.BugRadiusScale, FlymealTuning.BugRadiusMinX, FlymealTuning.BugRadiusMaxX);
@@ -180,19 +214,19 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             if (Vector2.DistanceSquared(Projectile.Center, target) > FlymealTuning.BugSnapDistance * FlymealTuning.BugSnapDistance)
             {
                 Projectile.Center = target; // left far behind (the enemy teleported): rejoin it
-                Projectile.velocity = Vector2.Zero;
                 return;
             }
 
-            Projectile.Center += npc.velocity * FlymealTuning.BugFollow; // ride along with the enemy's own motion
-            Vector2 velocity = Projectile.velocity;
-            velocity += (target - Projectile.Center) * FlymealTuning.BugSpring;
-            velocity *= FlymealTuning.BugDamping;
-            velocity += Main.rand.NextVector2Circular(FlymealTuning.BugBuzzJitter, FlymealTuning.BugBuzzJitter);
-            float speed = velocity.Length();
-            if (speed > FlymealTuning.BugMaxSpeed)
-                velocity *= FlymealTuning.BugMaxSpeed / speed;
-            Projectile.velocity = velocity;
+            bool returning = returnTicks > 0;
+            if (returning)
+                returnTicks--;
+            Vector2 step = (target - Projectile.Center) * (returning ? FlymealTuning.BugReturnLerp : FlymealTuning.BugLerp);
+            float max = returning ? FlymealTuning.BugReturnSpeed : FlymealTuning.BugMaxSpeed;
+            float length = step.Length();
+            if (length > max)
+                step *= max / length;
+            step += Main.rand.NextVector2Circular(FlymealTuning.BugBuzzJitter, FlymealTuning.BugBuzzJitter);
+            Projectile.Center += step;
         }
 
         // Leaving: drifts up and to its own side while it shrinks and fades (PreDraw).
@@ -206,12 +240,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             float speed = velocity.Length();
             if (speed > max)
                 velocity *= max / speed;
-            Projectile.velocity = velocity;
+            Projectile.Center += velocity;
         }
 
         // ---- the sting ----
 
-        // Every machine runs the same schedule (from the seed and its own clock) and plays the jab; the owner's client does the real strike.
+        // Every machine runs the same schedule (from the seed and its own clock) and flies the same dive; the owner's client does the real strike.
         void TickSting(NPC npc)
         {
             stingClock++;
@@ -220,12 +254,33 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             stingClock = 0;
             stingIndex++;
             nextSting = StingInterval(stingIndex);
+            diveTicks = 1;
+        }
 
-            jab = 1f;
-            jabDirection = (npc.Center - Projectile.Center).SafeNormalize(Vector2.UnitY);
-            FlymealFx.Sting(Projectile.Center + jabDirection * FlymealTuning.StingJab);
-            if (IsOwner)
-                Sting(npc);
+        // The sting: the bug lerps quickly toward the enemy's center in world coordinates (at least StingDiveMinSpeed, at most StingDiveSpeed per
+        // tick); when it arrives it jabs (spark, sound, the owner's strike) and then Hover hurries it back up (BugReturnTicks).
+        void Dive(NPC npc)
+        {
+            if (npc == null)
+            {
+                diveTicks = 0;
+                return;
+            }
+
+            diveTicks++;
+            Vector2 delta = npc.Center - Projectile.Center;
+            float distance = delta.Length();
+            float stepLength = MathHelper.Clamp(distance * FlymealTuning.StingDiveLerp, FlymealTuning.StingDiveMinSpeed, FlymealTuning.StingDiveSpeed);
+            Projectile.Center += distance > 0.001f ? delta / distance * Math.Min(stepLength, distance) : Vector2.Zero;
+
+            if (distance <= FlymealTuning.StingContactDistance || diveTicks >= FlymealTuning.StingDiveMaxTicks)
+            {
+                diveTicks = 0;
+                returnTicks = FlymealTuning.BugReturnTicks;
+                FlymealFx.Sting(Projectile.Center);
+                if (IsOwner)
+                    Sting(npc);
+            }
         }
 
         // Owner's client only. The strike syncs itself (SimpleStrikeNPC strikes here and sends the hit to the server, which tells everyone else).
@@ -258,13 +313,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             float rotation = MathHelper.Clamp(Projectile.velocity.X * 0.04f, -0.4f, 0.4f);
 
             bool leaving = LeavingSynced || leavingLocal;
-            float pop = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((ticks + 1f) / Math.Max(1, FlymealTuning.BugPopTicks), 0f, 1f));
+            float fadeIn = MathHelper.SmoothStep(0f, 1f, MathHelper.Clamp((ticks + 1f) / Math.Max(1, FlymealTuning.BugFadeInTicks), 0f, 1f));
             float leave = leaving ? 1f - MathHelper.Clamp(leaveTicks / (float)Math.Max(1, FlymealTuning.BugLeaveTicks), 0f, 1f) : 1f;
-            float scale = FlymealTuning.BugScale * pop * (0.5f + 0.5f * leave);
+            float scale = FlymealTuning.BugScale * (0.5f + 0.5f * leave);
 
-            Color color = Color.Lerp(lightColor, Color.White, 0.3f) * leave;
-            Vector2 position = Projectile.Center + jabDirection * (jab * FlymealTuning.StingJab) - Main.screenPosition;
-            Main.EntitySpriteDraw(texture, position, source, color, rotation, origin, scale, effects, 0);
+            Color color = Color.Lerp(lightColor, Color.White, 0.3f) * (leave * fadeIn);
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, source, color, rotation, origin, scale, effects, 0);
 
             if (FlymealTuning.ShowBugDebug)
             {

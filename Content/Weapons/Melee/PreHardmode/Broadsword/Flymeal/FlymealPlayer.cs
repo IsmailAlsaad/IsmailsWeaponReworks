@@ -21,7 +21,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
             public int Type;             // its type (a reused slot is not the same enemy)
             public Vector2 LastCenter;   // where it was last seen (the death cloud of F3 goes here)
             public int Age;              // ticks Stinky has been active on it
-            public int Spawned;          // stinkbugs spawned for it so far
             public int Damage;           // the sword's damage on the last hit
             public bool SeenStinky;      // the debuff has shown up on it at least once
             public int Grace;            // ticks waited for the debuff to show up
@@ -74,7 +73,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
 
         // Owner's client, every tick (also while the sword is put away: the debuff and its bugs go on): ages every stinky enemy, drops the ones that
         // lost Stinky or went away (their bugs see it and fly off), and spawns the swarm: the first bug BugFirstTicks after Stinky started, then one
-        // more every BugEveryTicks, at most BugMaxPerEnemy per enemy and BugMaxPerPlayer in all.
+        // more every BugEveryTicks, at most BugMaxPerEnemy per enemy and BugMaxPerPlayer in all. The bugs actually hovering over an enemy are
+        // counted (a bug can switch to another enemy), so an enemy that lost one gets a new one.
         void TickStinky()
         {
             if (Player.dead)
@@ -82,9 +82,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
                 stinky.Clear();
                 return;
             }
+            if (stinky.Count == 0)
+                return;
 
             int bugType = ModContent.ProjectileType<FlymealStinkbugProjectile>();
-            int total = -1; // the player's bugs in the world, counted only when one is about to be spawned
+            if (bugCounts == null || bugCounts.Length != Main.maxNPCs)
+                bugCounts = new int[Main.maxNPCs];
+            int total = CountBugs(bugType, bugCounts); // all the player's bugs in the world; bugCounts = per enemy (the ones not leaving)
             for (int i = stinky.Count - 1; i >= 0; i--)
             {
                 StinkTarget target = stinky[i];
@@ -108,35 +112,80 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Flym
                 }
 
                 int wanted = target.Age < FlymealTuning.BugFirstTicks ? 0 : Math.Min(FlymealTuning.BugMaxPerEnemy, 1 + (target.Age - FlymealTuning.BugFirstTicks) / Math.Max(1, FlymealTuning.BugEveryTicks));
-                if (target.Spawned >= wanted)
+                if (bugCounts[target.Index] >= wanted)
                     continue;
-                if (total < 0)
-                    total = CountBugs(bugType);
                 if (total >= FlymealTuning.BugMaxPerPlayer)
                     continue; // the player's swarm is full: try again next tick
                 SpawnBug(target, npc, bugType);
-                target.Spawned++;
+                bugCounts[target.Index]++;
                 total++;
             }
         }
 
-        int CountBugs(int bugType)
+        int[] bugCounts;
+
+        // Counts the player's stinkbugs: the return value is all of them (also the leaving ones, they still count toward the player's limit);
+        // perEnemy[npc index] gets the ones that are not leaving.
+        int CountBugs(int bugType, int[] perEnemy)
+        {
+            Array.Clear(perEnemy, 0, perEnemy.Length);
+            int count = 0;
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile projectile = Main.projectile[i];
+                if (!projectile.active || projectile.owner != Player.whoAmI || projectile.type != bugType)
+                    continue;
+                count++;
+                int index = (int)projectile.ai[0];
+                if (projectile.ai[1] < 1f && index >= 0 && index < perEnemy.Length)
+                    perEnemy[index]++;
+            }
+            return count;
+        }
+
+        // A real projectile (so every machine sees it): ai[0] = the target, ai[1] = 0 (hovering), ai[2] = the bug's seed. It starts high above the
+        // enemy (BugSpawnHeight) and fades in while it floats down, as if it were attracted from outside.
+        void SpawnBug(StinkTarget target, NPC npc, int bugType)
+        {
+            Vector2 position = npc.Top + new Vector2(Main.rand.NextFloat(-0.4f, 0.4f) * npc.width, -FlymealTuning.BugSpawnHeight);
+            Projectile.NewProjectile(Player.GetSource_FromThis(), position, Vector2.Zero, bugType, 0, 0f, Player.whoAmI, target.Index, 0f, Main.rand.NextFloat(1f, 1000f));
+        }
+
+        // Owner's client: the closest other Stinky enemy (not 'excludeIndex') nearer to 'from' than 'maxDistance' that still has room for a bug
+        // (fewer than BugMaxPerEnemy hovering over it). Used by a bug that wants to switch to an enemy closer to it.
+        public bool FindCloserStinky(Vector2 from, int excludeIndex, float maxDistance, out int index, out int type)
+        {
+            index = -1;
+            type = 0;
+            float best = maxDistance;
+            int bugType = ModContent.ProjectileType<FlymealStinkbugProjectile>();
+            foreach (StinkTarget target in stinky)
+            {
+                if (target.Index == excludeIndex || !target.SeenStinky)
+                    continue;
+                NPC npc = Main.npc[target.Index];
+                if (!npc.active || npc.type != target.Type || npc.life <= 0 || !npc.HasBuff(BuffID.Stinky))
+                    continue;
+                float distance = Vector2.Distance(from, npc.Center);
+                if (distance >= best || HoveringOver(target.Index, bugType) >= FlymealTuning.BugMaxPerEnemy)
+                    continue;
+                best = distance;
+                index = target.Index;
+                type = target.Type;
+            }
+            return index >= 0;
+        }
+
+        int HoveringOver(int npcIndex, int bugType)
         {
             int count = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile projectile = Main.projectile[i];
-                if (projectile.active && projectile.owner == Player.whoAmI && projectile.type == bugType)
+                if (projectile.active && projectile.owner == Player.whoAmI && projectile.type == bugType && projectile.ai[1] < 1f && (int)projectile.ai[0] == npcIndex)
                     count++;
             }
             return count;
-        }
-
-        // A real projectile (so every machine sees it): ai[0] = the target, ai[1] = 0 (hovering), ai[2] = the bug's seed.
-        void SpawnBug(StinkTarget target, NPC npc, int bugType)
-        {
-            Vector2 position = npc.Top + new Vector2(Main.rand.NextFloat(-0.3f, 0.3f) * npc.width, -10f);
-            Projectile.NewProjectile(Player.GetSource_FromThis(), position, Main.rand.NextVector2Circular(2f, 2f), bugType, 0, 0f, Player.whoAmI, target.Index, 0f, Main.rand.NextFloat(1f, 1000f));
         }
 
         public override void PostUpdate()
