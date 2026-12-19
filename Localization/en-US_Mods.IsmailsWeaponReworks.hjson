@@ -6,6 +6,7 @@ Projectiles: {
 	PurpleClubberfishSwingProjectile.DisplayName: Purple Clubberfish
 	PurpleClubberfishBubbleProjectile.DisplayName: Cursed Bubble
 	PurpleClubberfishBlastProjectile.DisplayName: Cursed Inferno Blast
+	BatBatSwingProjectile.DisplayName: Bat Bat
 	MandibleBladeProjectile.DisplayName: Mandible Blade
 	ExoticScimitarSwingProjectile.DisplayName: Exotic Scimitar
 	ExoticScimitarIdleProjectile.DisplayName: Exotic Scimitar
