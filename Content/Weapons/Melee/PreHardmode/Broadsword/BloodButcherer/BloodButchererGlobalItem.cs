@@ -29,6 +29,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Bloo
             item.channel = false;
             item.autoReuse = true;                // hold the button to keep biting
             item.UseSound = null;                 // the projectile plays its own sounds
+            item.damage = 12; // MUST BUFF IN FACTORRARIA
         }
 
         // One bite at a time. A bite whose timeline is over (it only stays drawn for a tick so the blade never vanishes between two bites) no

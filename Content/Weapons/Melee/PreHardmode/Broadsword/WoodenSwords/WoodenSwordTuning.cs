@@ -45,7 +45,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Wood
         public static float IdleEase => 0.15f;  // how fast the arm settles into the ready pose after a swing (per tick, 0..1)
         public static float StabBlendOut => 0.2f;  // after the stab the sword slides back out of the chest into the hand by this much per tick (0..1)
         public static float SparkleChance => 0.25f;  // per tick, while fully charged: a mote somewhere along the blade
-        public static int FlashTicks => 12;  // the white flash when a strike starts and when the sword fills
+        public static int FlashTicks => 0;  // the white flash when a strike starts and when the sword fills
         public static int StabBufferTicks => 10;  // a right click during a strike is remembered this long and fires as soon as the strike is over
         public static int StabTurnTicks => 12;  // the arm goes to StabArmDeg, the blade turns to point at the chest and slides back through the fist
         public static int StabAimTicks => 5;  // a short held aim: the blade trembles and sparkles
