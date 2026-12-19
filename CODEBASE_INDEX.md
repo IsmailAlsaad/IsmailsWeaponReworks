@@ -1,5 +1,5 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-19 | 584 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-19 | 585 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
@@ -321,13 +321,16 @@ tModLoader/other bases -> project types:
 **SpriteSilhouette.cs**
   class SpriteSilhouette : ModSystem
     +Of(Texture2D)[s] +Unload()[ov] +OnWorldUnload()[ov]
-**SweepTrail.cs** uses: FanLook, PixelFan
+**SweepTrail.cs** uses: FanLook, PixelFan, SweepTrailDefaults
   abstract class SweepTrailStyle
     +Grid:float[v] +LifeTicks:int[v] +WidthRampTicks:int[v] +Rails:int[v] +TaperFraction:float[v] +Smoothing:bool[v] +Look:FanLook[v] +SoftFeatherPx:float[v] +RibbonLayers:int[v] +RibbonShrink:float[v] +RibbonWidthScale:float[v] +RibbonGain:float[v] +Fade:SweepFade[v] +TailLifeScale:float[v] +GetColor(float,float)[ab] #Falloff(float)[s] #ThreeStop(float,Color,Color,Color)[s]
   enum SweepFade
     {Uniform, TailFirst}
   class SweepTrail
     +Style:SweepTrailStyle +IsOwner:bool +Count:int +IsEmpty:bool +Add(Vector2,Vector2,float,float) +AddBlade(Vector2,Vector2,float,float,float,float,float) +AddSegment(Vector2,Vector2,float,float,float,float) +Tick() +Draw()
+**SweepTrailDefaults.cs**
+  static class SweepTrailDefaults
+    +RampTicks:int[s]
 **SwingMath.cs**
   static class SwingMath
     +Part(float,float,int)[s] +Smooth(float)[s] +Swing(float,float)[s] +PitchOf(float,float)[s]
@@ -741,16 +744,16 @@ tModLoader/other bases -> project types:
     +SpineLength:float[s] +Draw(Vector2,int,float,float)[s] +Unload()[ov]
 **BatBatSpineTrailStyle.cs** uses: BatBatTuning, SweepTrailStyle
   class BatBatSpineTrailStyle : SweepTrailStyle
-    +LifeTicks:int[ov] +GetColor(float,float)[ov]
+    +LifeTicks:int[ov] +WidthRampTicks:int[ov] +GetColor(float,float)[ov]
 **BatBatSwingProjectile.cs** uses: BatBatFx, BatBatMesh, BatBatSpineTrailStyle, BatBatSwingTrailStyle, BatBatTuning, Contact, DetachedTrails, FallBrakePlayer, HeldSwordPose, ILagSpineSource, LagSpine, RemoteHitTracker, SweepTrail, SwingMath
   class BatBatSwingProjectile : ModProjectile, ILagSpineSource
     +Texture:string[ov] +Spawn(Player,IEntitySource,int,float)[s] +OnSpawn(IEntitySource)[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +CutTiles()[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
 **BatBatSwingTrailStyle.cs** uses: BatBatTuning, SweepTrailStyle
   class BatBatSwingTrailStyle : SweepTrailStyle
-    +LifeTicks:int[ov] +GetColor(float,float)[ov]
+    +LifeTicks:int[ov] +WidthRampTicks:int[ov] +GetColor(float,float)[ov]
 **BatBatTuning.cs**
   static class BatBatTuning
-    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +FlapFallSpeed:float[s] +FlapBrakePerTick:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +BatScale:float[s] +GripOffset:float[s] +SwingDamageMultiplier:float[s] +SwingKnockbackMultiplier:float[s] +HealPerHit:int[s] +HitStart:float[s] +HitLengthScale:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +ShowHitboxDebug:bool[s] +Spine1Along:float[s] +Spine1AcrossPx:float[s] +Spine2Along:float[s] +Spine2AcrossPx:float[s] +ShowSpineDebug:bool[s] +SpineTrailOuterPx:float[s] +SpineTrailInnerPx:float[s] +SpineTrailLagTicks:float[s] +SpineTrailSamplesPerTick:int[s] +SpineTrailLifeTicks:int[s] +SpineTrailOpacity:float[s] +SpineTrailWhiteAt:float[s] +SpineTrailMinSpeed:float[s] +SpineTrailsInWindUp:bool[s] +SwingTrailOuterPx:float[s] +SwingTrailInner:float[s] +SwingTrailLagTicks:float[s] +SwingTrailLifeTicks:int[s] +SwingTrailOpacity:float[s] +SwingTrailWhiteAt:float[s] +HitShake:float[s] +HitSoundVolume:float[s] +SlamSoundVolume:float[s] +FlapSoundVolume:float[s]
+    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +FlapFallSpeed:float[s] +FlapBrakePerTick:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +BatScale:float[s] +GripOffset:float[s] +SwingDamageMultiplier:float[s] +SwingKnockbackMultiplier:float[s] +HealPerHit:int[s] +HitStart:float[s] +HitLengthScale:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +ShowHitboxDebug:bool[s] +Spine1Along:float[s] +Spine1AcrossPx:float[s] +Spine2Along:float[s] +Spine2AcrossPx:float[s] +ShowSpineDebug:bool[s] +SpineTrailOuterPx:float[s] +SpineTrailInnerPx:float[s] +SpineTrailLagTicks:float[s] +SpineTrailSamplesPerTick:int[s] +SpineTrailLifeTicks:int[s] +SpineTrailOpacity:float[s] +SpineTrailWhiteAt:float[s] +SpineTrailMinSpeed:float[s] +SpineTrailRampTicks:int[s] +SpineTrailsInWindUp:bool[s] +SwingTrailOuterPx:float[s] +SwingTrailInner:float[s] +SwingTrailLagTicks:float[s] +SwingTrailLifeTicks:int[s] +SwingTrailOpacity:float[s] +SwingTrailWhiteAt:float[s] +SwingTrailRampTicks:int[s] +HitShake:float[s] +HitSoundVolume:float[s] +SlamSoundVolume:float[s] +FlapSoundVolume:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/BeeKeeper/
 **BeeKeeperBeeProjectile.cs** uses: BeeKeeperFx, BeeKeeperPlayer, BeeKeeperTuning

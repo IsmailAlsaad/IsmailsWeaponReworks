@@ -14,7 +14,7 @@ namespace IsmailsWeaponReworks.Common
     {
         public virtual float Grid => 2f;
         public virtual int LifeTicks => 30;
-        public virtual int WidthRampTicks => 0;   // 0 = full width from the first sample; otherwise the width grows from 0 to full over this many ticks after the trail starts
+        public virtual int WidthRampTicks => SweepTrailDefaults.RampTicks;   // the first sample is laid with width 0 and each later one is thicker until a sample spawns at full width after this many ticks (0 = full width from the first sample); the default is the shared SweepTrailDefaults.RampTicks, a weapon can override it with its own Tuning number
         public virtual int Rails => 7;   // parallel pixel lines that fill the area between the outer and the inner edge
         public virtual float TaperFraction => 0f; // 0 = even width; otherwise the oldest samples narrow to a point, widening to full width this far (0 to 1) along the trail
         public virtual bool Smoothing => true;    // the fan's edges are smooth curves (like the Dark Lance strike); false = straight pieces

@@ -71,6 +71,7 @@
         public static float SpineTrailOpacity => 0.85f;
         public static float SpineTrailWhiteAt => 0.75f; // how far down the trail (0..1) the purple has turned fully white
         public static float SpineTrailMinSpeed => 14f;  // a trail is only laid while the spine moves faster than this (pixels per tick)
+        public static int SpineTrailRampTicks => 6;    // the spine trail starts as a point and is full width after this many ticks (0 = full width at once)
         public static bool SpineTrailsInWindUp => false; // false = the spine trails are only laid from the slam on, not while the club is raised
 
         // ---- the wide swing trail: a fan behind the club during the slam, on a clean circle around the hand (not the bent sprite), living shorter than the spine trails ----
@@ -80,6 +81,7 @@
         public static int SwingTrailLifeTicks => 10;    // shorter than SpineTrailLifeTicks
         public static float SwingTrailOpacity => 0.5f;
         public static float SwingTrailWhiteAt => 0.7f;  // how far down the trail (0..1) the purple has turned fully white
+        public static int SwingTrailRampTicks => 8;     // the wide trail starts as a point and is full width after this many ticks (0 = full width at once)
 
         // ---- feel ----
         public static float HitShake => 5f;

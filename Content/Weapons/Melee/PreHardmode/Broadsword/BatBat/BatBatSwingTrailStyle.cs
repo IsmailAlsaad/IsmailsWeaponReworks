@@ -10,6 +10,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
     public class BatBatSwingTrailStyle : SweepTrailStyle
     {
         public override int LifeTicks => BatBatTuning.SwingTrailLifeTicks;
+        public override int WidthRampTicks => BatBatTuning.SwingTrailRampTicks;
 
         public override Color GetColor(float across, float age)
         {
