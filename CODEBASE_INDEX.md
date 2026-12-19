@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-19 | 589 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-19 | 591 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(81) CameraShake(54) DetachedTrails(51) RemoteHitTracker(41) YoyoTuning(39) HeldSwordPose(39) HeldAim(32) ThrustPalette(30) IChargedBladeTuning(24) ChargedBladeTrailStyle(24) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(21) Contact(21) SweepTrail(20) PixelTrailStyle(20) SweepFade(19) YoyoFx(18) SweepTrailStyle(17) SegmentHit(16)
+ReworkToggle(81) CameraShake(54) DetachedTrails(51) RemoteHitTracker(40) YoyoTuning(39) HeldSwordPose(39) HeldAim(32) ThrustPalette(30) IChargedBladeTuning(24) ChargedBladeTrailStyle(24) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(21) Contact(21) SweepTrail(20) PixelTrailStyle(20) SweepFade(19) YoyoFx(18) SweepTrailStyle(17) SegmentHit(16)
 
 ## Inheritance
 Project bases -> derived:
@@ -40,7 +40,7 @@ Project bases -> derived:
 - IPopTheClutchTuning: CascadeTuning, PopTheClutchDefaults, ValorTuning
 - IRopeLook: CombatWrenchRopeLook, YoyoTuning
 - ISleeperTuning: CascadeTuning, HiveFiveTuning, SleeperDefaults
-- IThrownNpcTuning: MandibleBladeThrowTune, MandibleRingPushTune, ZombieArmThrowTune
+- IThrownNpcTuning: BatBatGustPushTune, MandibleBladeThrowTune, MandibleRingPushTune, ZombieArmThrowTune
 - IWalkTheDogTuning: AmazonTuning, WalkTheDogDefaults, WoodenYoyoTuning
 - LatchingChakramProjectile: FruitcakeChakramProjectile, ThornChakramProjectile
 - LoopYoyoFx: ArteryFx, MalaiseFx
@@ -423,12 +423,12 @@ tModLoader/other bases -> project types:
     +ChargeTicks(int)[v] +MinReach:float[v] +MaxReach:float[v] +EllipseWidthRatio:float[v] +ThrowSpeed(int)[v] +ReleaseBlendTicks:int[v] +MinHalfTicks:int[v] +TierDamageMultiplier(int)[v] +HitCooldownTicks:int[v] +SpinWhooshAngle:float[v] +SpinHitPeriodFraction:float[v] +SpinDamageMultiplier(int)[v] +HeadSize:float[v] +SpinRadiusMin:float[v] +SpinRadiusMax:float[v] +SpinRadiusSmoothing:float[v] +SpinOmegaStart(int)[v] +SpinOmegaEnd(int)[v] +SpecialMinReach:float[v] +SpecialMaxReach:float[v] +SpecialPathDamageMultiplier:float[v] +SpecialHangTicks:int[v] +RetractSpeed:float[v] +CatchDistance:float[v] +FailRetractSpeed:float[v] +PixelSize:float[v] +TrailLifeTicks:int[v] +TrailWidth(int)[v] +TrailJitter:float[v] +AfterimageTicks:int[v] +FlashTicks:int[v] +GlowColor(int)[ab] +HotColor(int)[ab] +LightColor:Vector3[ab] +TintLight(Vector3)[v] +ChainName:string[ab] #Pick<T>(int,T,T,T)[s]
 
 ### Common/Net/
-**IwrNet.cs** uses: BoneSwordPlayer, CandyCaneSwordPlayer, CandyPickup, IwrPacket, MandibleBladeNet, UmbrellaPlayer
+**IwrNet.cs** uses: BatBatGustNet, BoneSwordPlayer, CandyCaneSwordPlayer, CandyPickup, IwrPacket, MandibleBladeNet, UmbrellaPlayer
   static class IwrNet
     +Start(IwrPacket)[s] +Handle(BinaryReader,int)[s]
 **IwrPacket.cs**
   enum IwrPacket : byte
-    {CandyPickupRequest, CandyPickupGrant, CandyNext, UmbrellaDeflect, MandibleSnap, MandibleRingPush, BoneSwordState}
+    {CandyPickupRequest, CandyPickupGrant, CandyNext, UmbrellaDeflect, MandibleSnap, MandibleRingPush, BoneSwordState, BatBatGustPush}
 
 ### Common/Rework/
 **GiveWeaponsCommand.cs** uses: ReworkRegistry, ReworkToggle
@@ -752,9 +752,15 @@ tModLoader/other bases -> project types:
 **BatBatGustFx.cs** uses: BatBatCloudGore1, BatBatCloudGore2, BatBatCloudGore3, BatBatGustStreakStyle, BatBatTuning, CameraShake, Sparks
   static class BatBatGustFx
     +Born(Vector2,Vector2)[s] +Streak(Vector2,Vector2)[s] +Puff(Vector2,Vector2,Vector2)[s] +Cloud(Vector2,Vector2)[s] +Hit(Vector2,Vector2)[s]
-**BatBatGustProjectile.cs** uses: BatBatGustFx, BatBatTuning, CrescentPainter, RemoteHitTracker
+**BatBatGustNet.cs** uses: BatBatGustFx, BatBatGustPushTune, IwrNet, IwrPacket, ThrownNPC
+  static class BatBatGustNet
+    +Push(Player,NPC,Vector2)[s] +Read(BinaryReader,int)[s]
+**BatBatGustProjectile.cs** uses: BatBatGustFx, BatBatGustNet, BatBatTuning, CrescentPainter
   class BatBatGustProjectile : ModProjectile
-    +Texture:string[ov] +OnSpawn(IEntitySource)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +AI()[ov] +PreDraw(ref Color)[ov]
+    +Texture:string[ov] +OnSpawn(IEntitySource)[ov] +Colliding(Rectangle,Rectangle)[ov] +AI()[ov] +PreDraw(ref Color)[ov]
+**BatBatGustPushTune.cs** uses: BatBatTuning, IThrownNpcTuning
+  class BatBatGustPushTune : IThrownNpcTuning
+    +AiOffTicks:int +Gravity:float +MaxFall:float +ImpactReferenceSpeed:float +ImpactMinSpeed:float +ImpactCooldownTicks:int +ImpactDamageMultiplier:float +ImpactMaxMultiplier:float +ImpactShake:float +CollisionMinSpeed:float +CollisionPadding:float +CollisionVictimDamageMultiplier:float +CollisionThrownDamageMultiplier:float +CollisionKnockback:float +ImpactFx(Vector2,Vector2,float)
 **BatBatGustStreakStyle.cs** uses: BatBatTuning, SparkStyle
   class BatBatGustStreakStyle : SparkStyle
     +Length:float[ov] +Thickness:float[ov] +LifeTicks:int[ov] +Drag:float[ov] +Opacity:float[ov] +Stretch:bool[ov] +StretchPerSpeed:float[ov]
@@ -772,7 +778,7 @@ tModLoader/other bases -> project types:
     +LifeTicks:int[ov] +WidthRampTicks:int[ov] +GetColor(float,float)[ov]
 **BatBatTuning.cs**
   static class BatBatTuning
-    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +FlapFallSpeed:float[s] +FlapBrakePerTick:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +BatScale:float[s] +GripOffset:float[s] +SwingDamageMultiplier:float[s] +SwingKnockbackMultiplier:float[s] +HealPerHit:int[s] +HitStart:float[s] +HitLengthScale:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +ShowHitboxDebug:bool[s] +Spine1Along:float[s] +Spine1AcrossPx:float[s] +Spine2Along:float[s] +Spine2AcrossPx:float[s] +ShowSpineDebug:bool[s] +SpineTrailOuterPx:float[s] +SpineTrailInnerPx:float[s] +SpineTrailLagTicks:float[s] +SpineTrailSamplesPerTick:int[s] +SpineTrailLifeTicks:int[s] +SpineTrailOpacity:float[s] +SpineTrailWhiteAt:float[s] +SpineTrailMinSpeed:float[s] +SpineTrailRampTicks:int[s] +SpineTrailsInWindUp:bool[s] +SwingTrailOuterPx:float[s] +SwingTrailInner:float[s] +SwingTrailLagTicks:float[s] +SwingTrailLifeTicks:int[s] +SwingTrailOpacity:float[s] +SwingTrailWhiteAt:float[s] +SwingTrailRampTicks:int[s] +GustRangePx:float[s] +GustLifeTicks:int[s] +GustSpeedPx:float[s] +GustSpawnDistancePx:float[s] +GustDamageMultiplier:float[s] +GustKnockbackMultiplier:float[s] +GustHitArcHalfDeg:float[s] +GustHitRadiusScale:float[s] +GustHitReachPx:float[s] +GustHitPoints:int[s] +ShowGustHitboxDebug:bool[s] +PlayerPushSpeed:float[s] +PlayerPushGroundFactor:float[s] +PlayerPushMaxSpeed:float[s] +GustPixelSize:float[s] +GustCrescentCount:int[s] +GustRadius:float[s] +GustThickness:float[s] +GustArcHalfDeg:float[s] +GustGrowth:float[s] +GustRampTicks:int[s] +GustFadeStart:float[s] +GustNestSpacingPx:float[s] +GustNestShrink:float[s] +GustNestThinning:float[s] +GustNestDelayTicks:float[s] +GustNestDimming:float[s] +GustLight:float[s] +GustHaloColor:Color[s] +GustMidColor:Color[s] +GustCoreColor:Color[s] +GustStreaksPerTick:int[s] +StreakSpeedMin:float[s] +StreakSpeedMax:float[s] +StreakSpreadDeg:float[s] +StreakLength:float[s] +StreakThickness:float[s] +StreakLifeTicks:int[s] +StreakDrag:float[s] +StreakStretchPerSpeed:float[s] +StreakOpacity:float[s] +StreakColor:Color[s] +GustDustPerTick:int[s] +GustSmokeColor:Color[s] +CloudBurstCount:int[s] +CloudBurstSpeed:float[s] +CloudBurstSpreadPx:float[s] +CloudTrickleChance:float[s] +CloudTrickleSpeed:float[s] +CloudScaleMin:float[s] +CloudScaleMax:float[s] +CloudStartAlphaMin:int[s] +CloudStartAlphaMax:int[s] +CloudGrowPerTick:float[s] +CloudSpinMax:float[s] +CloudDrag:float[s] +CloudRise:float[s] +CloudFadePerTick:int[s] +CloudLightInfluence:float[s] +CloudColor:Color[s] +GustShake:float[s] +GustShakeFrames:int[s] +GustSoundVolume:float[s] +HitShake:float[s] +HitSoundVolume:float[s] +SlamSoundVolume:float[s] +FlapSoundVolume:float[s]
+    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +FlapFallSpeed:float[s] +FlapBrakePerTick:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +BatScale:float[s] +GripOffset:float[s] +SwingDamageMultiplier:float[s] +SwingKnockbackMultiplier:float[s] +HealPerHit:int[s] +HitStart:float[s] +HitLengthScale:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +ShowHitboxDebug:bool[s] +Spine1Along:float[s] +Spine1AcrossPx:float[s] +Spine2Along:float[s] +Spine2AcrossPx:float[s] +ShowSpineDebug:bool[s] +SpineTrailOuterPx:float[s] +SpineTrailInnerPx:float[s] +SpineTrailLagTicks:float[s] +SpineTrailSamplesPerTick:int[s] +SpineTrailLifeTicks:int[s] +SpineTrailOpacity:float[s] +SpineTrailWhiteAt:float[s] +SpineTrailMinSpeed:float[s] +SpineTrailRampTicks:int[s] +SpineTrailsInWindUp:bool[s] +SwingTrailOuterPx:float[s] +SwingTrailInner:float[s] +SwingTrailLagTicks:float[s] +SwingTrailLifeTicks:int[s] +SwingTrailOpacity:float[s] +SwingTrailWhiteAt:float[s] +SwingTrailRampTicks:int[s] +GustSpawnDelayTicks:float[s] +GustRangePx:float[s] +GustLifeTicks:int[s] +GustSpeedPx:float[s] +GustSpawnDistancePx:float[s] +GustPushSpeed:float[s] +GustPushLift:float[s] +GustPushAiOffTicks:int[s] +GustPushGravity:float[s] +GustPushMaxFall:float[s] +GustHitArcHalfDeg:float[s] +GustHitRadiusScale:float[s] +GustHitReachPx:float[s] +GustHitPoints:int[s] +ShowGustHitboxDebug:bool[s] +PlayerPushSpeed:float[s] +PlayerPushGroundFactor:float[s] +PlayerPushMaxSpeed:float[s] +GustPixelSize:float[s] +GustCrescentCount:int[s] +GustRadius:float[s] +GustThickness:float[s] +GustArcHalfDeg:float[s] +GustGrowth:float[s] +GustRampTicks:int[s] +GustFadeStart:float[s] +GustNestSpacingPx:float[s] +GustNestShrink:float[s] +GustNestThinning:float[s] +GustNestDelayTicks:float[s] +GustNestDimming:float[s] +GustLight:float[s] +GustHaloColor:Color[s] +GustMidColor:Color[s] +GustCoreColor:Color[s] +GustStreaksPerTick:int[s] +StreakSpeedMin:float[s] +StreakSpeedMax:float[s] +StreakSpreadDeg:float[s] +StreakLength:float[s] +StreakThickness:float[s] +StreakLifeTicks:int[s] +StreakDrag:float[s] +StreakStretchPerSpeed:float[s] +StreakOpacity:float[s] +StreakColor:Color[s] +GustDustPerTick:int[s] +GustSmokeColor:Color[s] +CloudBurstCount:int[s] +CloudBurstSpeed:float[s] +CloudBurstSpreadPx:float[s] +CloudTrickleChance:float[s] +CloudTrickleSpeed:float[s] +CloudScaleMin:float[s] +CloudScaleMax:float[s] +CloudStartAlphaMin:int[s] +CloudStartAlphaMax:int[s] +CloudGrowPerTick:float[s] +CloudSpinMax:float[s] +CloudDrag:float[s] +CloudRise:float[s] +CloudFadePerTick:int[s] +CloudLightInfluence:float[s] +CloudColor:Color[s] +GustShake:float[s] +GustShakeFrames:int[s] +GustSoundVolume:float[s] +HitShake:float[s] +HitSoundVolume:float[s] +SlamSoundVolume:float[s] +FlapSoundVolume:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/BeeKeeper/
 **BeeKeeperBeeProjectile.cs** uses: BeeKeeperFx, BeeKeeperPlayer, BeeKeeperTuning

@@ -48,6 +48,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
         bool windAnnounced;
         bool hitSoundPlayed;
         bool endDecided;
+        float gustAim;             // owner only: the aim read when the slam began (the club's own pose keeps the aim of the swing's start)
+        bool gustPending;          // owner only: the slam has begun and the gust has not left yet
         int swingCount;            // the SwingIndex this machine is playing; a different one arriving means the owner started the next swing
         bool armFree;              // the put-away: the arm and the item pose have been handed back to the player
         Vector2 ownerFrom;
@@ -126,6 +128,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
             windAnnounced = false;
             hitSoundPlayed = false;
             endDecided = false;
+            gustPending = false;
             armFree = false;
             Array.Clear(Projectile.localNPCImmunity, 0, Projectile.localNPCImmunity.Length);
         }
@@ -345,8 +348,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
                     // The slam flag, and the gust: one per swing (slamAnnounced is cleared by StartOver, so a chained swing makes its own).
                     Projectile.ai[1] = (int)Projectile.ai[1] | 1;
                     Projectile.netUpdate = true;
-                    FireGust(owner);
+                    // The gust's direction is read NOW, when the blade begins to swing (not at the click or during the wind-up); it leaves later in the slam.
+                    gustAim = AimAt(owner);
+                    gustPending = true;
                 }
+            }
+
+            // The gust leaves in the middle of the swing: GustSpawnDelayTicks of swing time after the slam began (so it scales with melee speed like the swing does).
+            if (IsOwner && gustPending && time >= Math.Min(HoldEnd + BatBatTuning.GustSpawnDelayTicks, CycleEnd - 1))
+            {
+                gustPending = false;
+                FireGust(owner);
             }
 
             if (time < CycleEnd && time != previousTime)
@@ -364,15 +376,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
 
         // ---- the gust ----
 
-        // Owner only, once per swing at the slam. The gust is a normal projectile, so tModLoader syncs it to everyone else: the aim travels in the
-        // spawn velocity, the damage and knockback in the spawn packet. The aim is stored mirrored in flipped gravity, so undo that for the world.
+        // Owner only, once per swing, in the middle of the slam. The gust is a normal projectile, so tModLoader syncs it to everyone else: the aim travels in
+        // the spawn velocity. It carries no damage and no knockback; it pushes enemies itself (BatBatGustNet). The aim was read when the slam began
+        // and is stored mirrored in flipped gravity, so undo that for the world.
         void FireGust(Player owner)
         {
-            Vector2 direction = (owner.gravDir == -1f ? -Aim : Aim).ToRotationVector2();
-            int damage = Math.Max(1, (int)(Projectile.damage * BatBatTuning.SwingDamageMultiplier * BatBatTuning.GustDamageMultiplier));
-            float knockback = Projectile.knockBack * BatBatTuning.SwingKnockbackMultiplier * BatBatTuning.GustKnockbackMultiplier;
+            Vector2 direction = (owner.gravDir == -1f ? -gustAim : gustAim).ToRotationVector2();
             Projectile.NewProjectile(Projectile.GetSource_FromThis(), owner.MountedCenter + direction * BatBatTuning.GustSpawnDistancePx,
-                direction * BatBatTuning.GustSpeedPx, ModContent.ProjectileType<BatBatGustProjectile>(), damage, knockback, Projectile.owner);
+                direction * BatBatTuning.GustSpeedPx, ModContent.ProjectileType<BatBatGustProjectile>(), 0, 0f, Projectile.owner);
             PushOwner(owner, direction);
         }
 

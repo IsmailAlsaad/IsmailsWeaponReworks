@@ -44,6 +44,9 @@ namespace IsmailsWeaponReworks.Common.Net
                 case IwrPacket.BoneSwordState:
                     Content.Weapons.Melee.PreHardmode.Broadsword.BoneSword.BoneSwordPlayer.ReadState(reader, whoAmI);
                     break;
+                case IwrPacket.BatBatGustPush:
+                    Content.Weapons.Melee.PreHardmode.Broadsword.BatBat.BatBatGustNet.Read(reader, whoAmI);
+                    break;
             }
         }
     }

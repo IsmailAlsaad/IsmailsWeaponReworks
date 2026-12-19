@@ -50,7 +50,7 @@
 
         // ---- hitbox (does not change what you see) ----
         public static float HitStart => 0.25f;          // where along the club the hit begins (0 = hand, 1 = head)
-        public static float HitLengthScale => 1f;       // where it ends (1 = the head tip, 1.3 = 30% of the club past it)
+        public static float HitLengthScale => 1.25f;       // where it ends (1 = the head tip, 1.3 = 30% of the club past it)
         public static float HitWidth => 28f;            // how thick the hit line is (pixels at scale 1)
         public static int SweepHitSteps => 6;           // poses tested across one tick's motion
         public static bool ShowHitboxDebug => false;    // magenta = the swing hit can hit, grey = can't
@@ -83,16 +83,19 @@
         public static float SwingTrailWhiteAt => 0.7f;  // how far down the trail (0..1) the purple has turned fully white
         public static int SwingTrailRampTicks => 8;     // the wide trail starts as a point and is full width after this many ticks (0 = full width at once)
 
-        // ---- the gust: flight (spawned once per swing by the owner at the slam; passes through blocks) ----
+        // ---- the gust: flight (the aim is read when the slam begins; the gust leaves GustSpawnDelayTicks later, in the middle of the swing; passes through blocks) ----
+        public static float GustSpawnDelayTicks => 5f;  // ticks after the slam begins (at 1x melee speed; the slam is SlamTicks long, so half of it is the middle)
         public static float GustRangePx => 320f;        // how far it flies (20 tiles)
         public static int GustLifeTicks => 32;          // how long it flies; the speed is the range over this
         public static float GustSpeedPx => GustRangePx / System.Math.Max(1, GustLifeTicks);
         public static float GustSpawnDistancePx => 48f; // it starts this far in front of the player, along the aim
 
-        // ---- damage (the gust's own hit: a share of the swing's damage and knockback; each enemy is hit once) ----
-        public static float GustDamageMultiplier => 0.5f;
-        public static float GustKnockbackMultiplier => 3f;
-
+        // ---- the gust's push on enemies (NO damage: the gust only knocks enemies away; each enemy is pushed once, along the aim) ----
+        public static float GustPushSpeed => 20f;       // px per tick along the aim, for an enemy that takes full knockback (bosses and other knockback-immune enemies are not pushed)
+        public static float GustPushLift => 5f;         // extra upward px per tick, so a grounded enemy leaves the ground
+        public static int GustPushAiOffTicks => 12;     // the pushed enemy cannot steer back for this long
+        public static float GustPushGravity => 0.35f;
+        public static float GustPushMaxFall => 14f;
         // ---- hitbox (the gust; does not change what you see) ----
         public static float GustHitArcHalfDeg => 58f;   // half the angle of the arc that can hit
         public static float GustHitRadiusScale => 1f;   // 1 = the radius of the front crescent as drawn
@@ -101,8 +104,8 @@
         public static bool ShowGustHitboxDebug => false; // magenta = the gust hit points and their reach
 
         // ---- the push on the player (set once per swing at the slam, on the owner's client, opposite the aim) ----
-        public static float PlayerPushSpeed => 9f;      // px per tick added to the player's velocity, away from the aim
-        public static float PlayerPushGroundFactor => 1.4f; // on the ground the push is this share of it
+        public static float PlayerPushSpeed => 10f;      // px per tick added to the player's velocity, away from the aim
+        public static float PlayerPushGroundFactor => 0.8f; // on the ground the push is this share of it
         public static float PlayerPushMaxSpeed => 12f;  // the push never takes the player faster than this (a player already faster is not slowed)
 
         // ---- the gust's crescents: 3 nested, each smaller and a little behind the one before; they expand and fade ----

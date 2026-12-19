@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using IsmailsWeaponReworks.Common;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -11,14 +12,14 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatBat
 {
     /// <summary>
-    /// The Bat Bat's gust: a wide wind front sent along the aim by the slam. Three nested pixel crescents expand and fade as it flies; wind
+    /// The Bat Bat's gust: a wide wind front sent along the aim in the middle of the slam. Three nested pixel crescents expand and fade as it flies; wind
     /// streaks (Common/Sparks), smoke and cloud dust and tinted cloud gore (BatBatCloudGore1-3) are thrown along it. It flies straight at
-    /// GustSpeedPx for GustLifeTicks (GustRangePx in all), passes through blocks, and hits each enemy once with a share of the swing's damage and
-    /// a lot of knockback through a normal hit, so bosses and knockback-immune enemies resist as in vanilla.
-    /// MULTIPLAYER: spawned ONCE per swing by the owner's BatBatSwingProjectile at the slam, so it is synced like any projectile (the aim is the spawn
-    /// velocity, damage and knockback are in the spawn packet) and only the owner's client hits with it, which makes the server apply the knockback.
-    /// Every machine flies it the same way and draws its own crescents, streaks, clouds, sound and shake; none of that is synced. The hit effects
-    /// on the other players' machines come from RemoteHitTracker (visual only). localAI[0] = age in ticks (each machine counts its own).
+    /// GustSpeedPx for GustLifeTicks (GustRangePx in all) and passes through blocks. It deals NO damage: it is not a friendly projectile at all (a
+    /// normal hit always does at least 1 damage). Instead the owner's client pushes each enemy it reaches once, along the aim, with BatBatGustNet
+    /// (ThrownNPC.Launch, the same no-damage push as the Mandible Blade's air ring); an enemy with no knockback (bosses and the like) is not pushed.
+    /// MULTIPLAYER: spawned ONCE per swing by the owner's BatBatSwingProjectile, so it is synced like any projectile (the aim is the spawn velocity);
+    /// every machine flies it the same way and draws its own crescents, streaks, clouds, sound and shake (none of that is synced). The push is
+    /// decided by the owner's client only and goes through BatBatGustNet to the server and the other clients. localAI[0] = age in ticks.
     /// </summary>
     public class BatBatGustProjectile : ModProjectile
     {
@@ -40,21 +41,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
         Player Owner => Main.player[Projectile.owner];
         bool IsOwner => Projectile.owner == Main.myPlayer;
 
-        readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
+        readonly HashSet<int> pushed = new HashSet<int>(); // owner only: the enemies already pushed by this gust (each once)
 
         public override void SetDefaults()
         {
             Projectile.width = 28;
             Projectile.height = 28;
             Projectile.aiStyle = -1;
-            Projectile.friendly = true;
+            Projectile.friendly = false;    // never hits anything: it only pushes (PushEnemies)
             Projectile.DamageType = DamageClass.Melee;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false; // passes through blocks
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 120;      // set from GustLifeTicks on the first tick
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = -1; // each enemy once
+            Projectile.localNPCHitCooldown = -1; // (unused: nothing is hit; each enemy is pushed once, see PushEnemies)
         }
 
         public override void OnSpawn(IEntitySource source)
@@ -115,25 +116,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
             return false;
         }
 
-        // The knockback already is GustKnockbackMultiplier times the swing's (it was set in the spawn packet); only the side is decided here.
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        // Owner only: every enemy the gust reaches is pushed along the aim, once. A normal hit always does at least 1 damage, so the push is
+        // ThrownNPC.Launch through BatBatGustNet instead. An enemy that takes no knockback (knockBackResist 0: bosses and the like) is not pushed.
+        void PushEnemies()
         {
             Vector2 direction = Direction;
-            modifiers.HitDirectionOverride = Math.Abs(direction.X) > 0.15f ? (direction.X > 0f ? 1 : -1) : (target.Center.X > Owner.Center.X ? 1 : -1);
-        }
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            HitEffects(target);
-        }
-
-        // Runs on the owner (OnHitNPC) and on every other machine (RemoteHitTracker): the effects.
-        void HitEffects(NPC target)
-        {
-            if (Main.dedServ)
-                return;
-            Vector2 contact = new Vector2(MathHelper.Clamp(Projectile.Center.X, target.Hitbox.Left, target.Hitbox.Right), MathHelper.Clamp(Projectile.Center.Y, target.Hitbox.Top, target.Hitbox.Bottom));
-            BatBatGustFx.Hit(contact, Direction);
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC npc = Main.npc[i];
+                if (!npc.active || pushed.Contains(i) || npc.knockBackResist <= 0f || !npc.CanBeChasedBy(Projectile) || Colliding(Projectile.Hitbox, npc.Hitbox) != true)
+                    continue;
+                pushed.Add(i);
+                Vector2 velocity = (direction * BatBatTuning.GustPushSpeed + new Vector2(0f, -BatBatTuning.GustPushLift)) * npc.knockBackResist;
+                BatBatGustNet.Push(Owner, npc, velocity);
+            }
         }
 
         // ---- AI ----
@@ -152,8 +148,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
             float light = BatBatTuning.GustLight * fade;
             Lighting.AddLight(Projectile.Center, 0.55f * light, 0.3f * light, 0.9f * light);
 
-            if (!IsOwner)
-                remoteHits.Update(Projectile, 1, HitEffects);
+            if (IsOwner)
+                PushEnemies();
 
             if (Main.dedServ || fade <= 0.05f)
                 return;
