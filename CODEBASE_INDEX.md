@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-19 | 583 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-19 | 584 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(81) CameraShake(53) DetachedTrails(51) RemoteHitTracker(40) YoyoTuning(39) HeldSwordPose(39) HeldAim(32) ThrustPalette(30) IChargedBladeTuning(24) ChargedBladeTrailStyle(24) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(21) Contact(21) SweepTrail(20) PixelTrailStyle(20) SweepFade(19) YoyoFx(18) SweepTrailStyle(16) SegmentHit(16)
+ReworkToggle(81) CameraShake(53) DetachedTrails(51) RemoteHitTracker(40) YoyoTuning(39) HeldSwordPose(39) HeldAim(32) ThrustPalette(30) IChargedBladeTuning(24) ChargedBladeTrailStyle(24) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(21) Contact(21) SweepTrail(20) PixelTrailStyle(20) SweepFade(19) YoyoFx(18) SweepTrailStyle(17) SegmentHit(16)
 
 ## Inheritance
 Project bases -> derived:
@@ -54,7 +54,7 @@ Project bases -> derived:
 - PopTheClutchTrick: CascadeTrick, ValorTrick
 - PurpleClubberfishCloudGore: PurpleClubberfishCloudGore1, PurpleClubberfishCloudGore2, PurpleClubberfishCloudGore3
 - SparkStyle: MetalSparkStyle
-- SweepTrailStyle: BatBatSpineTrailStyle, BloodButchererSpinTrailStyle, ChargedBladeTrailStyle, CombatWrenchSweepTrailStyle, EnchantedSwordSweepTrailStyle, ExoticScimitarTrailStyle, FalconBladeThrownTrailStyle, IceBladeTrailStyle, KatanaSweepTrailStyle, MuramasaSweepTrailStyle, PhasebladeSweepTrailStyle, PurpleClubberfishTrailStyle, RottedForkJavelinTrailStyle, TentacleSpikeTrailStyle, ThrustTrailStyle, VolcanoSweepTrailStyle
+- SweepTrailStyle: BatBatSpineTrailStyle, BatBatSwingTrailStyle, BloodButchererSpinTrailStyle, ChargedBladeTrailStyle, CombatWrenchSweepTrailStyle, EnchantedSwordSweepTrailStyle, ExoticScimitarTrailStyle, FalconBladeThrownTrailStyle, IceBladeTrailStyle, KatanaSweepTrailStyle, MuramasaSweepTrailStyle, PhasebladeSweepTrailStyle, PurpleClubberfishTrailStyle, RottedForkJavelinTrailStyle, TentacleSpikeTrailStyle, ThrustTrailStyle, VolcanoSweepTrailStyle
 - UmbrellaProjectile: TragicUmbrellaHeldProjectile, UmbrellaHeldProjectile
 - UmbrellaTuning: TragicUmbrellaTuning
 - VolcanoDripStyle: VolcanoBurstStyle
@@ -742,12 +742,15 @@ tModLoader/other bases -> project types:
 **BatBatSpineTrailStyle.cs** uses: BatBatTuning, SweepTrailStyle
   class BatBatSpineTrailStyle : SweepTrailStyle
     +LifeTicks:int[ov] +GetColor(float,float)[ov]
-**BatBatSwingProjectile.cs** uses: BatBatFx, BatBatMesh, BatBatSpineTrailStyle, BatBatTuning, Contact, DetachedTrails, FallBrakePlayer, HeldSwordPose, ILagSpineSource, LagSpine, RemoteHitTracker, SweepTrail, SwingMath
+**BatBatSwingProjectile.cs** uses: BatBatFx, BatBatMesh, BatBatSpineTrailStyle, BatBatSwingTrailStyle, BatBatTuning, Contact, DetachedTrails, FallBrakePlayer, HeldSwordPose, ILagSpineSource, LagSpine, RemoteHitTracker, SweepTrail, SwingMath
   class BatBatSwingProjectile : ModProjectile, ILagSpineSource
     +Texture:string[ov] +Spawn(Player,IEntitySource,int,float)[s] +OnSpawn(IEntitySource)[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +AI()[ov] +CanDamage()[ov] +Colliding(Rectangle,Rectangle)[ov] +CutTiles()[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnKill(int)[ov] +PreDraw(ref Color)[ov]
+**BatBatSwingTrailStyle.cs** uses: BatBatTuning, SweepTrailStyle
+  class BatBatSwingTrailStyle : SweepTrailStyle
+    +LifeTicks:int[ov] +GetColor(float,float)[ov]
 **BatBatTuning.cs**
   static class BatBatTuning
-    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +FlapFallSpeed:float[s] +FlapBrakePerTick:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +BatScale:float[s] +GripOffset:float[s] +SwingDamageMultiplier:float[s] +SwingKnockbackMultiplier:float[s] +HitStart:float[s] +HitLengthScale:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +ShowHitboxDebug:bool[s] +Spine1Along:float[s] +Spine1AcrossPx:float[s] +Spine2Along:float[s] +Spine2AcrossPx:float[s] +ShowSpineDebug:bool[s] +SpineTrailOuterPx:float[s] +SpineTrailInnerPx:float[s] +SpineTrailLagTicks:float[s] +SpineTrailSamplesPerTick:int[s] +SpineTrailLifeTicks:int[s] +SpineTrailOpacity:float[s] +SpineTrailWhiteAt:float[s] +SpineTrailMinSpeed:float[s] +HitShake:float[s] +HitSoundVolume:float[s] +SlamSoundVolume:float[s] +FlapSoundVolume:float[s]
+    +RestArmDeg:float[s] +RestBladeDeg:float[s] +RaiseArmDeg:float[s] +RaiseBladeDeg:float[s] +CockDeg:float[s] +SlamArmDeg:float[s] +SlamBladeDeg:float[s] +AimTiltMaxDeg:float[s] +GrowTicks:int[s] +WindUpTicks:int[s] +HoldTicks:int[s] +SlamTicks:int[s] +RecoverTicks:int[s] +PutAwayTicks:int[s] +ArmDropTicks:int[s] +SlamPeak:float[s] +MinHitSize:float[s] +FlapFallSpeed:float[s] +FlapBrakePerTick:float[s] +LagTicks:float[s] +LagPower:float[s] +MaxBendDeg:float[s] +CurlDeg:float[s] +Segments:int[s] +BatScale:float[s] +GripOffset:float[s] +SwingDamageMultiplier:float[s] +SwingKnockbackMultiplier:float[s] +HealPerHit:int[s] +HitStart:float[s] +HitLengthScale:float[s] +HitWidth:float[s] +SweepHitSteps:int[s] +ShowHitboxDebug:bool[s] +Spine1Along:float[s] +Spine1AcrossPx:float[s] +Spine2Along:float[s] +Spine2AcrossPx:float[s] +ShowSpineDebug:bool[s] +SpineTrailOuterPx:float[s] +SpineTrailInnerPx:float[s] +SpineTrailLagTicks:float[s] +SpineTrailSamplesPerTick:int[s] +SpineTrailLifeTicks:int[s] +SpineTrailOpacity:float[s] +SpineTrailWhiteAt:float[s] +SpineTrailMinSpeed:float[s] +SpineTrailsInWindUp:bool[s] +SwingTrailOuterPx:float[s] +SwingTrailInner:float[s] +SwingTrailLagTicks:float[s] +SwingTrailLifeTicks:int[s] +SwingTrailOpacity:float[s] +SwingTrailWhiteAt:float[s] +HitShake:float[s] +HitSoundVolume:float[s] +SlamSoundVolume:float[s] +FlapSoundVolume:float[s]
 
 ### Content/Weapons/Melee/PreHardmode/Broadsword/BeeKeeper/
 **BeeKeeperBeeProjectile.cs** uses: BeeKeeperFx, BeeKeeperPlayer, BeeKeeperTuning

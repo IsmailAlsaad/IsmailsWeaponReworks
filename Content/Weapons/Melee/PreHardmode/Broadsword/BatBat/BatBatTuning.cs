@@ -21,11 +21,11 @@
         public static int GrowTicks => 6;               // the club appears in the hand at the start of the first swing (a chained swing has it already)
         public static int WindUpTicks => 24;
         public static int HoldTicks => 8;
-        public static int SlamTicks => 6;
+        public static int SlamTicks => 10;              // longer than the Clubberfish slam, so the hand slows down gradually and the bend stays smooth
         public static int RecoverTicks => 18;           // the club eases back to hanging
         public static int PutAwayTicks => 8;            // only when the button was let go: the club shrinks away and the arm drops
         public static int ArmDropTicks => 6;            // the start of the put-away: the arm eases to hanging, then is the player's own again
-        public static float SlamPeak => 0.8f;           // when in the slam the hand is fastest (0..1): higher = a later, harder snap
+        public static float SlamPeak => 0.4f;           // when in the slam the hand is fastest (0..1): lower = the hand is fastest early and slows down smoothly (the Tentacle Spike down swing uses 0.35)
         public static float MinHitSize => 0.25f;        // smaller than this it can't hit
 
         // ---- the wing brake: a falling player is slowed from the first wind-up tick until the slam starts ----
@@ -33,9 +33,9 @@
         public static float FlapBrakePerTick => 0.8f;   // how much faster than that is shaved off per tick
 
         // ---- the bend ----
-        public static float LagTicks => 6f;             // how far behind the handle the head is
-        public static float LagPower => 1.1f;           // 1 = the delay grows evenly along the club; higher = the handle half stays stiffer
-        public static float MaxBendDeg => 100f;         // the head never bends further than this from the handle
+        public static float LagTicks => 7f;             // how far behind the handle the head is
+        public static float LagPower => 1.3f;           // 1 = the delay grows evenly along the club; higher = the handle half stays stiffer (the Tentacle Spike uses 1.3)
+        public static float MaxBendDeg => 115f;         // the head never bends further than this from the handle (the Tentacle Spike uses 115)
         public static float CurlDeg => 0f;              // how curled it is while tiny (0 = never)
         public static int Segments => 12;               // cross sections of the bent mesh
 
@@ -46,6 +46,7 @@
         // ---- damage (the club's own hit; the item's stats stay vanilla) ----
         public static float SwingDamageMultiplier => 1f;
         public static float SwingKnockbackMultiplier => 1f;
+        public static int HealPerHit => 1;              // life the owner gets back per enemy hit (vanilla Bat Bat heals 1 per hit); 0 = off
 
         // ---- hitbox (does not change what you see) ----
         public static float HitStart => 0.25f;          // where along the club the hit begins (0 = hand, 1 = head)
@@ -64,12 +65,21 @@
         // ---- one trail per spine, in the look of the Tentacle Spike's spike trails ----
         public static float SpineTrailOuterPx => 5f;    // the trail's edge toward the club's tip sits this far past the spine place (pixels at scale 1)
         public static float SpineTrailInnerPx => 5f;    // ... and its edge toward the hand this far before it
-        public static float SpineTrailLagTicks => 0f;   // how many ticks the trail runs BEHIND the spine (0 = exactly on it)
+        public static float SpineTrailLagTicks => 3f;   // how many ticks the trail runs BEHIND the spine (0 = exactly on it)
         public static int SpineTrailSamplesPerTick => 6;
         public static int SpineTrailLifeTicks => 16;
         public static float SpineTrailOpacity => 0.85f;
         public static float SpineTrailWhiteAt => 0.75f; // how far down the trail (0..1) the purple has turned fully white
         public static float SpineTrailMinSpeed => 14f;  // a trail is only laid while the spine moves faster than this (pixels per tick)
+        public static bool SpineTrailsInWindUp => false; // false = the spine trails are only laid from the slam on, not while the club is raised
+
+        // ---- the wide swing trail: a fan behind the club during the slam, on a clean circle around the hand (not the bent sprite), living shorter than the spine trails ----
+        public static float SwingTrailOuterPx => 60f;   // the outer edge sits this far from the base of the club along the straight club direction (pixels at scale 1)
+        public static float SwingTrailInner => 0.3f;    // the inner edge, as a fraction of SwingTrailOuterPx (0 = the base)
+        public static float SwingTrailLagTicks => 3f;   // how many ticks the trail runs BEHIND the club (0 = exactly on it)
+        public static int SwingTrailLifeTicks => 10;    // shorter than SpineTrailLifeTicks
+        public static float SwingTrailOpacity => 0.5f;
+        public static float SwingTrailWhiteAt => 0.7f;  // how far down the trail (0..1) the purple has turned fully white
 
         // ---- feel ----
         public static float HitShake => 5f;

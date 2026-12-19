@@ -55,6 +55,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
         Vector2[] spine = Array.Empty<Vector2>();    // as posed this tick (drawn)
         Vector2[] sample = Array.Empty<Vector2>();   // scratch for hits and trails
         SweepTrail[] trails = new SweepTrail[2];     // one per spine
+        SweepTrail swingTrail;                       // the wide trail of the slam
         readonly Vector2[] lastSpot = new Vector2[2];
         readonly bool[] haveSpot = new bool[2];
         readonly RemoteHitTracker remoteHits = new RemoteHitTracker();
@@ -352,6 +353,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
             if (active && !IsOwner)
                 remoteHits.Update(Projectile, SwingIndex + 1, HitEffects);
 
+            swingTrail?.Tick();
             foreach (SweepTrail trail in trails)
                 trail?.Tick();
             previousTime = time;
@@ -374,12 +376,23 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
             return LagSpine.PointOn(points, along) + normal * (SpineAcross(index) * Projectile.scale * grow);
         }
 
-        // A fresh trail per spine for every swing; the old ones keep fading on their own.
+        // The straight club at swing time t (no bend): where its base is and which way it points. The trails follow this instead of the bent
+        // sprite, so they run on a clean circle around the hand and are not irregular where the club bends.
+        void StraightClub(float t, Vector2 shift, out Vector2 basePoint, out Vector2 direction, out float scale)
+        {
+            PoseAt(t, out float arm, out float handle);
+            scale = Projectile.scale * GrowAt(t);
+            direction = HeldSwordPose.BladeDirectionWorld(Owner, WorldOf(handle, t));
+            basePoint = HeldSwordPose.HandWorld(Owner, WorldOf(arm, t)) + shift - direction * (BatBatTuning.GripOffset * scale);
+        }
+
+        // A fresh set of trails (one wide swing trail, one per spine) for every swing; the old ones keep fading on their own.
         void StartTrails()
         {
             if (Main.dedServ)
                 return;
             HandTrails();
+            swingTrail = new SweepTrail(new BatBatSwingTrailStyle(), IsOwner);
             for (int i = 0; i < trails.Length; i++)
                 trails[i] = new SweepTrail(new BatBatSpineTrailStyle(), IsOwner);
             Array.Clear(haveSpot, 0, haveSpot.Length);
@@ -387,6 +400,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
 
         void HandTrails()
         {
+            if (swingTrail != null && !swingTrail.IsEmpty)
+                DetachedTrails.Hand(swingTrail);
+            swingTrail = null;
             for (int i = 0; i < trails.Length; i++)
             {
                 if (trails[i] != null && !trails[i].IsEmpty)
@@ -395,27 +411,38 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
             }
         }
 
-        // Only while a spine moves faster than SpineTrailMinSpeed; when it slows down the trail is handed over to fade and a new one starts later,
-        // so a trail never bridges a slow stretch with a long straight streak.
+        // The wide swing trail is a fan between two points of the straight club, laid during the slam. A spine trail is a short piece along the club at the
+        // spine's place on the straight club, laid only while that place moves faster than SpineTrailMinSpeed (and, unless SpineTrailsInWindUp, only from the
+        // slam on); when it slows down the trail is handed over to fade and a new one starts later, so a trail never bridges a gap with a long streak.
         void LayTrails()
         {
-            if (Main.dedServ || trails[0] == null)
+            if (Main.dedServ || trails[0] == null || swingTrail == null)
                 return;
             int samples = Math.Max(1, BatBatTuning.SpineTrailSamplesPerTick);
             float lag = Math.Max(0f, BatBatTuning.SpineTrailLagTicks) * speed;
+            float swingLag = Math.Max(0f, BatBatTuning.SwingTrailLagTicks) * speed;
             for (int k = 1; k <= samples; k++)
             {
                 float fraction = k / (float)samples;
+                Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
+
+                float ts = MathHelper.Lerp(previousTime, time, fraction) - swingLag;
+                if (ts >= HoldEnd && ts <= SlamEnd)
+                {
+                    StraightClub(ts, shift, out Vector2 swingBase, out Vector2 swingDirection, out float swingScale);
+                    swingTrail.AddBlade(swingBase, swingDirection, BatBatTuning.SwingTrailOuterPx * swingScale, 1f, BatBatTuning.SwingTrailInner, 1f, fraction);
+                }
+
                 float t = MathHelper.Lerp(previousTime, time, fraction) - lag;
                 if (t < 0f)
                     continue;
-                Vector2 shift = Vector2.Lerp(ownerFrom, ownerTo, fraction) - Owner.Center;
-                BuildSpine(t, shift, ref sample);
-                float grow = GrowAt(t);
+                StraightClub(t, shift, out Vector2 basePoint, out Vector2 direction, out float scale);
+                Vector2 normal = new Vector2(-direction.Y, direction.X) * (Facing * Owner.gravDir);
+                bool allowed = t >= HoldEnd || BatBatTuning.SpineTrailsInWindUp;
                 for (int i = 0; i < trails.Length; i++)
                 {
-                    Vector2 spot = SpineSpot(sample, i, grow, out Vector2 tangent);
-                    bool moving = haveSpot[i] && Vector2.Distance(spot, lastSpot[i]) * samples >= BatBatTuning.SpineTrailMinSpeed;
+                    Vector2 spot = basePoint + direction * (BatBatMesh.SpineLength * scale * SpineAlong(i)) + normal * (SpineAcross(i) * scale);
+                    bool moving = allowed && haveSpot[i] && Vector2.Distance(spot, lastSpot[i]) * samples >= BatBatTuning.SpineTrailMinSpeed;
                     lastSpot[i] = spot;
                     haveSpot[i] = true;
                     if (!moving)
@@ -427,8 +454,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
                         }
                         continue;
                     }
-                    float scale = Projectile.scale * grow;
-                    trails[i].Add(spot + tangent * (BatBatTuning.SpineTrailOuterPx * scale), spot - tangent * (BatBatTuning.SpineTrailInnerPx * scale));
+                    trails[i].Add(spot + direction * (BatBatTuning.SpineTrailOuterPx * scale), spot - direction * (BatBatTuning.SpineTrailInnerPx * scale));
                 }
             }
         }
@@ -504,6 +530,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             HitEffects(target);
+            // Vanilla's Bat Bat heal (it lives in the vanilla melee hit code, which noMelee skips): the owner's client gets life back per enemy hit.
+            if (IsOwner && BatBatTuning.HealPerHit > 0 && !target.immortal && !target.friendly)
+            {
+                int heal = Math.Min(BatBatTuning.HealPerHit, Owner.statLifeMax2 - Owner.statLife);
+                if (heal > 0)
+                {
+                    Owner.statLife += heal;
+                    Owner.HealEffect(heal);
+                }
+            }
         }
 
         // Runs on the owner (OnHitNPC) and on every other machine (RemoteHitTracker): the effects.
@@ -526,6 +562,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.BatB
 
         public override bool PreDraw(ref Color lightColor)
         {
+            swingTrail?.Draw();
             foreach (SweepTrail trail in trails)
                 trail?.Draw();
 
