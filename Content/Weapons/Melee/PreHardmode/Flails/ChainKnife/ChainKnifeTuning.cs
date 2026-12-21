@@ -10,6 +10,45 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float IdleArmDeg => 40f;         // the arm while idle (0 = forward, 90 = straight down)
         public static int DrawOutTicks => 12;          // the knife grows out of the hand
 
+        // ---- windup (arm lift and back spin) ----
+        public static int WindupTicks => 32;           // at 100% melee speed
+        public static float SpinMinDeg => 360f;        // the head turns at least this far (up to 360 more, by the aim)
+        public static float SpinRadiusPx => 44f;
+        public static float SpinEndSpeed => 1.6f;      // 1 = average speed at the release, higher = whips faster at the end
+        public static float SpinCarryMax => 0.15f;     // how much of the idle swing's speed (radians per tick) the spin keeps
+        public static float ArmLiftPart => 0.35f;      // part of the windup spent lifting the arm
+        public static float ArmSwingStart => 0.72f;    // from here the arm swings down to the aim
+        public static float WindupArmDeg => -120f;     // the raised arm (-90 = straight up, below that = up and behind)
+        public static float ArmWobbleDeg => 14f;       // the arm circling with the spin
+        public static float ArmFollow => 0.3f;         // how fast the arm follows the head after the throw
+
+        // ---- throw, fall, reel ----
+        public static float ReachPx => 352f;           // 22 tiles
+        public static float ThrowSpeed => 21f;
+        public static float ThrowGravity => 0.35f;
+        public static int MaxFlightTicks => 90;
+        public static float JerkKeep => 0.45f;         // speed kept when the chain snaps tight
+        public static float TileBounce => 0.25f;
+        public static int FallTicks => 16;             // hanging after a miss, before the reel
+        public static float FallDrag => 0.97f;
+        public static float HitBounce => 0.2f;
+        public static int HitHangTicks => 6;           // hanging after a hit, before the reel
+        public static float HitThicknessPx => 16f;
+        public static float ReelStartSpeed => 6f;
+        public static float ReelAccel => 1.6f;
+        public static float ReelMaxSpeed => 30f;
+        public static float ReelCarry => 0.15f;        // how much reel speed the caught head swings on with
+        public static float FlightSlackPx => 4f;
+        public static int AttackIterations => 20;      // higher = the long chain stretches less
+        public static float FlightHeadTurn => 0.7f;
+
+        // ---- throw wave ----
+        public static float WaveAmplitudePx => 5f;
+        public static float WaveLengthPx => 56f;
+        public static float WaveWidthPx => 60f;        // how much of the chain shakes at once
+        public static float WaveSpeed => 14f;          // px per tick, from the hand to the head
+        public static int WaveLifeTicks => 28;
+
         // ---- chain physics ----
         public static float Gravity => 0.45f;
         public static float Damping => 0.975f;

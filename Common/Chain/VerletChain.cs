@@ -19,6 +19,7 @@ namespace IsmailsWeaponReworks.Common.Chain
         public float Friction;     // part of the sliding velocity kept on a tile
         public float GravDir;      // the owner's gravDir
         public float HeadAirDrag;  // drag of the air on the head, grows with the square of its speed (0 = none)
+        public bool NoTiles;       // the links pass through blocks this tick (a spin or a reel)
     }
 
     /// <summary>
@@ -48,7 +49,7 @@ namespace IsmailsWeaponReworks.Common.Chain
         static bool Solid(Vector2 center, int box) => Collision.SolidCollision(center - new Vector2(box * 0.5f), box, box);
 
         // Moves a node's box by 'move', one axis at a time in small pieces, stopping at solid tiles.
-        static Vector2 Move(Vector2 from, Vector2 move, int box, out bool blockedX, out bool blockedY)
+        public static Vector2 Move(Vector2 from, Vector2 move, int box, out bool blockedX, out bool blockedY)
         {
             blockedX = false;
             blockedY = false;
@@ -92,6 +93,13 @@ namespace IsmailsWeaponReworks.Common.Chain
             }
         }
 
+        // Give a free head a velocity (px per substep), for the tick a driven head is let go.
+        public void SetHeadVelocity(Vector2 perSubstep)
+        {
+            if (Ready)
+                prev[0] = pos[0] - perSubstep;
+        }
+
         void Reset(Vector2 hand, float gravDir)
         {
             pos.Clear();
@@ -129,7 +137,8 @@ namespace IsmailsWeaponReworks.Common.Chain
         float Rest(int segment) => segment < pos.Count - 2 ? link : Math.Max(0f, length - link * (pos.Count - 2));
 
         /// <summary>One tick. Returns how hard the head hit a tile this tick (px per tick, 0 = no hit).</summary>
-        public float Step(Vector2 hand, float newLength, float linkLength, in VerletChainSettings s)
+        /// <param name="pinnedHead">Where the weapon drives the head this tick (a spin, a throw); null = the head swings freely.</param>
+        public float Step(Vector2 hand, float newLength, float linkLength, in VerletChainSettings s, Vector2? pinnedHead = null)
         {
             link = Math.Max(4f, linkLength);
             length = Math.Max(0f, newLength);
@@ -144,12 +153,19 @@ namespace IsmailsWeaponReworks.Common.Chain
             Vector2 handStep = (hand - lastHand) / substeps;
             float damping = (float)Math.Pow(MathHelper.Clamp(s.Damping, 0f, 1f), 1.0 / substeps);
             Vector2 gravity = new Vector2(0f, s.Gravity * s.GravDir / (substeps * substeps));
-            float headWeight = 1f / Math.Max(0.1f, s.HeadMass);
+            bool pinned = pinnedHead.HasValue;
+            float headWeight = pinned ? 0f : 1f / Math.Max(0.1f, s.HeadMass);
+            Vector2 headStart = pos[0];
             float impact = 0f;
 
             for (int step = 1; step <= substeps; step++)
             {
-                for (int i = 0; i < last; i++)
+                if (pinned)
+                {
+                    prev[0] = pos[0];
+                    pos[0] = Vector2.Lerp(headStart, pinnedHead.Value, step / (float)substeps);
+                }
+                for (int i = pinned ? 1 : 0; i < last; i++)
                 {
                     Vector2 velocity = pos[i] - prev[i];
                     Vector2 frame = handStep * s.HandFrame;
@@ -174,6 +190,8 @@ namespace IsmailsWeaponReworks.Common.Chain
                             continue;
                         float wi = i == 0 ? headWeight : 1f;
                         float wj = i + 1 == last ? 0f : 1f;
+                        if (wi + wj <= 0f)
+                            continue;
                         Vector2 correction = d * ((distance - Rest(i)) / distance / (wi + wj));
                         pos[i] += correction * wi;
                         pos[i + 1] -= correction * wj;
@@ -181,7 +199,7 @@ namespace IsmailsWeaponReworks.Common.Chain
                 }
 
                 // tiles: each node travels from where it started the substep to where it wants to be
-                for (int i = 0; i < last; i++)
+                for (int i = pinned ? 1 : 0; i < last && !s.NoTiles; i++)
                 {
                     int box = i == 0 ? s.HeadBoxPx : s.LinkBoxPx;
                     Vector2 move = pos[i] - prev[i];
@@ -198,9 +216,12 @@ namespace IsmailsWeaponReworks.Common.Chain
             lastHand = hand;
 
             // A node stuck far behind a block would stretch the chain without end: lay it straight again.
-            if (Vector2.Distance(pos[0], hand) > length * 1.6f + 24f)
+            if (!pinned && Vector2.Distance(pos[0], hand) > length * 1.6f + 24f)
                 Reset(hand, s.GravDir);
-            FindContact(s.HeadBoxPx, s.GravDir);
+            if (pinned)
+                HeadTouching = false;
+            else
+                FindContact(s.HeadBoxPx, s.GravDir);
             return impact;
         }
     }

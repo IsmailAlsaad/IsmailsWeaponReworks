@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
@@ -14,11 +15,11 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKnife
 {
     /// <summary>
-    /// The held Chain Knife (patch K1: idle only, no attack yet): one projectile that lives while the knife is held. The head dangles
-    /// from the hand on a simulated chain; "presence" grows from 0 to 1 when it is drawn out. Switching away removes it at once.
+    /// The held Chain Knife: one projectile that lives while the knife is held. The head dangles from the hand on a simulated chain;
+    /// "presence" grows from 0 to 1 when it is drawn out. Switching away removes it at once. The attack is in the .Attack.cs part.
     /// MULTIPLAYER: nothing of the idle is synced. Every machine simulates its own chain, arm and sparks.
     /// </summary>
-    public class ChainKnifeProjectile : ModProjectile, IBehindHandDrawer
+    public partial class ChainKnifeProjectile : ModProjectile, IBehindHandDrawer, IBehindBodyDrawer
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.ChainKnife;
 
@@ -43,9 +44,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             Projectile.ignoreWater = true;
             Projectile.netImportant = true;
             Projectile.timeLeft = 10000;    // refilled every tick
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;   // cleared at every throw
         }
 
-        public override bool? CanDamage() => false;   // the attack comes in K2
+        public override bool? CanDamage() => seenState == Phase.Flight ? null : false;
 
         public override bool? CanCutTiles() => false;   // the dangling head breaks no grass or pots
 
@@ -66,14 +69,17 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             presence = Math.Min(1f, presence + 1f / Math.Max(1, ChainKnifeTuning.DrawOutTicks));
             float eased = presence * presence * (3f - 2f * presence);
 
-            // ---- arm and hand ----
-            int facing = owner.direction >= 0 ? 1 : -1;
-            float armLocal = MathHelper.ToRadians(ChainKnifeTuning.IdleArmDeg);
-            float armWorld = HeldSwordPose.ToWorld(facing, armLocal);
-            owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, armWorld - MathHelper.PiOver2);
-            hand = HeldSwordPose.HandWorld(owner, armWorld);
-            owner.heldProj = Projectile.whoAmI;
-            Projectile.spriteDirection = facing;
+            // ---- states, arm and the driven head ----
+            if (Projectile.owner == Main.myPlayer)
+                Control(owner);
+            if (State != seenState || attackSerial != seenSerial)
+                Enter(owner);
+            else
+                stateAge++;
+            if (waveAge >= 0 && ++waveAge > ChainKnifeTuning.WaveLifeTicks)
+                waveAge = -1;
+            float spin = Pose(owner);
+            TickHead(owner, spin);
 
             if (before == 0f)
                 ChainKnifeFx.DrawOut(hand);
@@ -87,8 +93,25 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             bool wet = chain.Ready && Collision.WetCollision(chain.Head - new Vector2(4f), 8, 8);
             float linkPx = Math.Max(4f, ChainTexture().Height - ChainKnifeTuning.LinkOverlapPx);
             Vector2 headBefore = chain.Ready ? chain.Head : hand;
-            float impact = chain.Step(hand, ChainKnifeTuning.IdleChainPx * eased, linkPx, ChainKnifeTuning.Chain(gravDir, wet));
-            Projectile.Center = chain.Head;
+            VerletChainSettings settings = ChainKnifeTuning.Chain(gravDir, wet);
+            float impact = 0f;
+            if (seenState == Phase.Idle)
+            {
+                impact = chain.Step(hand, ChainKnifeTuning.IdleChainPx * eased, linkPx, settings);
+                Projectile.Center = chain.Head;
+
+                float angle = (chain.Head - hand).ToRotation();
+                idleSpin = MathHelper.WrapAngle(angle - idleAngle);
+                idleAngle = angle;
+            }
+            else
+            {
+                // the head is driven: the links follow between it and the hand
+                settings.Iterations = ChainKnifeTuning.AttackIterations;
+                settings.NoTiles = seenState == Phase.Windup || seenState == Phase.Reel;
+                float slack = seenState == Phase.Windup ? 1f : ChainKnifeTuning.FlightSlackPx;
+                chain.Step(hand, Vector2.Distance(hand, Projectile.Center) + slack, linkPx, settings, Projectile.Center);
+            }
 
             if (clinkCooldown > 0)
                 clinkCooldown--;
@@ -127,10 +150,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
 
             // ---- the head turns with the chain ----
             Vector2 along = chain.Head - chain[Math.Min(2, chain.Count - 1)];
+            float turn = ChainKnifeTuning.HeadTurn;
+            if (seenState == Phase.Flight)
+            {
+                along = Projectile.velocity;
+                turn = ChainKnifeTuning.FlightHeadTurn;
+            }
+            else if (seenState == Phase.Reel)
+                along = chain.Head - hand;
             if (along.LengthSquared() > 1f)
             {
                 float target = along.ToRotation() + MathHelper.ToRadians(ChainKnifeTuning.HeadRotationDeg);
-                headRotation += MathHelper.WrapAngle(target - headRotation) * ChainKnifeTuning.HeadTurn;
+                headRotation += MathHelper.WrapAngle(target - headRotation) * turn;
             }
         }
 
@@ -145,14 +176,76 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
 
         public void AddBehindHandDrawData(ref PlayerDrawSet drawInfo)
         {
+            if (!behindBody)
+                DrawKnife(ref drawInfo);
+        }
+
+        public void AddBehindBodyDrawData(ref PlayerDrawSet drawInfo)
+        {
+            if (behindBody)
+                DrawKnife(ref drawInfo);
+        }
+
+        readonly List<Vector2> drawPath = new List<Vector2>();    // the chain in small steps, head to hand, wave added
+        readonly List<Vector2> drawJoints = new List<Vector2>();  // one point per drawn link end
+
+        void BuildJoints(float linkPx)
+        {
+            float total = 0f;
+            for (int i = 0; i < chain.Count - 1; i++)
+                total += Vector2.Distance(chain[i], chain[i + 1]);
+
+            Vector2 line = (chain.Head - chain[chain.Count - 1]).SafeNormalize(Vector2.UnitX);
+            Vector2 side = new Vector2(-line.Y, line.X);
+
+            drawPath.Clear();
+            drawPath.Add(chain.Head);
+            float fromHead = 0f;
+            for (int i = 0; i < chain.Count - 1; i++)
+            {
+                Vector2 a = chain[i];
+                Vector2 b = chain[i + 1];
+                float length = Vector2.Distance(a, b);
+                int pieces = Math.Max(1, (int)Math.Ceiling(length / 4f));
+                for (int p = 1; p <= pieces; p++)
+                {
+                    float f = p / (float)pieces;
+                    drawPath.Add(Vector2.Lerp(a, b, f) + side * Wave(total - fromHead - length * f, total));
+                }
+                fromHead += length;
+            }
+
+            drawJoints.Clear();
+            drawJoints.Add(drawPath[0]);
+            float carried = 0f;
+            for (int j = 1; j < drawPath.Count; j++)
+            {
+                Vector2 segment = drawPath[j] - drawPath[j - 1];
+                float length = segment.Length();
+                float at = 0f;
+                while (carried + (length - at) >= linkPx)
+                {
+                    at += linkPx - carried;
+                    drawJoints.Add(drawPath[j - 1] + segment * (at / length));
+                    carried = 0f;
+                }
+                carried += length - at;
+            }
+            if (carried > 0.5f)
+                drawJoints.Add(drawPath[drawPath.Count - 1]);
+        }
+
+        void DrawKnife(ref PlayerDrawSet drawInfo)
+        {
             if (chain == null || !chain.Ready || presence <= 0f)
                 return;
 
             Texture2D link = ChainTexture();
-            for (int i = chain.Count - 2; i >= 0; i--)
+            BuildJoints(Math.Max(4f, link.Height - ChainKnifeTuning.LinkOverlapPx));
+            for (int i = drawJoints.Count - 2; i >= 0; i--)
             {
-                Vector2 a = chain[i];
-                Vector2 d = chain[i + 1] - a;
+                Vector2 a = drawJoints[i];
+                Vector2 d = drawJoints[i + 1] - a;
                 float length = d.Length();
                 if (length < 0.5f)
                     continue;

@@ -54,6 +54,90 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             }
         }
 
+        public static void Windup(Vector2 center)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item7 with { Volume = 0.5f, Pitch = -0.2f, PitchVariance = 0.1f }, center);
+        }
+
+        public static void SpinWhoosh(Vector2 head, float progress)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item7 with { Volume = 0.35f + 0.3f * progress, Pitch = -0.1f + 0.6f * progress, MaxInstances = 4 }, head);
+            Glint(head, 2);
+        }
+
+        public static void SpinStreak(Vector2 head, Vector2 velocity, float progress)
+        {
+            if (Main.dedServ || Main.rand.NextFloat() > progress)
+                return;
+            Dust dust = Dust.NewDustPerfect(head, DustID.SilverFlame, velocity * 0.15f, 140, default, 0.8f);
+            dust.noGravity = true;
+        }
+
+        public static void Throw(Vector2 head, Vector2 velocity)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item1 with { Volume = 0.8f, Pitch = 0.2f, PitchVariance = 0.1f }, head);
+            SoundEngine.PlaySound(SoundID.Item19 with { Volume = 0.6f, Pitch = 0.3f, PitchVariance = 0.1f }, head);
+            for (int i = 0; i < 10; i++)
+            {
+                Dust dust = Dust.NewDustPerfect(head, DustID.Smoke, velocity.RotatedByRandom(0.35f) * Main.rand.NextFloat(0.1f, 0.4f), 120, default, 1.1f);
+                dust.noGravity = true;
+            }
+            Glint(head, 6);
+        }
+
+        // A streak along the head's path this tick.
+        public static void Flight(Vector2 from, Vector2 to)
+        {
+            if (Main.dedServ)
+                return;
+            for (int i = 0; i < 3; i++)
+            {
+                Dust dust = Dust.NewDustPerfect(Vector2.Lerp(from, to, (i + Main.rand.NextFloat()) / 3f), DustID.SilverFlame, Vector2.Zero, 150, default, 0.8f);
+                dust.noGravity = true;
+            }
+        }
+
+        // The chain snapping tight at full length.
+        public static void Jerk(Vector2 head)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.6f, Pitch = -0.4f, PitchVariance = 0.15f }, head);
+            Glint(head, 8);
+            CameraShake.Punch(head, 1.5f, 10, "ChainKnifeJerk");
+        }
+
+        public static void Hit(Vector2 head, Vector2 direction)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item10 with { Volume = 0.5f, Pitch = 0.4f, PitchVariance = 0.2f }, head);
+            Sparks.Burst<ChainKnifeScrapeSparkStyle>(head, direction.SafeNormalize(-Vector2.UnitY), MathHelper.ToRadians(70f), 10, 2f, 7f,
+                ChainKnifeTuning.ScrapeSparkColor);
+            CameraShake.Punch(head, 2.5f, 12, "ChainKnifeHit");
+        }
+
+        public static void Reel(Vector2 head)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item7 with { Volume = 0.4f, Pitch = 0.3f, PitchVariance = 0.1f }, head);
+        }
+
+        public static void Catch(Vector2 head)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.3f, Pitch = 0.5f, PitchVariance = 0.2f }, head);
+            Glint(head, 4);
+        }
+
         public static void Glint(Vector2 position, int count)
         {
             if (Main.dedServ)

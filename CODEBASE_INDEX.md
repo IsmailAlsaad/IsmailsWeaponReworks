@@ -1,10 +1,10 @@
 # CODEBASE INDEX - IsmailsWeaponReworks
-generated 2026-12-21 | 597 .cs files | regenerate: `python index_codebase.py` (project root)
+generated 2026-12-21 | 599 .cs files | regenerate: `python index_codebase.py` (project root)
 
 Legend: `+` public `#` protected `~` internal | s=static ab=abstract v=virtual ov=override c=const | `Name(Types)` method, `Name:Type` field/prop | `uses:` other project types used in file | `ns!=X` namespace differs from folder path (matters for `using`) | no line numbers: grep the name | private members and SetDefaults/SetStaticDefaults omitted
 
 ## Most-referenced types (files referencing them)
-ReworkToggle(84) CameraShake(54) DetachedTrails(51) RemoteHitTracker(40) HeldSwordPose(40) YoyoTuning(39) HeldAim(32) ThrustPalette(30) IChargedBladeTuning(24) ChargedBladeTrailStyle(24) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(21) Contact(21) SweepTrail(20) PixelTrailStyle(20) SweepFade(19) YoyoFx(18) SweepTrailStyle(17) SegmentHit(16)
+ReworkToggle(84) CameraShake(55) DetachedTrails(51) RemoteHitTracker(40) HeldSwordPose(40) YoyoTuning(39) HeldAim(33) ThrustPalette(30) IChargedBladeTuning(24) ChargedBladeTrailStyle(24) YoyoProjectile(23) AfterimageTrail(23) PixelTrail(21) Contact(21) SweepTrail(20) PixelTrailStyle(20) SweepFade(19) YoyoFx(18) SweepTrailStyle(17) SegmentHit(17)
 
 ## Inheritance
 Project bases -> derived:
@@ -28,6 +28,7 @@ Project bases -> derived:
 - HeldIdleSwordProjectile: ExoticScimitarIdleProjectile, IceBladeIdleProjectile, PhasebladeIdleProjectile
 - HeldSpearProjectile: GladiusThrustProjectile, OreShortswordThrustProjectile, RulerThrustProjectile, SpearThrustProjectile, StormSpearThrustProjectile, SwordfishThrustProjectile, TridentThrustProjectile
 - IAroundTheWorldTuning: AroundTheWorldDefaults, HiveFiveTuning, ValorTuning
+- IBehindBodyDrawer: ChainKnifeProjectile
 - IBehindHandDrawer: BreathingReedProjectile, ChainKnifeProjectile, ChargedBladeProjectile, CombatWrenchProjectile, CombatWrenchSwingProjectile, MandibleBladeProjectile, RottedForkSpinProjectile, TridentThrustProjectile, UmbrellaProjectile
 - IChakramTuning: FruitcakeChakramTune, ThornChakramTune
 - IChargeOutlineTuning: CascadeTuning, HiveFiveTuning
@@ -72,7 +73,7 @@ tModLoader/other bases -> project types:
 - ModSystem (18): BatBatMesh, BurstRings, DetachedFlares, DetachedTrails, GladiusArt, HeldIdleSwordSystem, MandibleBladeItemTexture, MetaballLayers, OreShortswordHighlightArt, PurpleClubberfishMesh, ReworkRegistry, RulerArt, Sparks, SpriteSilhouette, StylishScissorsArt, TentacleSpikeMesh, TentacleSpikeTally, YoyoRegistry
 - GlobalNPC (8): AmazonSnareNPC, BleedNPC, BloodButchererGripNPC, CarriedNPC, KatanaHitStopNPC, NpcHold, TentacleSpikeNPC, ThrownNPC
 - ModBuff (4): GrapeBuff, LightsBaneImbueBuff, NightsEdgeShadowArmorBuff, SugarRushBuff
-- PlayerDrawLayer (2): BehindHandLayer, BladeOfGrassVineLayer
+- PlayerDrawLayer (3): BehindBodyLayer, BehindHandLayer, BladeOfGrassVineLayer
 - ConfigElement (1): ReworkGridElement
 - EntitySource_ItemUse (1): UmbrellaDeflectSource
 - GlobalProjectile (1): UmbrellaDeflectedGlobalProjectile
@@ -107,6 +108,11 @@ tModLoader/other bases -> project types:
 **AreaEffect.cs**
   static class AreaEffect
     +ForEachNpc(Vector2,float,Action<NPC>)[s] +ApplyBuff(Vector2,float,int,int)[s]
+**BehindBodyLayer.cs**
+  interface IBehindBodyDrawer
+    +AddBehindBodyDrawData(ref PlayerDrawSet)
+  class BehindBodyLayer : PlayerDrawLayer
+    +GetDefaultPosition()[ov] +GetDefaultVisibility(PlayerDrawSet)[ov] #Draw(ref PlayerDrawSet)[ov]
 **BehindHandLayer.cs**
   interface IBehindHandDrawer
     +AddBehindHandDrawData(ref PlayerDrawSet)
@@ -384,9 +390,9 @@ tModLoader/other bases -> project types:
 ### Common/Chain/
 **VerletChain.cs** uses: Span
   struct VerletChainSettings
-    +Gravity:float +Damping:float +HandFrame:float +HeadMass:float +Substeps:int +Iterations:int +LinkBoxPx:int +HeadBoxPx:int +Friction:float +GravDir:float +HeadAirDrag:float
+    +Gravity:float +Damping:float +HandFrame:float +HeadMass:float +Substeps:int +Iterations:int +LinkBoxPx:int +HeadBoxPx:int +Friction:float +GravDir:float +HeadAirDrag:float +NoTiles:bool
   class VerletChain
-    +Count:int +this:Vector2 +Head:Vector2 +Ready:bool +HeadTouching:bool +TouchNormal:Vector2 +Step(Vector2,float,float,VerletChainSettings)
+    +Count:int +this:Vector2 +Head:Vector2 +Ready:bool +HeadTouching:bool +TouchNormal:Vector2 +Move(Vector2,Vector2,int,out bool,out bool)[s] +SetHeadVelocity(Vector2) +Step(Vector2,float,float,VerletChainSettings,Vector2?)
 
 ### Common/ChargedBlade/
 **ChargedBladeImpale.cs** uses: CameraShake, CarriedNPC, HeldAim, HeldSwordPose, IImpaleTuning, Snarable
@@ -1648,23 +1654,28 @@ tModLoader/other bases -> project types:
     +Instance:BlueMoonTuning[s] +ThrowSpeed(int)[ov] +SpinOmegaEnd(int)[ov] +SpecialMinReach:float[ov] +SpecialMaxReach:float[ov] +SpecialPathDamageMultiplier:float[ov] +SpecialHangTicks:int[ov] +RetractSpeed:float[ov] +TrailLifeTicks:int[ov] +MinReach:float[ov] +MaxReach:float[ov] +SpecialThrows:int +SpecialThrowTicks:int +SpecialRetargets:bool +SpecialHitCooldownTicks:int +BlastRadius:float +BlastDamageMultiplier:float +BlastKnockbackMultiplier:float +BlastLifeTicks:int +BlastWetTicks:int +LightColor:Vector3[ov] +GlowColor(int)[ov] +HotColor(int)[ov] +ChainName:string[ov]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/ChainKnife/
-**ChainKnifeFx.cs** uses: ChainKnifeTuning, MetalSparkStyle, Sparks
+**ChainKnifeFx.cs** uses: CameraShake, ChainKnifeTuning, MetalSparkStyle, Sparks
   class ChainKnifeScrapeSparkStyle : MetalSparkStyle
     +Length:float[ov] +LifeTicks:int[ov]
   static class ChainKnifeFx
-    +DrawOut(Vector2)[s] +Scrape(Vector2,Vector2,Vector2,int)[s] +ScrapeSound(Vector2,float)[s] +Clink(Vector2,float)[s] +Glint(Vector2,int)[s]
+    +DrawOut(Vector2)[s] +Scrape(Vector2,Vector2,Vector2,int)[s] +ScrapeSound(Vector2,float)[s] +Clink(Vector2,float)[s] +Windup(Vector2)[s] +SpinWhoosh(Vector2,float)[s] +SpinStreak(Vector2,Vector2,float)[s] +Throw(Vector2,Vector2)[s] +Flight(Vector2,Vector2)[s] +Jerk(Vector2)[s] +Hit(Vector2,Vector2)[s] +Reel(Vector2)[s] +Catch(Vector2)[s] +Glint(Vector2,int)[s]
 **ChainKnifeGlobalItem.cs** uses: ReworkToggle
   class ChainKnifeGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
 **ChainKnifePlayer.cs** uses: ChainKnifeProjectile, ReworkToggle
   class ChainKnifePlayer : ModPlayer
     +FindKnife(int)[s] +PostUpdate()[ov]
-**ChainKnifeProjectile.cs** uses: ChainKnifeFx, ChainKnifeTuning, HeldSwordPose, IBehindHandDrawer, ReworkToggle, VerletChain
-  class ChainKnifeProjectile : ModProjectile, IBehindHandDrawer
-    +Texture:string[ov] +CanDamage()[ov] +CanCutTiles()[ov] +ShouldUpdatePosition()[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
+**ChainKnifeProjectile.Attack.cs** uses: ChainKnifeFx, ChainKnifeTuning, HeldAim, HeldSwordPose, SegmentHit, VerletChain
+  partial class ChainKnifeProjectile
+    +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnHitPlayer(Player,HurtInfo)[ov]
+    enum Phase
+      {Idle, Windup, Flight, Fall, Reel}
+**ChainKnifeProjectile.cs** uses: ChainKnifeFx, ChainKnifeTuning, IBehindBodyDrawer, IBehindHandDrawer, Phase, ReworkToggle, VerletChain, VerletChainSettings
+  partial class ChainKnifeProjectile : ModProjectile, IBehindHandDrawer, IBehindBodyDrawer
+    +Texture:string[ov] +CanDamage()[ov] +CanCutTiles()[ov] +ShouldUpdatePosition()[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet) +AddBehindBodyDrawData(ref PlayerDrawSet)
 **ChainKnifeTuning.cs** uses: VerletChainSettings
   static class ChainKnifeTuning
-    +IdleChainPx:float[s] +IdleArmDeg:float[s] +DrawOutTicks:int[s] +Gravity:float[s] +Damping:float[s] +HandFrame:float[s] +HeadMass:float[s] +Substeps:int[s] +Iterations:int[s] +LinkBoxPx:int[s] +HeadBoxPx:int[s] +Friction:float[s] +WaterDamping:float[s] +HeadAirDrag:float[s] +ScrapeSpeed:float[s] +ScrapeSparksPerPx:float[s] +ScrapeSoundTicks:int[s] +ScrapeSparkLength:float[s] +ScrapeSparkLifeTicks:int[s] +ScrapeSparkMinSpeed:float[s] +ScrapeSparkMaxSpeed:float[s] +ScrapeSparkSpreadDegrees:float[s] +ScrapeSparkColor:Color[s] +LinkOverlapPx:float[s] +HeadRotationDeg:float[s] +HeadTurn:float[s] +HeadScale:float[s] +ClinkSpeed:float[s] +Chain(float,bool)[s]
+    +IdleChainPx:float[s] +IdleArmDeg:float[s] +DrawOutTicks:int[s] +WindupTicks:int[s] +SpinMinDeg:float[s] +SpinRadiusPx:float[s] +SpinEndSpeed:float[s] +SpinCarryMax:float[s] +ArmLiftPart:float[s] +ArmSwingStart:float[s] +WindupArmDeg:float[s] +ArmWobbleDeg:float[s] +ArmFollow:float[s] +ReachPx:float[s] +ThrowSpeed:float[s] +ThrowGravity:float[s] +MaxFlightTicks:int[s] +JerkKeep:float[s] +TileBounce:float[s] +FallTicks:int[s] +FallDrag:float[s] +HitBounce:float[s] +HitHangTicks:int[s] +HitThicknessPx:float[s] +ReelStartSpeed:float[s] +ReelAccel:float[s] +ReelMaxSpeed:float[s] +ReelCarry:float[s] +FlightSlackPx:float[s] +AttackIterations:int[s] +FlightHeadTurn:float[s] +WaveAmplitudePx:float[s] +WaveLengthPx:float[s] +WaveWidthPx:float[s] +WaveSpeed:float[s] +WaveLifeTicks:int[s] +Gravity:float[s] +Damping:float[s] +HandFrame:float[s] +HeadMass:float[s] +Substeps:int[s] +Iterations:int[s] +LinkBoxPx:int[s] +HeadBoxPx:int[s] +Friction:float[s] +WaterDamping:float[s] +HeadAirDrag:float[s] +ScrapeSpeed:float[s] +ScrapeSparksPerPx:float[s] +ScrapeSoundTicks:int[s] +ScrapeSparkLength:float[s] +ScrapeSparkLifeTicks:int[s] +ScrapeSparkMinSpeed:float[s] +ScrapeSparkMaxSpeed:float[s] +ScrapeSparkSpreadDegrees:float[s] +ScrapeSparkColor:Color[s] +LinkOverlapPx:float[s] +HeadRotationDeg:float[s] +HeadTurn:float[s] +HeadScale:float[s] +ClinkSpeed:float[s] +Chain(float,bool)[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/FlamingMace/
 **FlamingMaceBlastProjectile.cs** uses: FlamingMaceFx, FlamingMaceTuning, IceFx, RemoteHitTracker
