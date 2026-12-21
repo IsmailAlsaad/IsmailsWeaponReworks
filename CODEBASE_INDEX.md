@@ -48,7 +48,7 @@ Project bases -> derived:
 - MalaiseRockTrick: MalaiseTrick
 - ManOnTrapezeTrick: ArteryTrick, MalaiseRockTrick
 - MetaballStyle: DarkLanceBlobStyle, MeatballBloodStyle, NightsEdgeBlobStyle, SunfuryBurstStyle, VolcanoBlobStyle, VolcanoDripStyle
-- MetalSparkStyle: BloodyMacheteSparkStyle
+- MetalSparkStyle: BloodyMacheteSparkStyle, ChainKnifeScrapeSparkStyle
 - NightsEdgeBlobStyle: NightsEdgeBurstStyle, NightsEdgeEdgeStyle, NightsEdgeFlameStyle
 - OreLikeBladeTune: BeeKeeperBladeTune, StarfuryBladeTune
 - PixelTrailStyle: ArcBoltStyle, BloodButchererJawTrailStyle, BloodyMacheteTrailStyle, CombatWrenchTrailStyle, DarkLanceOrbTrailStyle, DarkLanceStrikeTrailStyle, EtherealBeamTrailStyle, FlailTrailStyle, FlamingMaceTrailStyle, HiveFiveTrailStyle, MaceShardTrailStyle, MoltenTrailStyle, NightsEdgeWaveTipTrailStyle, StylishScissorsRecallTrailStyle, StylishScissorsTrailStyle, SunfuryTrailStyle, UmbrellaTrailStyle
@@ -382,11 +382,11 @@ tModLoader/other bases -> project types:
     +BodyTouches(Rectangle,Vector2,Vector2,float)[s] +Touches(Rectangle,Vector2,Vector2,float,Vector2,Vector2,float,float)[s] +InTriangle(Vector2,Vector2,Vector2,Vector2)[s]
 
 ### Common/Chain/
-**VerletChain.cs**
+**VerletChain.cs** uses: Span
   struct VerletChainSettings
-    +Gravity:float +Damping:float +HandFrame:float +HeadMass:float +Substeps:int +Iterations:int +LinkBoxPx:int +HeadBoxPx:int +Friction:float +GravDir:float
+    +Gravity:float +Damping:float +HandFrame:float +HeadMass:float +Substeps:int +Iterations:int +LinkBoxPx:int +HeadBoxPx:int +Friction:float +GravDir:float +HeadAirDrag:float
   class VerletChain
-    +Count:int +this:Vector2 +Head:Vector2 +Ready:bool +Step(Vector2,float,float,VerletChainSettings)
+    +Count:int +this:Vector2 +Head:Vector2 +Ready:bool +HeadTouching:bool +TouchNormal:Vector2 +Step(Vector2,float,float,VerletChainSettings)
 
 ### Common/ChargedBlade/
 **ChargedBladeImpale.cs** uses: CameraShake, CarriedNPC, HeldAim, HeldSwordPose, IImpaleTuning, Snarable
@@ -1648,21 +1648,23 @@ tModLoader/other bases -> project types:
     +Instance:BlueMoonTuning[s] +ThrowSpeed(int)[ov] +SpinOmegaEnd(int)[ov] +SpecialMinReach:float[ov] +SpecialMaxReach:float[ov] +SpecialPathDamageMultiplier:float[ov] +SpecialHangTicks:int[ov] +RetractSpeed:float[ov] +TrailLifeTicks:int[ov] +MinReach:float[ov] +MaxReach:float[ov] +SpecialThrows:int +SpecialThrowTicks:int +SpecialRetargets:bool +SpecialHitCooldownTicks:int +BlastRadius:float +BlastDamageMultiplier:float +BlastKnockbackMultiplier:float +BlastLifeTicks:int +BlastWetTicks:int +LightColor:Vector3[ov] +GlowColor(int)[ov] +HotColor(int)[ov] +ChainName:string[ov]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/ChainKnife/
-**ChainKnifeFx.cs**
+**ChainKnifeFx.cs** uses: ChainKnifeTuning, MetalSparkStyle, Sparks
+  class ChainKnifeScrapeSparkStyle : MetalSparkStyle
+    +Length:float[ov] +LifeTicks:int[ov]
   static class ChainKnifeFx
-    +DrawOut(Vector2)[s] +Stow(Vector2)[s] +Stowed(Vector2)[s] +Clink(Vector2,float)[s] +Glint(Vector2,int)[s]
+    +DrawOut(Vector2)[s] +Scrape(Vector2,Vector2,Vector2,int)[s] +ScrapeSound(Vector2,float)[s] +Clink(Vector2,float)[s] +Glint(Vector2,int)[s]
 **ChainKnifeGlobalItem.cs** uses: ReworkToggle
   class ChainKnifeGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
 **ChainKnifePlayer.cs** uses: ChainKnifeProjectile, ReworkToggle
   class ChainKnifePlayer : ModPlayer
-    +FindKnife(int)[s] +SetControls()[ov] +PreUpdateBuffs()[ov] +PostUpdate()[ov]
+    +FindKnife(int)[s] +PostUpdate()[ov]
 **ChainKnifeProjectile.cs** uses: ChainKnifeFx, ChainKnifeTuning, HeldSwordPose, IBehindHandDrawer, ReworkToggle, VerletChain
   class ChainKnifeProjectile : ModProjectile, IBehindHandDrawer
-    +Texture:string[ov] +StowDone:bool +BeginStow() +CancelStow() +CanDamage()[ov] +CanCutTiles()[ov] +ShouldUpdatePosition()[ov] +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
+    +Texture:string[ov] +CanDamage()[ov] +CanCutTiles()[ov] +ShouldUpdatePosition()[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet)
 **ChainKnifeTuning.cs** uses: VerletChainSettings
   static class ChainKnifeTuning
-    +IdleChainPx:float[s] +IdleArmDeg:float[s] +StowArmDeg:float[s] +DrawOutTicks:int[s] +StowTicks:int[s] +Gravity:float[s] +Damping:float[s] +HandFrame:float[s] +HeadMass:float[s] +Substeps:int[s] +Iterations:int[s] +LinkBoxPx:int[s] +HeadBoxPx:int[s] +Friction:float[s] +WaterDamping:float[s] +LinkOverlapPx:float[s] +HeadRotationDeg:float[s] +HeadTurn:float[s] +HeadScale:float[s] +ClinkSpeed:float[s] +Chain(float,bool)[s]
+    +IdleChainPx:float[s] +IdleArmDeg:float[s] +DrawOutTicks:int[s] +Gravity:float[s] +Damping:float[s] +HandFrame:float[s] +HeadMass:float[s] +Substeps:int[s] +Iterations:int[s] +LinkBoxPx:int[s] +HeadBoxPx:int[s] +Friction:float[s] +WaterDamping:float[s] +HeadAirDrag:float[s] +ScrapeSpeed:float[s] +ScrapeSparksPerPx:float[s] +ScrapeSoundTicks:int[s] +ScrapeSparkLength:float[s] +ScrapeSparkLifeTicks:int[s] +ScrapeSparkMinSpeed:float[s] +ScrapeSparkMaxSpeed:float[s] +ScrapeSparkSpreadDegrees:float[s] +ScrapeSparkColor:Color[s] +LinkOverlapPx:float[s] +HeadRotationDeg:float[s] +HeadTurn:float[s] +HeadScale:float[s] +ClinkSpeed:float[s] +Chain(float,bool)[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/FlamingMace/
 **FlamingMaceBlastProjectile.cs** uses: FlamingMaceFx, FlamingMaceTuning, IceFx, RemoteHitTracker

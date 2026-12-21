@@ -18,6 +18,7 @@ namespace IsmailsWeaponReworks.Common.Chain
         public int HeadBoxPx;      // tile collision box of the head
         public float Friction;     // part of the sliding velocity kept on a tile
         public float GravDir;      // the owner's gravDir
+        public float HeadAirDrag;  // drag of the air on the head, grows with the square of its speed (0 = none)
     }
 
     /// <summary>
@@ -38,6 +39,59 @@ namespace IsmailsWeaponReworks.Common.Chain
         public Vector2 Head => pos[0];
         public bool Ready => pos.Count > 1;
 
+        /// <summary>The head rests or slides on a solid tile (this tick).</summary>
+        public bool HeadTouching { get; private set; }
+        /// <summary>From the head toward the surface it touches (only with HeadTouching).</summary>
+        public Vector2 TouchNormal { get; private set; }
+
+        // Only fully solid tiles: platforms, tables and other top-solid or non-solid blocks are passed through.
+        static bool Solid(Vector2 center, int box) => Collision.SolidCollision(center - new Vector2(box * 0.5f), box, box);
+
+        // Moves a node's box by 'move', one axis at a time in small pieces, stopping at solid tiles.
+        static Vector2 Move(Vector2 from, Vector2 move, int box, out bool blockedX, out bool blockedY)
+        {
+            blockedX = false;
+            blockedY = false;
+            if (Solid(from, box))
+                return move;   // already inside a block: let it get out
+            int pieces = Math.Max(1, (int)Math.Ceiling(Math.Max(Math.Abs(move.X), Math.Abs(move.Y)) / 4f));
+            Vector2 piece = move / pieces;
+            Vector2 done = Vector2.Zero;
+            for (int i = 0; i < pieces; i++)
+            {
+                if (!blockedX)
+                {
+                    if (Solid(from + done + new Vector2(piece.X, 0f), box))
+                        blockedX = true;
+                    else
+                        done.X += piece.X;
+                }
+                if (!blockedY)
+                {
+                    if (Solid(from + done + new Vector2(0f, piece.Y), box))
+                        blockedY = true;
+                    else
+                        done.Y += piece.Y;
+                }
+            }
+            return done;
+        }
+
+        // Is there a solid tile right under, beside or over the head?
+        void FindContact(int box, float gravDir)
+        {
+            HeadTouching = false;
+            Span<Vector2> sides = stackalloc Vector2[] { new Vector2(0f, gravDir), new Vector2(1f, 0f), new Vector2(-1f, 0f), new Vector2(0f, -gravDir) };
+            foreach (Vector2 side in sides)
+            {
+                if (!Solid(pos[0] + side * 1.5f, box))
+                    continue;
+                HeadTouching = true;
+                TouchNormal = side;
+                return;
+            }
+        }
+
         void Reset(Vector2 hand, float gravDir)
         {
             pos.Clear();
@@ -47,7 +101,7 @@ namespace IsmailsWeaponReworks.Common.Chain
             {
                 // hanging straight down from the hand, head first
                 Vector2 p = hand + new Vector2(0f, Math.Max(0f, length - i * link) * gravDir);
-                if (i == segments)
+                if (i == segments || Solid(p, 4))
                     p = hand;
                 pos.Add(p);
                 prev.Add(p);
@@ -99,7 +153,10 @@ namespace IsmailsWeaponReworks.Common.Chain
                 {
                     Vector2 velocity = pos[i] - prev[i];
                     Vector2 frame = handStep * s.HandFrame;
-                    velocity = frame + (velocity - frame) * damping + gravity;
+                    velocity = frame + (velocity - frame) * damping;
+                    if (i == 0 && s.HeadAirDrag > 0f)
+                        velocity *= 1f - Math.Min(0.5f, s.HeadAirDrag * velocity.Length() * substeps) / substeps;
+                    velocity += gravity;
                     prev[i] = pos[i];
                     pos[i] += velocity;
                 }
@@ -127,11 +184,8 @@ namespace IsmailsWeaponReworks.Common.Chain
                 for (int i = 0; i < last; i++)
                 {
                     int box = i == 0 ? s.HeadBoxPx : s.LinkBoxPx;
-                    Vector2 half = new Vector2(box * 0.5f);
                     Vector2 move = pos[i] - prev[i];
-                    Vector2 allowed = Collision.TileCollision(prev[i] - half, move, box, box, false, false, (int)s.GravDir);
-                    bool blockedX = Math.Abs(allowed.X - move.X) > 0.001f;
-                    bool blockedY = Math.Abs(allowed.Y - move.Y) > 0.001f;
+                    Vector2 allowed = Move(prev[i], move, box, out bool blockedX, out bool blockedY);
                     if (!blockedX && !blockedY)
                         continue;
                     if (i == 0)
@@ -146,6 +200,7 @@ namespace IsmailsWeaponReworks.Common.Chain
             // A node stuck far behind a block would stretch the chain without end: lay it straight again.
             if (Vector2.Distance(pos[0], hand) > length * 1.6f + 24f)
                 Reset(hand, s.GravDir);
+            FindContact(s.HeadBoxPx, s.GravDir);
             return impact;
         }
     }

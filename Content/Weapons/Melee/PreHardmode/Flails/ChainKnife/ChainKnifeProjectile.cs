@@ -5,7 +5,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using System;
-using System.IO;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
@@ -15,41 +14,22 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKnife
 {
     /// <summary>
-    /// The held Chain Knife (patch K1: idle and put away, no attack yet): one projectile that lives while the knife is held.
-    /// The head dangles from the hand on a simulated chain. IDLE grows "presence" to 1, STOWING shrinks it to 0 (the chain reels into the
-    /// hand and the head shrinks away), then ChainKnifePlayer lets the weapon switch through.
-    /// MULTIPLAYER: only the state is synced (the owner decides it). Every machine simulates its own chain, arm and presence.
+    /// The held Chain Knife (patch K1: idle only, no attack yet): one projectile that lives while the knife is held. The head dangles
+    /// from the hand on a simulated chain; "presence" grows from 0 to 1 when it is drawn out. Switching away removes it at once.
+    /// MULTIPLAYER: nothing of the idle is synced. Every machine simulates its own chain, arm and sparks.
     /// </summary>
     public class ChainKnifeProjectile : ModProjectile, IBehindHandDrawer
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.ChainKnife;
 
-        bool stowing;              // synced
         float presence;            // 0 = in the hand (nothing to see), 1 = fully out; per machine
-        bool wasStowing;
         int clinkCooldown;
+        int scrapeSoundCooldown;
+        float scrapeSparks;        // sparks owed: fractions add up over the ticks
         float headRotation;
         VerletChain chain;
         Vector2 hand;
         Asset<Texture2D> chainTexture;
-
-        public bool StowDone => stowing && presence <= 0f;
-
-        public void BeginStow()
-        {
-            if (stowing)
-                return;
-            stowing = true;
-            Projectile.netUpdate = true;
-        }
-
-        public void CancelStow()
-        {
-            if (!stowing)
-                return;
-            stowing = false;
-            Projectile.netUpdate = true;
-        }
 
         public override void SetDefaults()
         {
@@ -71,10 +51,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
 
         public override bool ShouldUpdatePosition() => false;
 
-        public override void SendExtraAI(BinaryWriter writer) => writer.Write(stowing);
-
-        public override void ReceiveExtraAI(BinaryReader reader) => stowing = reader.ReadBoolean();
-
         public override void AI()
         {
             Player owner = Main.player[Projectile.owner];
@@ -87,26 +63,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             Projectile.timeLeft = 10000;
 
             float before = presence;
-            float speed = 1f / Math.Max(1, stowing ? ChainKnifeTuning.StowTicks : ChainKnifeTuning.DrawOutTicks);
-            presence = MathHelper.Clamp(presence + (stowing ? -speed : speed), 0f, 1f);
+            presence = Math.Min(1f, presence + 1f / Math.Max(1, ChainKnifeTuning.DrawOutTicks));
             float eased = presence * presence * (3f - 2f * presence);
 
             // ---- arm and hand ----
             int facing = owner.direction >= 0 ? 1 : -1;
-            float armLocal = MathHelper.ToRadians(MathHelper.Lerp(ChainKnifeTuning.StowArmDeg, ChainKnifeTuning.IdleArmDeg, eased));
+            float armLocal = MathHelper.ToRadians(ChainKnifeTuning.IdleArmDeg);
             float armWorld = HeldSwordPose.ToWorld(facing, armLocal);
             owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, armWorld - MathHelper.PiOver2);
             hand = HeldSwordPose.HandWorld(owner, armWorld);
             owner.heldProj = Projectile.whoAmI;
             Projectile.spriteDirection = facing;
 
-            if (before == 0f && !stowing)
+            if (before == 0f)
                 ChainKnifeFx.DrawOut(hand);
-            if (stowing && !wasStowing)
-                ChainKnifeFx.Stow(hand);
-            if (stowing && before > 0f && presence == 0f)
-                ChainKnifeFx.Stowed(hand);
-            wasStowing = stowing;
 
             if (Main.dedServ)
                 return;
@@ -116,6 +86,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             float gravDir = owner.gravDir >= 0f ? 1f : -1f;
             bool wet = chain.Ready && Collision.WetCollision(chain.Head - new Vector2(4f), 8, 8);
             float linkPx = Math.Max(4f, ChainTexture().Height - ChainKnifeTuning.LinkOverlapPx);
+            Vector2 headBefore = chain.Ready ? chain.Head : hand;
             float impact = chain.Step(hand, ChainKnifeTuning.IdleChainPx * eased, linkPx, ChainKnifeTuning.Chain(gravDir, wet));
             Projectile.Center = chain.Head;
 
@@ -125,6 +96,33 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             {
                 ChainKnifeFx.Clink(chain.Head, impact);
                 clinkCooldown = 8;
+            }
+
+            // ---- scraping ----
+            if (scrapeSoundCooldown > 0)
+                scrapeSoundCooldown--;
+            if (chain.HeadTouching)
+            {
+                Vector2 normal = chain.TouchNormal;
+                Vector2 slide = chain.Head - headBefore;
+                slide -= normal * Vector2.Dot(slide, normal);   // only the movement along the surface
+                float slideSpeed = slide.Length();
+                if (slideSpeed > ChainKnifeTuning.ScrapeSpeed && slideSpeed < 40f)
+                {
+                    Vector2 contact = chain.Head + normal * (ChainKnifeTuning.HeadBoxPx * 0.5f);
+                    scrapeSparks += slideSpeed * ChainKnifeTuning.ScrapeSparksPerPx;
+                    int count = (int)scrapeSparks;
+                    if (count > 0)
+                    {
+                        scrapeSparks -= count;
+                        ChainKnifeFx.Scrape(contact, slide, normal, count);
+                    }
+                    if (scrapeSoundCooldown <= 0)
+                    {
+                        ChainKnifeFx.ScrapeSound(contact, slideSpeed);
+                        scrapeSoundCooldown = ChainKnifeTuning.ScrapeSoundTicks;
+                    }
+                }
             }
 
             // ---- the head turns with the chain ----
