@@ -26,6 +26,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float ReachPx => 352f;           // 22 tiles
         public static float ThrowSpeed => 21f;
         public static float ThrowGravity => 0.35f;
+        public static float AimLift => 1f;             // 1 = the arc passes through the aim line at full reach, 0 = thrown straight
+        public static float SpinHeadSettleTicks => 6f; // ticks for the head to turn fully outward in the spin
         public static int MaxFlightTicks => 90;
         public static float JerkKeep => 0.45f;         // speed kept when the chain snaps tight
         public static float TileBounce => 0.25f;
@@ -58,7 +60,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static int Iterations => 8;
         public static int LinkBoxPx => 4;
         public static int HeadBoxPx => 8;
-        public static float Friction => 0.8f;
+        public static float Friction => 0.8f;         // part of the sliding speed the head keeps on a tile, per tick
+        public static float WindPush => 0.25f;         // idle head push at wind speed 1 (50 mph), px per tick per tick
+        public static float WindGust => 0.6f;          // how much the push swells and drops (0 = steady)
         public static float WaterDamping => 0.9f;      // replaces Damping while the head is in liquid
         public static float HeadAirDrag => 0.012f;     // higher = the head trails more when falling and running; 0 = none
 

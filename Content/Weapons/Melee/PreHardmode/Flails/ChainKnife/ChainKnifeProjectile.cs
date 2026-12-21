@@ -94,6 +94,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             float linkPx = Math.Max(4f, ChainTexture().Height - ChainKnifeTuning.LinkOverlapPx);
             Vector2 headBefore = chain.Ready ? chain.Head : hand;
             VerletChainSettings settings = ChainKnifeTuning.Chain(gravDir, wet);
+            settings.HeadWind = wet ? 0f : Wind(chain.Ready ? chain.Head : hand);
             float impact = 0f;
             if (seenState == Phase.Idle)
             {
@@ -151,7 +152,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             // ---- the head turns with the chain ----
             Vector2 along = chain.Head - chain[Math.Min(2, chain.Count - 1)];
             float turn = ChainKnifeTuning.HeadTurn;
-            if (seenState == Phase.Flight)
+            if (seenState == Phase.Windup)
+            {
+                along = chain.Head - owner.MountedCenter;
+                turn = MathHelper.Lerp(turn, 1f, Math.Min(1f, stateAge / Math.Max(1f, ChainKnifeTuning.SpinHeadSettleTicks)));
+            }
+            else if (seenState == Phase.Flight)
             {
                 along = Projectile.velocity;
                 turn = ChainKnifeTuning.FlightHeadTurn;
@@ -163,6 +169,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 float target = along.ToRotation() + MathHelper.ToRadians(ChainKnifeTuning.HeadRotationDeg);
                 headRotation += MathHelper.WrapAngle(target - headRotation) * turn;
             }
+        }
+
+        // Outdoors only: above the surface with no wall behind. Main.windSpeedCurrent is the same on every machine.
+        static float Wind(Vector2 at)
+        {
+            if (at.Y / 16f > Main.worldSurface || Framing.GetTileSafely(at.ToTileCoordinates()).WallType > 0)
+                return 0f;
+            float time = (float)Main.timeForVisualEffects;
+            float gust = 1f + ChainKnifeTuning.WindGust * (float)(Math.Sin(time * 0.07f) * 0.6 + Math.Sin(time * 0.023f) * 0.4);
+            return Main.windSpeedCurrent * ChainKnifeTuning.WindPush * gust;
         }
 
         Texture2D ChainTexture()

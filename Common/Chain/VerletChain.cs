@@ -20,6 +20,7 @@ namespace IsmailsWeaponReworks.Common.Chain
         public float GravDir;      // the owner's gravDir
         public float HeadAirDrag;  // drag of the air on the head, grows with the square of its speed (0 = none)
         public bool NoTiles;       // the links pass through blocks this tick (a spin or a reel)
+        public float HeadWind;     // sideways push on a free head, px per tick per tick
     }
 
     /// <summary>
@@ -157,6 +158,7 @@ namespace IsmailsWeaponReworks.Common.Chain
             float headWeight = pinned ? 0f : 1f / Math.Max(0.1f, s.HeadMass);
             Vector2 headStart = pos[0];
             float impact = 0f;
+            float friction = (float)Math.Pow(MathHelper.Clamp(s.Friction, 0f, 1f), 1.0 / substeps);
 
             for (int step = 1; step <= substeps; step++)
             {
@@ -173,6 +175,8 @@ namespace IsmailsWeaponReworks.Common.Chain
                     if (i == 0 && s.HeadAirDrag > 0f)
                         velocity *= 1f - Math.Min(0.5f, s.HeadAirDrag * velocity.Length() * substeps) / substeps;
                     velocity += gravity;
+                    if (i == 0)
+                        velocity.X += s.HeadWind / (substeps * substeps);
                     prev[i] = pos[i];
                     pos[i] += velocity;
                 }
@@ -186,7 +190,8 @@ namespace IsmailsWeaponReworks.Common.Chain
                     {
                         Vector2 d = pos[i + 1] - pos[i];
                         float distance = d.Length();
-                        if (distance < 0.0001f)
+                        // a chain only pulls: closer than its length it goes slack, so it can't stand on end or prop the head up
+                        if (distance < 0.0001f || distance <= Rest(i))
                             continue;
                         float wi = i == 0 ? headWeight : 1f;
                         float wj = i + 1 == last ? 0f : 1f;
@@ -209,7 +214,7 @@ namespace IsmailsWeaponReworks.Common.Chain
                     if (i == 0)
                         impact = Math.Max(impact, Math.Max(blockedX ? Math.Abs(move.X) : 0f, blockedY ? Math.Abs(move.Y) : 0f) * substeps);
                     pos[i] = prev[i] + allowed;
-                    Vector2 kept = new Vector2(blockedX ? 0f : allowed.X * s.Friction, blockedY ? 0f : allowed.Y * s.Friction);
+                    Vector2 kept = new Vector2(blockedX ? 0f : allowed.X * friction, blockedY ? 0f : allowed.Y * friction);
                     prev[i] = pos[i] - kept;
                 }
             }

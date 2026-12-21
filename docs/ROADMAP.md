@@ -2564,4 +2564,11 @@ Files: new `ChainKnifeProjectile.Attack.cs` (partial class) and `Common/BehindBo
 - First enemy hit ends the throw (bounce, short hang, reel). A solid tile bounces it off (K3 replaces this with the latch).
 - The throw wave is draw-only (`Wave` in the projectile), measured from the hand; K3 and K4 reuse it (K3 runs it head to hand).
 
-Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47): K2 test results: <paste>. Fix what failed, then start patch K3. Clone the repo first."
+### K2b (applied 2026-12-21, untested): K2 test changes
+
+- The chain only pulls (links can go slack). Before, the stiff links left the head stuck above the hand, and propped it against the floor.
+- Tile friction is per tick (it was per substep, which braked the head hard at the bottom of each swing on the ground).
+- Wind pushes the idle head outdoors (`WindPush`, `WindGust`).
+- The spin runs the other way (forward, up, behind, underhand release), slides along blocks, and the head points away from the player's center. The arc is lifted to the aim (`AimLift`).
+
+Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47): K2b test results: <paste>. Fix what failed, then start patch K3. Clone the repo first."

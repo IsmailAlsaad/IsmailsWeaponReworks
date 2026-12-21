@@ -122,12 +122,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                         idleSpin = -idleSpin;
 
                     float aimLocal = LocalAngle(owner, HeldAim.ToWorldDirection(owner, Projectile.ai[1]));
-                    float release = aimLocal - MathHelper.PiOver2;   // where the circle's tangent points along the aim
+                    float release = aimLocal + MathHelper.PiOver2;   // where the circle's tangent points along the aim
                     float minimum = MathHelper.ToRadians(ChainKnifeTuning.SpinMinDeg);
-                    float extra = (release - spinStart - minimum) % MathHelper.TwoPi;
+                    float extra = (spinStart - release - minimum) % MathHelper.TwoPi;
                     if (extra < 0f)
                         extra += MathHelper.TwoPi;
-                    spinTotal = minimum + extra;
+                    spinTotal = -(minimum + extra);
                     ChainKnifeFx.Windup(owner.MountedCenter);
                     break;
 
@@ -246,12 +246,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 float t = Math.Min(1f, stateAge / Math.Max(1f, Projectile.ai[2]));
                 float radius = MathHelper.Lerp(spinRadiusStart, ChainKnifeTuning.SpinRadiusPx, Smooth(Math.Min(1f, t / 0.35f)));
                 Vector2 before = Projectile.Center;
-                Projectile.Center = hand + LocalDirection(owner, spin) * radius;
+                Vector2 wanted = hand + LocalDirection(owner, spin) * radius - owner.MountedCenter;
+                Vector2 allowed = VerletChain.Move(owner.MountedCenter, wanted, ChainKnifeTuning.HeadBoxPx, out bool hitX, out bool hitY);
+                Projectile.Center = owner.MountedCenter + allowed;
                 Projectile.velocity = Projectile.Center - before;
+                if ((hitX || hitY) && stateAge % 3 == 0)
+                    ChainKnifeFx.Scrape(Projectile.Center, Projectile.velocity, new Vector2(0f, gravDir), 3);
 
                 if (Math.Cos(spin) < -0.3)
                     behindBody = true;
-                int half = (int)(Math.Max(0f, spin - spinStart) / MathHelper.Pi);
+                int half = (int)(Math.Abs(spin - spinStart) / MathHelper.Pi);
                 if (half > spinHalfTurns)
                 {
                     spinHalfTurns = half;
@@ -332,7 +336,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
 
             Vector2 target = from + HeldAim.ToWorldDirection(owner, Projectile.ai[1]) * ChainKnifeTuning.ReachPx;
             Vector2 direction = (target - Projectile.Center).SafeNormalize(Vector2.UnitX * facing);
-            Projectile.velocity = direction * ChainKnifeTuning.ThrowSpeed * (float)Math.Sqrt(SpeedScale);
+            float speed = ChainKnifeTuning.ThrowSpeed * (float)Math.Sqrt(SpeedScale);
+            Projectile.velocity = direction * speed;
+            // the head leaves low, so it is lobbed by the drop it will have on the way
+            float flightTicks = Vector2.Distance(target, Projectile.Center) / Math.Max(1f, speed);
+            Projectile.velocity.Y -= ChainKnifeTuning.ThrowGravity * GravDir(owner) * flightTicks * 0.5f * ChainKnifeTuning.AimLift;
 
             if (blockedX || blockedY)
             {
