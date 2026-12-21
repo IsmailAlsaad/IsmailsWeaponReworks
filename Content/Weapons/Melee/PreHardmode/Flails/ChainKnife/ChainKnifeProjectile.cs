@@ -28,6 +28,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         int scrapeSoundCooldown;
         float scrapeSparks;        // sparks owed: fractions add up over the ticks
         float headRotation;
+        int swingLogTicks;         // TEMPORARY, see DebugSwingLog
         VerletChain chain;
         Vector2 hand;
         Asset<Texture2D> chainTexture;
@@ -146,6 +147,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                         ChainKnifeFx.ScrapeSound(contact, slideSpeed);
                         scrapeSoundCooldown = ChainKnifeTuning.ScrapeSoundTicks;
                     }
+                }
+            }
+
+            // ---- TEMPORARY: find the midline jump ----
+            if (ChainKnifeTuning.DebugSwingLog && Projectile.owner == Main.myPlayer && seenState == Phase.Idle)
+            {
+                if (Math.Abs(owner.velocity.X) > 0.5f)
+                    swingLogTicks = 240;
+                else if (swingLogTicks > 0)
+                {
+                    swingLogTicks--;
+                    Vector2 fromCenter = hand - owner.MountedCenter;
+                    Vector2 head = chain.Head - hand;
+                    Vector2 middle = chain[1] - hand;
+                    Mod.Logger.Info(FormattableString.Invariant(
+                        $"CKDBG t={swingLogTicks} dir={owner.direction} hand={fromCenter.X:0.00},{fromCenter.Y:0.00} head={head.X:0.00},{head.Y:0.00} n1={middle.X:0.00},{middle.Y:0.00} nodes={chain.Count} link={linkPx:0.0} wind={settings.HeadWind:0.000} touch={(chain.HeadTouching ? 1 : 0)} rot={headRotation:0.00}"));
                 }
             }
 

@@ -82,7 +82,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float HeadRotationDeg => 90f;    // added to the chain direction (the vanilla head sprite points up)
         public static float HeadTurn => 0.35f;         // how fast the head turns to the chain's direction
         public static float HeadScale => 1f;
-        public static float ClinkSpeed => 3.5f;        // a tile hit faster than this clinks and sparks
+        public static float ClinkSpeed => 3.5f;
+        public static bool DebugSwingLog => true;      // TEMPORARY: logs 4 s of the idle chain after you stop walking        // a tile hit faster than this clinks and sparks
 
         public static VerletChainSettings Chain(float gravDir, bool wet) => new VerletChainSettings
         {

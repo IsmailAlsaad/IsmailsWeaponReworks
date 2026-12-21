@@ -2571,4 +2571,6 @@ Files: new `ChainKnifeProjectile.Attack.cs` (partial class) and `Common/BehindBo
 - Wind pushes the idle head outdoors (`WindPush`, `WindGust`).
 - The spin runs the other way (forward, up, behind, underhand release), slides along blocks, and the head points away from the player's center. The arc is lifted to the aim (`AimLift`).
 
-Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47): K2b test results: <paste>. Fix what failed, then start patch K3. Clone the repo first."
+Open bug: the idle head keeps swinging after walking and jumps at the player's midline. Not reproduced outside the game; K2c adds a temporary log (`DebugSwingLog`, lines tagged `CKDBG` in client.log). Remove it once fixed.
+
+Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47): K2b/K2c test results: <paste>. Fix what failed, then start patch K3. Clone the repo first."
