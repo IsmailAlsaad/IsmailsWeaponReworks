@@ -237,7 +237,7 @@ so that it works with hot reload
 - [~] Night's Edge patch 6a3 (2026-11-14, section 23, applied, untested): (1) THE IMPALE HOLD KEEPS ITS BLADE ANGLE: the blade stays `ImpaleBladeAngleDeg` off the arm the whole hold (it no longer straightens out) and only the arm lifts, from where the swing ended to `ImpaleHeldAngleDeg` (above the horizontal, 90 = straight up; replaces `ImpaleLiftDeg`). (2) THE WAVE HAS A TRAIL ON EACH TIP of its crescent (`PixelTrail` with `NightsEdgeWaveTipTrailStyle`, the flail head's glow + hot core look; `WaveTipTrailWidth`, `WaveTipTrailLifeTicks`).
 - [~] Night's Edge patch 6a2 (2026-11-14, section 23, applied, untested): three changes on top of 6a. (1) THE WAVES PASS THROUGH BLOCKS (`tileCollide` false; they end at the end of their range). (2) THE DARK DROPLETS AND PUDDLES NOW HURT: an enemy that touches one takes `DropDamageMultiplier` 0.35 of the Night's Edge's damage (with the player's melee bonuses) at most once per `DropHitCooldownTicks` 30 across all droplets, plus the Shadowflame as before. (3) THE IMPALE IS AN UPPERCUT: the arm drops 75 deg below the aim, then swings up to the aim in 7 ticks with the blade held `ImpaleBladeAngleDeg` 90 deg off the arm (across the hand like a hook; 0 = the old straight stab); the blade sweeps an arc, which is what catches the enemy; during the hold the arm rises and the blade straightens out along it, lifting the enemy
 - [~] Light's Bane (2026-11-13, section 19, applied, untested): the charge now fades even when full: it holds `ChargeHoldTicks` (180) after the last counted hit, then drains by `ChargeDecayPerTick`; the imbue still holds it at full while the buff lasts (`LightsBanePlayer`, one condition removed)
-- [ ] Chain Knife (section 47, planned 2026-12-21, patches K1 to K5): vanilla `ItemID.ChainKnife`; simulated chain, dangling idle, back-spin throw with a traveling wave, tile rope swing, enemy whip snap
+- [~] Chain Knife (section 47, planned 2026-12-21, patches K1 to K5): vanilla `ItemID.ChainKnife`; simulated chain, dangling idle, back-spin throw with a traveling wave, tile rope swing, enemy whip snap; K1 (idle dangle, put away before switching) applied, untested
 
 ## 1. Ice Boomerang (vanilla `ItemID.IceBoomerang`) [DONE]
 
@@ -2508,7 +2508,7 @@ B2b test: the gust does no damage (no numbers on enemies, a target dummy keeps i
 
 Next prompt for a new chat: "Bat Bat (docs/ROADMAP.md section 46): B2 and B2b test results: <paste>. If they pass (or with the fixes listed), implement patch B3 (polish from the test results: gust and push numbers, crescent look, cloud amount, anything else I list). Clone the repo first; the gust is `BatBatGustProjectile` with `BatBatGustFx`, `BatBatGustNet` and `BatBatGustPushTune`, and the numbers are in `BatBatTuning` (sections: the gust flight, enemy push, hitbox, player push, crescents, streaks, cloud gore, feel)."
 
-## 47. Chain Knife (vanilla `ItemID.ChainKnife`, item 1325, projectile 273, Flails) [planned 2026-12-21; nothing applied]
+## 47. Chain Knife (vanilla `ItemID.ChainKnife`, item 1325, projectile 273, Flails) [planned 2026-12-21; defaults accepted; K1 applied 2026-12-21, untested]
 
 Design (Ismail): vanilla sprites for the chain and the knife head. The chain is simulated, one segment per chain link.
 - IDLE (item held): the head dangles about 20 px below the hand on a short piece of chain, physically simulated, with its own momentum and inertia, affected by the player's velocity.
@@ -2541,4 +2541,11 @@ Patches and tests:
 - K4: enemy latch, whip, snap out. Test: fast, flying, boss and worm enemies; an enemy that dies mid whip.
 - K5: tuning and juice from the test results (sparks, pixel trail on the head, camera shake, sounds).
 
-Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47): my changes to the accepted defaults: <paste or none>. Start patch K1. Clone the repo first."
+### K1 (applied 2026-12-21, untested): idle and put away
+
+Files: `Common/Chain/VerletChain.cs` and `ChainKnife` `Tuning`, `Fx`, `GlobalItem`, `Player`, `Projectile`. Chain texture: vanilla `Chain23`. No attack yet (no damage, the click does nothing).
+- The weapon switch is held back by `ChainKnifePlayer`: `PreUpdateBuffs` takes the new `selectedItem` back and remembers it, `SetControls` puts it back before the next input. Number keys, scroll wheel and gamepad go through this. The item cursor, smart select, death, crowd control and mounts remove the chain at once.
+- The chain is drawn by `Common/BehindHandLayer` (over the body, under the front hand). K2's spin behind the back needs a layer behind the body.
+- K2 starts from the chain's live state (`VerletChain.Step` takes any length), so there is no cut from the idle pose.
+
+Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47): K1 test results: <paste>. Fix what failed, then start patch K2. Clone the repo first."

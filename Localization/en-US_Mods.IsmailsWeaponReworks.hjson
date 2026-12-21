@@ -1,4 +1,5 @@
 Projectiles: {
+	ChainKnifeProjectile.DisplayName: Chain Knife
 	FlymealCloudProjectile.DisplayName: Flymeal Cloud Projectile
 	FlymealStinkbugProjectile.DisplayName: Flymeal Stinkbug Projectile
 	TentacleSpikeSwingProjectile.DisplayName: Tentacle Spike
