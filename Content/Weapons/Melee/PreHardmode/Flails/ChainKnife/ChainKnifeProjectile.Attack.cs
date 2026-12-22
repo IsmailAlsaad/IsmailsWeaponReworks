@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -29,6 +30,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         bool tileSnap;             // synced: that hit was a solid tile
         bool needsRelease;         // owner only: after a pull, holding the button does not chain the next throw
         int hookStreak;            // ticks of dust left behind the pulled player
+        float stickAngle;          // synced: the world direction the head is stuck in
+        float aimLast, aimMoved, aimShift;   // the cursor's turning during the windup, which the spin follows
+        Vector2 pullPoint, pullLast;         // owner only: the downward pull
+        float pullSpeed;
+        int pullTicks, pullStill;
+
+        bool Stuck => tileSnap && State == Phase.Fall;
 
         Phase seenState;           // the state this machine has entered
         byte seenSerial;
@@ -52,6 +60,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             writer.Write(attackSerial);
             writer.Write(hitFall);
             writer.Write(tileSnap);
+            writer.Write(stickAngle);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
@@ -59,6 +68,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             attackSerial = reader.ReadByte();
             hitFall = reader.ReadBoolean();
             tileSnap = reader.ReadBoolean();
+            stickAngle = reader.ReadSingle();
         }
 
         static float GravDir(Player owner) => owner.gravDir >= 0f ? 1f : -1f;
@@ -130,6 +140,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                         idleSpin = -idleSpin;
 
                     float aimLocal = LocalAngle(owner, HeldAim.ToWorldDirection(owner, Projectile.ai[1]));
+                    aimLast = aimLocal;
+                    aimMoved = 0f;
+                    aimShift = 0f;
                     float release = aimLocal + MathHelper.PiOver2;   // where the circle's tangent points along the aim
                     float minimum = MathHelper.ToRadians(ChainKnifeTuning.SpinMinDeg);
                     float extra = (spinStart - release - minimum) % MathHelper.TwoPi;
@@ -141,6 +154,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
 
                 case Phase.Flight:
                     behindBody = false;
+                    facing = HeldAim.Facing(Projectile.ai[1]);   // the aim may have crossed to the other side in the windup
+                    owner.ChangeDir(facing);
                     jerked = false;
                     waveAge = 0;
                     prevHead = Projectile.Center;
@@ -151,7 +166,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 case Phase.Fall:
                     behindBody = false;
                     if (hitFall)
-                        ChainKnifeFx.Hit(Projectile.Center, Projectile.velocity);
+                        ChainKnifeFx.Hit(Projectile.Center, tileSnap ? -stickAngle.ToRotationVector2() : Projectile.velocity);
                     if (tileSnap)
                     {
                         ChainKnifeFx.TileSnap(Projectile.Center);
@@ -168,6 +183,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                     behindBody = false;
                     reelSpeed = ChainKnifeTuning.ReelStartSpeed;
                     ChainKnifeFx.Reel(Projectile.Center);
+                    if (tileSnap)
+                        ChainKnifeFx.Unstick(Projectile.Center, stickAngle.ToRotationVector2());
                     break;
 
                 case Phase.Idle:
@@ -198,9 +215,15 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
 
                 // Hermite: leaves with the idle swing's speed, arrives fast.
                 float t2 = t * t, t3 = t2 * t;
+                float aimNow = LocalAngle(owner, HeldAim.ToWorldDirection(owner, Projectile.ai[1]));
+                aimMoved += MathHelper.WrapAngle(aimNow - aimLast);
+                aimLast = aimNow;
+                aimShift += (aimMoved - aimShift) * ChainKnifeTuning.SpinAimFollow;
+                float total = spinTotal + aimShift;
+
                 float startSlope = spinStartSpeed * ticks;
-                float endSlope = spinTotal * ChainKnifeTuning.SpinEndSpeed;
-                spin = spinStart + (t3 - 2f * t2 + t) * startSlope + (-2f * t3 + 3f * t2) * spinTotal + (t3 - t2) * endSlope;
+                float endSlope = total * ChainKnifeTuning.SpinEndSpeed;
+                spin = spinStart + (t3 - 2f * t2 + t) * startSlope + (-2f * t3 + 3f * t2) * total + (t3 - t2) * endSlope;
 
                 float lift = MathHelper.Clamp(ChainKnifeTuning.ArmLiftPart, 0.05f, 0.9f);
                 float swing = MathHelper.Clamp(ChainKnifeTuning.ArmSwingStart, lift + 0.05f, 0.98f);
@@ -216,6 +239,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 {
                     float u = (t - swing) / (1f - swing);
                     float aimLocal = LocalAngle(owner, HeldAim.ToWorldDirection(owner, Projectile.ai[1]));
+                    if (Math.Cos(aimLocal) < 0.0)
+                        aimLocal = MathHelper.WrapAngle(MathHelper.Pi - aimLocal);   // swing as if in front: the turn at the throw mirrors it
                     arm = MathHelper.Lerp(raised, aimLocal, u * u);
                 }
             }
@@ -249,6 +274,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             bool isOwner = Projectile.owner == Main.myPlayer;
             float gravDir = GravDir(owner);
             float reach = ChainKnifeTuning.ReachPx;
+
+            if (isOwner)
+                TickPull(owner);
 
             if (hookStreak > 0)
             {
@@ -287,8 +315,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 }
                 ChainKnifeFx.SpinStreak(Projectile.Center, Projectile.velocity, t);
 
-                if (isOwner && t >= 1f && State == Phase.Windup)
-                    Release(owner);
+                if (isOwner && State == Phase.Windup)
+                {
+                    Projectile.ai[1] = HeldAim.Capture(owner);   // the aim is the cursor at the moment of the throw
+                    if (t >= 1f)
+                        Release(owner);
+                }
             }
             else if (seenState == Phase.Flight)
             {
@@ -320,15 +352,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             }
             else if (seenState == Phase.Fall)
             {
-                Vector2 velocity = Projectile.velocity * ChainKnifeTuning.FallDrag;
-                velocity.Y += ChainKnifeTuning.ThrowGravity * gravDir;
-                float speed = velocity.Length();
-                if (MoveHead(ref velocity, ChainKnifeTuning.TileBounce) && speed > ChainKnifeTuning.ClinkSpeed)
-                    ChainKnifeFx.Clink(Projectile.Center, speed);
-                Vector2 offset = Projectile.Center - hand;
-                if (offset.Length() > reach)
-                    Tether(ref velocity, offset, reach, 1f);
-                Projectile.velocity = velocity;
+                if (tileSnap)
+                    Projectile.velocity = Vector2.Zero;   // stuck in the tile
+                else
+                {
+                    Vector2 velocity = Projectile.velocity * ChainKnifeTuning.FallDrag;
+                    velocity.Y += ChainKnifeTuning.ThrowGravity * gravDir;
+                    float speed = velocity.Length();
+                    if (MoveHead(ref velocity, ChainKnifeTuning.TileBounce) && speed > ChainKnifeTuning.ClinkSpeed)
+                        ChainKnifeFx.Clink(Projectile.Center, speed);
+                    Vector2 offset = Projectile.Center - hand;
+                    if (offset.Length() > reach)
+                        Tether(ref velocity, offset, reach, 1f);
+                    Projectile.velocity = velocity;
+                }
 
                 if (isOwner && State == Phase.Fall && stateAge >= fallTicks)
                     Go(Phase.Reel);
@@ -417,12 +454,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         {
             if (Projectile.owner != Main.myPlayer || State != Phase.Flight)
                 return;
-            Projectile.velocity = SnapBack(Main.player[Projectile.owner], Projectile.velocity);
+            Projectile.velocity = Projectile.velocity * -ChainKnifeTuning.HitBounce - Vector2.UnitY * GravDir(Main.player[Projectile.owner]) * 2f;
             Drop(true, false, ChainKnifeTuning.HitHangTicks);
         }
-
-        static Vector2 SnapBack(Player owner, Vector2 incoming) =>
-            incoming * -ChainKnifeTuning.HitBounce - Vector2.UnitY * GravDir(owner) * 2f;
 
         // Owner only: the throw is over, the head hangs for a moment before the reel.
         void Drop(bool snapped, bool tile, int ticks)
@@ -436,7 +470,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         // ---- impulse hook ----
         static bool Hooks(Player owner, Vector2 point) => Vector2.Distance(owner.Center, point) >= ChainKnifeTuning.HookMinPx;
 
-        // Owner only: the head ran into a solid tile. It snaps like an enemy hit and yanks the player toward that point.
+        float HeadHalfPx => TextureAssets.Projectile[Type].Value.Height * 0.5f * ChainKnifeTuning.HeadScale;
+
+        // Distance to the first solid tile from 'from' along 'direction', or -1.
+        static float SurfaceAhead(Vector2 from, Vector2 direction, float max)
+        {
+            for (float d = 0f; d <= max; d += 1f)
+                if (Collision.SolidCollision(from + direction * d - Vector2.One, 2, 2))
+                    return d;
+            return -1f;
+        }
+
+        // Owner only: the head ran into a solid tile. It yanks the player toward that point and stays stuck for a moment.
         void TileHit(Player owner, Vector2 incoming)
         {
             if (Hooks(owner, Projectile.Center))
@@ -444,32 +489,88 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 Pull(owner, Projectile.Center);
                 needsRelease = true;
             }
-            Projectile.velocity = SnapBack(owner, incoming);
-            Drop(true, true, ChainKnifeTuning.HitHangTicks);
+            Vector2 direction = incoming.SafeNormalize(Vector2.UnitX * facing);
+            stickAngle = direction.ToRotation();
+            float surface = SurfaceAhead(Projectile.Center, direction, 32f);
+            if (surface >= 0f)
+                Projectile.Center += direction * (surface - (HeadHalfPx - ChainKnifeTuning.HookBuryPx));
+            Projectile.velocity = Vector2.Zero;
+            Drop(true, true, ChainKnifeTuning.HookStickTicks);
         }
 
-        // Owner only: ONE impulse. Vanilla collision stops the player at any block on the way, and no fall damage is kept.
-        static void Pull(Player owner, Vector2 point)
+        // Owner only. Level and upward: ONE impulse. Downward: the velocity is driven every tick like the katana dash, so platforms are
+        // passed and vanilla's fall speed limit does not apply. Solid blocks stop the player either way, and no fall damage is kept.
+        void Pull(Player owner, Vector2 point)
         {
+            pullTicks = 0;
+            PlayerPull.ClearTarget(owner);
             Vector2 toPoint = point - owner.Center;
             float distance = toPoint.Length();
             Vector2 direction = toPoint.SafeNormalize(-Vector2.UnitY);
 
             // speed already going that way is kept
             float speed = Math.Min(ChainKnifeTuning.HookSpeedMax, Math.Max(ChainKnifeTuning.HookSpeed, Vector2.Dot(owner.velocity, direction)));
+
+            // a grapple, a pulley or a held jump would overwrite the pull
+            owner.RemoveAllGrapplingHooks();
+            owner.pulley = false;
+            owner.jump = 0;
+
+            if (direction.Y * GravDir(owner) > ChainKnifeTuning.HookDownMin)
+            {
+                pullPoint = point;
+                pullLast = owner.position;
+                pullSpeed = speed;
+                pullTicks = (int)(distance / Math.Max(1f, speed)) + 8;
+                pullStill = 0;
+                PlayerPull.SetTarget(owner, point, speed, true);
+                PlayerPull.HoldFall(owner);
+                SyncMove(owner);
+                return;
+            }
+
             Vector2 velocity = direction * speed;
             float ticks = distance / Math.Max(1f, speed);
             velocity.Y -= owner.gravity * GravDir(owner) * ticks * 0.5f * ChainKnifeTuning.HookLift;
             if (velocity.Length() > ChainKnifeTuning.HookSpeedMax)
                 velocity = Vector2.Normalize(velocity) * ChainKnifeTuning.HookSpeedMax;
 
-            // a grapple, a pulley or a held jump would overwrite the impulse
-            owner.RemoveAllGrapplingHooks();
-            owner.pulley = false;
-            owner.jump = 0;
             PlayerPull.DragPlayer(owner, velocity, 0);
+            SyncMove(owner);
+        }
+
+        // Owner only, every tick of a downward pull: until the player arrives, is stopped by a block, grapples or runs out of time.
+        void TickPull(Player owner)
+        {
+            if (pullTicks <= 0)
+                return;
+            pullTicks--;
+            pullStill = Vector2.DistanceSquared(owner.position, pullLast) < 4f ? pullStill + 1 : 0;
+            pullLast = owner.position;
+            Vector2 toPoint = pullPoint - owner.Center;
+
+            if (pullTicks == 0 || pullStill >= 3 || owner.grappling[0] >= 0 || toPoint.Length() <= ChainKnifeTuning.HookArrivePx)
+            {
+                pullTicks = 0;
+                PlayerPull.ClearTarget(owner);
+                if (owner.grappling[0] < 0)
+                    owner.velocity = toPoint.SafeNormalize(Vector2.Zero) * pullSpeed * ChainKnifeTuning.HookKeep;
+                PlayerPull.HoldFall(owner);
+                SyncMove(owner);
+                return;
+            }
+
+            owner.jump = 0;
+            PlayerPull.SetTarget(owner, pullPoint, pullSpeed, true);
+            if (pullTicks % 4 == 0)
+                SyncMove(owner);
+        }
+
+        // Vanilla's movement message, so the others see the pull at once.
+        static void SyncMove(Player owner)
+        {
             if (Main.netMode == NetmodeID.MultiplayerClient)
-                NetMessage.SendData(MessageID.PlayerControls, -1, -1, null, owner.whoAmI);   // the others see the yank at once
+                NetMessage.SendData(MessageID.PlayerControls, -1, -1, null, owner.whoAmI);
         }
 
         // ---- the chain's wave (drawn only) ----

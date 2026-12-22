@@ -134,6 +134,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             Glint(head, 8);
         }
 
+        // The head plucked out of the tile.
+        public static void Unstick(Vector2 head, Vector2 into)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.55f, Pitch = -0.2f, PitchVariance = 0.15f }, head);
+            Collision.HitTiles(head + into * 8f - new Vector2(8f), Vector2.Zero, 16, 16);
+            Glint(head, 4);
+        }
+
         public static void Pull(Vector2 center)
         {
             if (Main.dedServ)

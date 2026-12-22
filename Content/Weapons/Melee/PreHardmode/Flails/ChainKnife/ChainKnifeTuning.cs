@@ -50,6 +50,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float HookLift => 1f;            // 1 = lobbed up so gravity drops the player onto the point, 0 = straight at it
         public static float HookMinPx => 64f;          // a hit closer than this gives no pull
         public static int HookStreakTicks => 18;       // dust trailing the pulled player
+        public static int HookStickTicks => 10;        // how long the head stays stuck in the tile before the reel
+        public static float HookBuryPx => 6f;          // how much of the tip sinks into the tile (hidden)
+        public static float HookDownMin => 0.25f;      // a pull this much downward (0 = level, 1 = straight down) goes through platforms
+        public static float HookArrivePx => 28f;       // a downward pull ends this close to the hit point
+        public static float HookKeep => 0.3f;          // part of the speed kept after a downward pull
+        public static float SpinAimFollow => 0.3f;     // how fast the spin follows the cursor in the windup
 
         // ---- throw wave ----
         public static float WaveAmplitudePx => 5f;

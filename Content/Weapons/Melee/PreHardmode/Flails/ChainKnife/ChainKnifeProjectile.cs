@@ -162,7 +162,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             }
             else if (seenState == Phase.Reel)
                 along = chain.Head - hand;
-            if (along.LengthSquared() > 1f)
+            if (Stuck)
+                headRotation = stickAngle + MathHelper.ToRadians(ChainKnifeTuning.HeadRotationDeg);
+            else if (along.LengthSquared() > 1f)
             {
                 float target = along.ToRotation() + MathHelper.ToRadians(ChainKnifeTuning.HeadRotationDeg);
                 headRotation += MathHelper.WrapAngle(target - headRotation) * turn;
@@ -261,8 +263,21 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             }
 
             Texture2D head = TextureAssets.Projectile[Type].Value;
-            drawInfo.DrawDataCache.Add(new DrawData(head, chain.Head - Main.screenPosition, null, Light(chain.Head),
-                headRotation, head.Size() * 0.5f, ChainKnifeTuning.HeadScale * presence, SpriteEffects.None, 0));
+            Rectangle headSource = head.Bounds;
+            Vector2 origin = head.Size() * 0.5f;
+            if (Stuck)
+            {
+                // the tip is the top of the sprite: what is past the tile's surface is not drawn
+                float surface = SurfaceAhead(chain.Head, stickAngle.ToRotationVector2(), HeadHalfPx);
+                if (surface >= 0f)
+                {
+                    int cut = (int)MathHelper.Clamp((HeadHalfPx - surface) / Math.Max(0.1f, ChainKnifeTuning.HeadScale), 0f, head.Height / 2);
+                    headSource = new Rectangle(0, cut, head.Width, head.Height - cut);
+                    origin.Y -= cut;
+                }
+            }
+            drawInfo.DrawDataCache.Add(new DrawData(head, chain.Head - Main.screenPosition, headSource, Light(chain.Head),
+                headRotation, origin, ChainKnifeTuning.HeadScale * presence, SpriteEffects.None, 0));
         }
 
         static Color Light(Vector2 world) => Lighting.GetColor((int)(world.X / 16f), (int)(world.Y / 16f));
