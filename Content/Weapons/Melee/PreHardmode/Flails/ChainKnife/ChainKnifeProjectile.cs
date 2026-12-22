@@ -48,7 +48,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             Projectile.localNPCHitCooldown = -1;   // cleared at every throw
         }
 
-        public override bool? CanDamage() => seenState == Phase.Flight ? null : false;
+        public override bool? CanDamage() => seenState == Phase.Flight || snapTick ? null : false;
 
         public override bool? CanCutTiles() => false;   // the dangling head breaks no grass or pots
 
@@ -76,7 +76,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 Enter(owner);
             else
                 stateAge++;
-            if (waveAge >= 0 && ++waveAge > ChainKnifeTuning.WaveLifeTicks)
+            if (waveAge >= 0 && ++waveAge > WaveLife)
                 waveAge = -1;
             float spin = Pose(owner);
             TickHead(owner, spin);
@@ -267,14 +267,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             Vector2 origin = head.Size() * 0.5f;
             if (Stuck)
             {
-                // the tip is the top of the sprite: what is past the tile's surface is not drawn
-                float surface = SurfaceAhead(chain.Head, stickAngle.ToRotationVector2(), HeadHalfPx);
-                if (surface >= 0f)
+                // the tip is the top of the sprite: what is inside the tile or the enemy is not drawn
+                float hidden = ChainKnifeTuning.LatchBuryPx;
+                if (State != Phase.Latch)
                 {
-                    int cut = (int)MathHelper.Clamp((HeadHalfPx - surface) / Math.Max(0.1f, ChainKnifeTuning.HeadScale), 0f, head.Height / 2);
-                    headSource = new Rectangle(0, cut, head.Width, head.Height - cut);
-                    origin.Y -= cut;
+                    float surface = SurfaceAhead(chain.Head, stickAngle.ToRotationVector2(), HeadHalfPx);
+                    hidden = surface >= 0f ? HeadHalfPx - surface : 0f;
                 }
+                int cut = (int)MathHelper.Clamp(hidden / Math.Max(0.1f, ChainKnifeTuning.HeadScale), 0f, head.Height / 2);
+                headSource = new Rectangle(0, cut, head.Width, head.Height - cut);
+                origin.Y -= cut;
             }
             drawInfo.DrawDataCache.Add(new DrawData(head, chain.Head - Main.screenPosition, headSource, Light(chain.Head),
                 headRotation, origin, ChainKnifeTuning.HeadScale * presence, SpriteEffects.None, 0));

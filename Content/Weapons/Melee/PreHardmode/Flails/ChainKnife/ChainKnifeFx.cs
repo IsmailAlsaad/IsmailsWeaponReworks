@@ -96,11 +96,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         {
             if (Main.dedServ)
                 return;
-            for (int i = 0; i < 3; i++)
-            {
-                Dust dust = Dust.NewDustPerfect(Vector2.Lerp(from, to, (i + Main.rand.NextFloat()) / 3f), DustID.SilverFlame, Vector2.Zero, 150, default, 0.8f);
-                dust.noGravity = true;
-            }
+            //for (int i = 0; i < 3; i++)
+            //{
+            //    Dust dust = Dust.NewDustPerfect(Vector2.Lerp(from, to, (i + Main.rand.NextFloat()) / 3f), DustID.SilverFlame, Vector2.Zero, 150, default, 0.8f);
+            //    dust.noGravity = true;
+            //}
         }
 
         // The chain snapping tight at full length.
@@ -168,6 +168,41 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 Dust dust = Dust.NewDustPerfect(position, DustID.SilverFlame, -velocity * 0.12f, 120, default, 1f);
                 dust.noGravity = true;
             }
+        }
+
+        // The knife biting into an enemy (on top of Hit).
+        public static void Latch(Vector2 head)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item17 with { Volume = 0.6f, Pitch = -0.2f, PitchVariance = 0.15f }, head);
+            Glint(head, 6);
+        }
+
+        public static void Whip(Vector2 hand)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item152 with { Volume = 0.8f, Pitch = 0.1f, PitchVariance = 0.1f }, hand);
+            Glint(hand, 6);
+        }
+
+        // The crack that rips the head out: ring, sparks, a hard shake.
+        public static void SnapOut(Vector2 head, Vector2 towardHand)
+        {
+            if (Main.dedServ)
+                return;
+            Vector2 back = towardHand.SafeNormalize(-Vector2.UnitY);
+            SoundEngine.PlaySound(SoundID.Item153 with { Volume = 0.9f, PitchVariance = 0.1f }, head);
+            SoundEngine.PlaySound(SoundID.Item10 with { Volume = 0.6f, Pitch = -0.2f }, head);
+            BurstRings.Spawn<DefaultBurstRingStyle>(head, back, Color.White);
+            Sparks.Burst<ChainKnifeScrapeSparkStyle>(head, back, MathHelper.ToRadians(55f), 18, 3f, 10f, ChainKnifeTuning.ScrapeSparkColor);
+            for (int i = 0; i < 14; i++)
+            {
+                Dust dust = Dust.NewDustPerfect(head, DustID.SilverFlame, back.RotatedByRandom(0.8f) * Main.rand.NextFloat(1f, 5f), 100, default, 1.1f);
+                dust.noGravity = true;
+            }
+            CameraShake.Punch(head, 4.5f, 14, "ChainKnifeSnap");
         }
 
         public static void Reel(Vector2 head)

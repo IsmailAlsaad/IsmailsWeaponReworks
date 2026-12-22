@@ -21,14 +21,20 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
     /// </summary>
     public partial class ChainKnifeProjectile
     {
-        public enum Phase { Idle, Windup, Flight, Fall, Reel }
+        public enum Phase { Idle, Windup, Flight, Fall, Reel, Latch }
 
         Phase State => (Phase)(int)Projectile.ai[0];
 
         byte attackSerial;         // synced
         bool hitFall;              // synced: the fall follows a hit
         bool tileSnap;             // synced: that hit was a solid tile
-        bool needsRelease;         // owner only: after a pull, holding the button does not chain the next throw
+        short latchNpc;            // synced: the enemy the head is in
+        Vector2 latchOffset;       // synced: where, from the enemy's center
+        int latchType;             // owner only
+        int whipTicks;             // ticks the whip wave needs to reach the head (0 = not whipping yet)
+        float whipSpeed;
+        bool whipWave;             // the running wave is the whip's big loop
+        bool snapTick;             // owner only: the latched enemy is hit this tick
         int hookStreak;            // ticks of dust left behind the pulled player
         float stickAngle;          // synced: the world direction the head is stuck in
         float aimLast, aimMoved, aimShift;   // the cursor's turning during the windup, which the spin follows
@@ -36,7 +42,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         float pullSpeed;
         int pullTicks, pullStill;
 
-        bool Stuck => tileSnap && State == Phase.Fall;
+        bool Stuck => (tileSnap && State == Phase.Fall) || State == Phase.Latch;
+        int LatchPause => Math.Max(2, (int)Math.Round(ChainKnifeTuning.LatchPauseTicks / Math.Max(0.1f, SpeedScale)));
+        int WaveLife => whipWave ? whipTicks + 4 : ChainKnifeTuning.WaveLifeTicks;
 
         Phase seenState;           // the state this machine has entered
         byte seenSerial;
@@ -61,6 +69,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             writer.Write(hitFall);
             writer.Write(tileSnap);
             writer.Write(stickAngle);
+            writer.Write(latchNpc);
+            writer.Write(latchOffset.X);
+            writer.Write(latchOffset.Y);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
@@ -69,6 +80,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             hitFall = reader.ReadBoolean();
             tileSnap = reader.ReadBoolean();
             stickAngle = reader.ReadSingle();
+            latchNpc = reader.ReadInt16();
+            latchOffset = new Vector2(reader.ReadSingle(), reader.ReadSingle());
         }
 
         static float GravDir(Player owner) => owner.gravDir >= 0f ? 1f : -1f;
@@ -92,9 +105,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         // Owner only: the click.
         void Control(Player owner)
         {
-            if (!owner.controlUseItem)
-                needsRelease = false;
-            if (needsRelease || State != Phase.Idle || seenState != Phase.Idle || presence < 1f || chain == null || !chain.Ready)
+            if (State != Phase.Idle || seenState != Phase.Idle || presence < 1f || chain == null || !chain.Ready)
                 return;
             if (!owner.controlUseItem || owner.mouseInterface)
                 return;
@@ -157,14 +168,29 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                     facing = HeldAim.Facing(Projectile.ai[1]);   // the aim may have crossed to the other side in the windup
                     owner.ChangeDir(facing);
                     jerked = false;
+                    whipWave = false;
                     waveAge = 0;
                     prevHead = Projectile.Center;
                     SegmentHit.ClearLocalImmunity(Projectile);
                     ChainKnifeFx.Throw(Projectile.Center, Projectile.velocity);
                     break;
 
+                case Phase.Latch:
+                    behindBody = false;
+                    whipTicks = 0;
+                    waveAge = -1;
+                    ChainKnifeFx.Hit(Projectile.Center, -stickAngle.ToRotationVector2());
+                    ChainKnifeFx.Latch(Projectile.Center);
+                    break;
+
                 case Phase.Fall:
                     behindBody = false;
+                    if (previous == Phase.Latch)
+                    {
+                        ChainKnifeFx.SnapOut(Projectile.Center, hand - Projectile.Center);
+                        whipWave = false;
+                        waveAge = 0;   // the chain shudders after the crack
+                    }
                     if (hitFall)
                         ChainKnifeFx.Hit(Projectile.Center, tileSnap ? -stickAngle.ToRotationVector2() : Projectile.velocity);
                     if (tileSnap)
@@ -172,6 +198,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                         ChainKnifeFx.TileSnap(Projectile.Center);
                         if (Hooks(owner, Projectile.Center))
                         {
+                            whipWave = false;
                             waveAge = 0;   // the chain shudders as it yanks
                             hookStreak = ChainKnifeTuning.HookStreakTicks;
                             ChainKnifeFx.Pull(owner.Center);
@@ -257,7 +284,18 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                     owner.ChangeDir(facing);
                     target = LocalAngle(owner, toHead);
                 }
-                arm += MathHelper.WrapAngle(target - arm) * ChainKnifeTuning.ArmFollow;
+                float follow = ChainKnifeTuning.ArmFollow;
+                if (seenState == Phase.Latch)
+                {
+                    // rear back (negative = up), then crack through
+                    float back = MathHelper.ToRadians(ChainKnifeTuning.WhipArmBackDeg);
+                    if (stateAge < LatchPause)
+                        target -= back * Smooth(stateAge / (float)LatchPause);
+                    else
+                        target += MathHelper.ToRadians(ChainKnifeTuning.WhipArmThroughDeg);
+                    follow = 0.6f;
+                }
+                arm += MathHelper.WrapAngle(target - arm) * follow;
             }
 
             float armWorld = HeldSwordPose.ToWorld(facing, arm);
@@ -275,6 +313,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             float gravDir = GravDir(owner);
             float reach = ChainKnifeTuning.ReachPx;
 
+            snapTick = false;
             if (isOwner)
                 TickPull(owner);
 
@@ -363,12 +402,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                         ChainKnifeFx.Clink(Projectile.Center, speed);
                     Vector2 offset = Projectile.Center - hand;
                     if (offset.Length() > reach)
-                        Tether(ref velocity, offset, reach, 1f);
+                        Tether(ref velocity, offset, Math.Max(reach, offset.Length() - ChainKnifeTuning.SlackPullInPx), 1f);
                     Projectile.velocity = velocity;
                 }
 
                 if (isOwner && State == Phase.Fall && stateAge >= fallTicks)
                     Go(Phase.Reel);
+            }
+            else if (seenState == Phase.Latch)
+            {
+                TickLatch(owner, isOwner);
             }
             else if (seenState == Phase.Reel)
             {
@@ -437,19 +480,86 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         // ---- hits ----
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
+            if (snapTick)
+                return true;   // only the latched enemy gets this far (CanHitNPC)
             return SegmentHit.Overlaps(targetHitbox, prevHead, Projectile.Center, ChainKnifeTuning.HitThicknessPx);
         }
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             modifiers.HitDirectionOverride = target.Center.X >= Main.player[Projectile.owner].MountedCenter.X ? 1 : -1;
+            if (snapTick)
+                modifiers.SourceDamage *= ChainKnifeTuning.SnapDamageMult;
         }
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => AfterHit();
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info) => AfterHit();
 
-        // Owner only: the first enemy stops the throw.
+        // ---- enemy latch ----
+        // Every machine: the head rides the enemy, the whip runs down the chain. The owner decides the snap and the letting go.
+        void TickLatch(Player owner, bool isOwner)
+        {
+            NPC npc = latchNpc >= 0 && latchNpc < Main.maxNPCs ? Main.npc[latchNpc] : null;
+            bool there = npc != null && npc.active;
+            if (there)
+                Projectile.Center = npc.Center + latchOffset;
+            Projectile.velocity = Vector2.Zero;
+
+            if (stateAge == LatchPause)
+            {
+                float distance = Vector2.Distance(hand, Projectile.Center);
+                whipTicks = Math.Max(ChainKnifeTuning.WhipMinTicks, (int)Math.Ceiling(distance / Math.Max(1f, ChainKnifeTuning.WhipWaveSpeed)));
+                whipSpeed = distance / whipTicks;
+                whipWave = true;
+                waveAge = 0;
+                ChainKnifeFx.Whip(hand);
+            }
+
+            if (!isOwner || State != Phase.Latch)
+                return;
+
+            // an enemy that dies or vanishes first, or gets too far: the head just retracts
+            if (!there || npc.type != latchType || npc.life <= 0 || npc.dontTakeDamage
+                || Vector2.Distance(hand, Projectile.Center) > ChainKnifeTuning.ReachPx * ChainKnifeTuning.LatchBreakMult)
+            {
+                Go(Phase.Reel);
+                return;
+            }
+
+            if (whipTicks > 0 && stateAge >= LatchPause + whipTicks)
+            {
+                snapTick = true;   // the hit itself happens right after this AI
+                SegmentHit.ClearLocalImmunity(Projectile);
+                Vector2 back = (hand - Projectile.Center).SafeNormalize(-Vector2.UnitY);
+                Projectile.velocity = back * ChainKnifeTuning.SnapPopSpeed - Vector2.UnitY * GravDir(owner) * 3f;
+                Drop(false, false, ChainKnifeTuning.HitHangTicks);
+            }
+        }
+
+        public override bool? CanHitNPC(NPC target) => snapTick && target.whoAmI != latchNpc ? false : null;
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            if (Projectile.owner != Main.myPlayer || State != Phase.Flight)
+                return;
+            if (!target.active || target.life <= 0)
+            {
+                AfterHit();
+                return;
+            }
+
+            Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitX * facing);
+            stickAngle = direction.ToRotation();
+            latchNpc = (short)target.whoAmI;
+            latchType = target.type;
+            latchOffset = Vector2.Clamp(Projectile.Center - target.Center, -target.Size * 0.35f, target.Size * 0.35f);
+            Projectile.Center = target.Center + latchOffset;
+            Projectile.velocity = Vector2.Zero;
+            tileSnap = false;
+            hitFall = false;
+            Go(Phase.Latch);
+        }
+
+        // Owner only: a player hit (or an enemy that died of it) stops the throw with a bounce.
         void AfterHit()
         {
             if (Projectile.owner != Main.myPlayer || State != Phase.Flight)
@@ -487,7 +597,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             if (Hooks(owner, Projectile.Center))
             {
                 Pull(owner, Projectile.Center);
-                needsRelease = true;
             }
             Vector2 direction = incoming.SafeNormalize(Vector2.UnitX * facing);
             stickAngle = direction.ToRotation();
@@ -579,6 +688,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         {
             if (waveAge < 0)
                 return 0f;
+            if (whipWave)
+            {
+                // one tall loop, arched upward, running to the head
+                float off = (along - waveAge * whipSpeed) / Math.Max(1f, ChainKnifeTuning.WhipWaveWidthPx);
+                float taper = Math.Max(0f, Math.Min(1f, along / 14f) * Math.Min(1f, (total - along) / 14f));
+                return -facing * GravDir(Main.player[Projectile.owner]) * ChainKnifeTuning.WhipWaveHeightPx * (float)Math.Exp(-off * off) * taper;
+            }
             float fromCenter = along - waveAge * ChainKnifeTuning.WaveSpeed;
             float width = Math.Max(1f, ChainKnifeTuning.WaveWidthPx);
             float envelope = (float)Math.Exp(-(fromCenter * fromCenter) / (width * width));
