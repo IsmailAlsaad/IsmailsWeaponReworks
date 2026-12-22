@@ -1658,14 +1658,14 @@ tModLoader/other bases -> project types:
   class ChainKnifeScrapeSparkStyle : MetalSparkStyle
     +Length:float[ov] +LifeTicks:int[ov]
   static class ChainKnifeFx
-    +DrawOut(Vector2)[s] +Scrape(Vector2,Vector2,Vector2,int)[s] +ScrapeSound(Vector2,float)[s] +Clink(Vector2,float)[s] +Windup(Vector2)[s] +SpinWhoosh(Vector2,float)[s] +SpinStreak(Vector2,Vector2,float)[s] +Throw(Vector2,Vector2)[s] +Flight(Vector2,Vector2)[s] +Jerk(Vector2)[s] +Hit(Vector2,Vector2)[s] +Reel(Vector2)[s] +Catch(Vector2)[s] +Glint(Vector2,int)[s]
+    +DrawOut(Vector2)[s] +Scrape(Vector2,Vector2,Vector2,int)[s] +ScrapeSound(Vector2,float)[s] +Clink(Vector2,float)[s] +Windup(Vector2)[s] +SpinWhoosh(Vector2,float)[s] +SpinStreak(Vector2,Vector2,float)[s] +Throw(Vector2,Vector2)[s] +Flight(Vector2,Vector2)[s] +Jerk(Vector2)[s] +Hit(Vector2,Vector2)[s] +TileSnap(Vector2)[s] +Pull(Vector2)[s] +PullStreak(Vector2,Vector2)[s] +Reel(Vector2)[s] +Catch(Vector2)[s] +Glint(Vector2,int)[s]
 **ChainKnifeGlobalItem.cs** uses: ReworkToggle
   class ChainKnifeGlobalItem : GlobalItem
     +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov]
 **ChainKnifePlayer.cs** uses: ChainKnifeProjectile, ReworkToggle
   class ChainKnifePlayer : ModPlayer
     +FindKnife(int)[s] +PostUpdate()[ov]
-**ChainKnifeProjectile.Attack.cs** uses: ChainKnifeFx, ChainKnifeTuning, HeldAim, HeldSwordPose, SegmentHit, VerletChain
+**ChainKnifeProjectile.Attack.cs** uses: ChainKnifeFx, ChainKnifeTuning, HeldAim, HeldSwordPose, PlayerPull, SegmentHit, VerletChain
   partial class ChainKnifeProjectile
     +SendExtraAI(BinaryWriter)[ov] +ReceiveExtraAI(BinaryReader)[ov] +Colliding(Rectangle,Rectangle)[ov] +ModifyHitNPC(NPC,ref HitModifiers)[ov] +OnHitNPC(NPC,HitInfo,int)[ov] +OnHitPlayer(Player,HurtInfo)[ov]
     enum Phase
@@ -1675,7 +1675,7 @@ tModLoader/other bases -> project types:
     +Texture:string[ov] +CanDamage()[ov] +CanCutTiles()[ov] +ShouldUpdatePosition()[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet) +AddBehindBodyDrawData(ref PlayerDrawSet)
 **ChainKnifeTuning.cs** uses: VerletChainSettings
   static class ChainKnifeTuning
-    +IdleChainPx:float[s] +IdleArmDeg:float[s] +DrawOutTicks:int[s] +WindupTicks:int[s] +SpinMinDeg:float[s] +SpinRadiusPx:float[s] +SpinEndSpeed:float[s] +SpinCarryMax:float[s] +ArmLiftPart:float[s] +ArmSwingStart:float[s] +WindupArmDeg:float[s] +ArmWobbleDeg:float[s] +ArmFollow:float[s] +ReachPx:float[s] +ThrowSpeed:float[s] +ThrowGravity:float[s] +AimLift:float[s] +SpinHeadSettleTicks:float[s] +MaxFlightTicks:int[s] +JerkKeep:float[s] +TileBounce:float[s] +FallTicks:int[s] +FallDrag:float[s] +HitBounce:float[s] +HitHangTicks:int[s] +HitThicknessPx:float[s] +ReelStartSpeed:float[s] +ReelAccel:float[s] +ReelMaxSpeed:float[s] +ReelCarry:float[s] +FlightSlackPx:float[s] +AttackIterations:int[s] +FlightHeadTurn:float[s] +WaveAmplitudePx:float[s] +WaveLengthPx:float[s] +WaveWidthPx:float[s] +WaveSpeed:float[s] +WaveLifeTicks:int[s] +Gravity:float[s] +Damping:float[s] +HeadMass:float[s] +Iterations:int[s] +HeadBoxPx:int[s] +Friction:float[s] +WaterDamping:float[s] +ScrapeSpeed:float[s] +ScrapeSparksPerPx:float[s] +ScrapeSoundTicks:int[s] +ScrapeSparkLength:float[s] +ScrapeSparkLifeTicks:int[s] +ScrapeSparkMinSpeed:float[s] +ScrapeSparkMaxSpeed:float[s] +ScrapeSparkSpreadDegrees:float[s] +ScrapeSparkColor:Color[s] +LinkOverlapPx:float[s] +HeadRotationDeg:float[s] +HeadTurn:float[s] +HeadScale:float[s] +ClinkSpeed:float[s] +Chain(float,bool)[s]
+    +IdleChainPx:float[s] +IdleArmDeg:float[s] +DrawOutTicks:int[s] +WindupTicks:int[s] +SpinMinDeg:float[s] +SpinRadiusPx:float[s] +SpinEndSpeed:float[s] +SpinCarryMax:float[s] +ArmLiftPart:float[s] +ArmSwingStart:float[s] +WindupArmDeg:float[s] +ArmWobbleDeg:float[s] +ArmFollow:float[s] +ReachPx:float[s] +ThrowSpeed:float[s] +ThrowGravity:float[s] +AimLift:float[s] +SpinHeadSettleTicks:float[s] +MaxFlightTicks:int[s] +JerkKeep:float[s] +TileBounce:float[s] +FallTicks:int[s] +FallDrag:float[s] +HitBounce:float[s] +HitHangTicks:int[s] +HitThicknessPx:float[s] +ReelStartSpeed:float[s] +ReelAccel:float[s] +ReelMaxSpeed:float[s] +ReelCarry:float[s] +FlightSlackPx:float[s] +AttackIterations:int[s] +FlightHeadTurn:float[s] +HookSpeed:float[s] +HookSpeedMax:float[s] +HookLift:float[s] +HookMinPx:float[s] +HookStreakTicks:int[s] +WaveAmplitudePx:float[s] +WaveLengthPx:float[s] +WaveWidthPx:float[s] +WaveSpeed:float[s] +WaveLifeTicks:int[s] +Gravity:float[s] +Damping:float[s] +HeadMass:float[s] +Iterations:int[s] +HeadBoxPx:int[s] +Friction:float[s] +WaterDamping:float[s] +ScrapeSpeed:float[s] +ScrapeSparksPerPx:float[s] +ScrapeSoundTicks:int[s] +ScrapeSparkLength:float[s] +ScrapeSparkLifeTicks:int[s] +ScrapeSparkMinSpeed:float[s] +ScrapeSparkMaxSpeed:float[s] +ScrapeSparkSpreadDegrees:float[s] +ScrapeSparkColor:Color[s] +LinkOverlapPx:float[s] +HeadRotationDeg:float[s] +HeadTurn:float[s] +HeadScale:float[s] +ClinkSpeed:float[s] +Chain(float,bool)[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/FlamingMace/
 **FlamingMaceBlastProjectile.cs** uses: FlamingMaceFx, FlamingMaceTuning, IceFx, RemoteHitTracker

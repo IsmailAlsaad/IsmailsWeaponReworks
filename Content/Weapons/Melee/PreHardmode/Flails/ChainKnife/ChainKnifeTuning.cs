@@ -44,6 +44,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static int AttackIterations => 40;      // higher = the long chain stretches less
         public static float FlightHeadTurn => 0.7f;
 
+        // ---- tile impulse hook ----
+        public static float HookSpeed => 14f;          // the one impulse toward the point the head hit (px per tick)
+        public static float HookSpeedMax => 19f;       // never faster than this (kept momentum and the lift included)
+        public static float HookLift => 1f;            // 1 = lobbed up so gravity drops the player onto the point, 0 = straight at it
+        public static float HookMinPx => 64f;          // a hit closer than this gives no pull
+        public static int HookStreakTicks => 18;       // dust trailing the pulled player
+
         // ---- throw wave ----
         public static float WaveAmplitudePx => 5f;
         public static float WaveLengthPx => 56f;

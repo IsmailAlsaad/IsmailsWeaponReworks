@@ -123,6 +123,43 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             CameraShake.Punch(head, 2.5f, 12, "ChainKnifeHit");
         }
 
+        // The head biting into a tile (on top of Hit): a hard clank and chips of that tile.
+        public static void TileSnap(Vector2 head)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item37 with { Volume = 0.35f, Pitch = 0.5f, PitchVariance = 0.15f }, head);
+            for (int i = 0; i < 2; i++)
+                Collision.HitTiles(head - new Vector2(12f), Vector2.Zero, 24, 24);
+            Glint(head, 8);
+        }
+
+        public static void Pull(Vector2 center)
+        {
+            if (Main.dedServ)
+                return;
+            SoundEngine.PlaySound(SoundID.Item1 with { Volume = 0.7f, Pitch = -0.3f, PitchVariance = 0.1f }, center);
+            SoundEngine.PlaySound(SoundID.Item7 with { Volume = 0.6f, Pitch = 0.6f, PitchVariance = 0.1f }, center);
+            for (int i = 0; i < 12; i++)
+            {
+                Dust dust = Dust.NewDustPerfect(center, DustID.Smoke, Main.rand.NextVector2Circular(3f, 3f), 120, default, 1.2f);
+                dust.noGravity = true;
+            }
+        }
+
+        // Speed lines of dust left behind the pulled player.
+        public static void PullStreak(Vector2 center, Vector2 velocity)
+        {
+            if (Main.dedServ || velocity.LengthSquared() < 16f)
+                return;
+            for (int i = 0; i < 2; i++)
+            {
+                Vector2 position = center + new Vector2(Main.rand.NextFloat(-8f, 8f), Main.rand.NextFloat(-18f, 18f));
+                Dust dust = Dust.NewDustPerfect(position, DustID.SilverFlame, -velocity * 0.12f, 120, default, 1f);
+                dust.noGravity = true;
+            }
+        }
+
         public static void Reel(Vector2 head)
         {
             if (Main.dedServ)

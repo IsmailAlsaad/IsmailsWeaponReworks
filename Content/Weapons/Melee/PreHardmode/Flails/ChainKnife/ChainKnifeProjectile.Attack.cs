@@ -11,7 +11,8 @@ using Terraria.ModLoader;
 namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKnife
 {
     /// <summary>
-    /// The attack (patch K2). Idle - Windup (arm lift and back spin) - Flight - Fall - Reel - Idle.
+    /// The attack (patches K2, K3). Idle - Windup (arm lift and back spin) - Flight - Fall - Reel - Idle.
+    /// A throw that hits a solid tile snaps and pulls the player toward the point with one impulse (owner's client).
     /// MULTIPLAYER: the owner's client decides the click, the aim and every state change. Synced: ai[0] state, ai[1] aim (the player's own
     /// frame), ai[2] windup ticks, the head (Center and velocity), the attack serial and whether the fall comes from a hit. Every machine
     /// plays the spin, the arm, the chain and the wave itself, and moves the head with the same physics between syncs.
@@ -25,6 +26,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
 
         byte attackSerial;         // synced
         bool hitFall;              // synced: the fall follows a hit
+        bool tileSnap;             // synced: that hit was a solid tile
+        bool needsRelease;         // owner only: after a pull, holding the button does not chain the next throw
+        int hookStreak;            // ticks of dust left behind the pulled player
 
         Phase seenState;           // the state this machine has entered
         byte seenSerial;
@@ -47,12 +51,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         {
             writer.Write(attackSerial);
             writer.Write(hitFall);
+            writer.Write(tileSnap);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
         {
             attackSerial = reader.ReadByte();
             hitFall = reader.ReadBoolean();
+            tileSnap = reader.ReadBoolean();
         }
 
         static float GravDir(Player owner) => owner.gravDir >= 0f ? 1f : -1f;
@@ -76,7 +82,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         // Owner only: the click.
         void Control(Player owner)
         {
-            if (State != Phase.Idle || seenState != Phase.Idle || presence < 1f || chain == null || !chain.Ready)
+            if (!owner.controlUseItem)
+                needsRelease = false;
+            if (needsRelease || State != Phase.Idle || seenState != Phase.Idle || presence < 1f || chain == null || !chain.Ready)
                 return;
             if (!owner.controlUseItem || owner.mouseInterface)
                 return;
@@ -144,6 +152,16 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                     behindBody = false;
                     if (hitFall)
                         ChainKnifeFx.Hit(Projectile.Center, Projectile.velocity);
+                    if (tileSnap)
+                    {
+                        ChainKnifeFx.TileSnap(Projectile.Center);
+                        if (Hooks(owner, Projectile.Center))
+                        {
+                            waveAge = 0;   // the chain shudders as it yanks
+                            hookStreak = ChainKnifeTuning.HookStreakTicks;
+                            ChainKnifeFx.Pull(owner.Center);
+                        }
+                    }
                     break;
 
                 case Phase.Reel:
@@ -232,6 +250,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             float gravDir = GravDir(owner);
             float reach = ChainKnifeTuning.ReachPx;
 
+            if (hookStreak > 0)
+            {
+                hookStreak--;
+                ChainKnifeFx.PullStreak(owner.Center, owner.velocity);
+            }
+
             // The player teleported away from the head.
             if (isOwner && seenState != Phase.Idle && Vector2.Distance(hand, Projectile.Center) > reach * 2f)
             {
@@ -271,28 +295,27 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 prevHead = Projectile.Center;
                 Vector2 velocity = Projectile.velocity;
                 velocity.Y += ChainKnifeTuning.ThrowGravity * gravDir;
+                Vector2 incoming = velocity;
                 bool blocked = MoveHead(ref velocity, ChainKnifeTuning.TileBounce);
 
                 Vector2 offset = Projectile.Center - hand;
                 bool full = offset.Length() > reach;
-                if (full)
+                if (full && !blocked)   // a tile hit keeps the head on the tile: that is the hook point
                     Tether(ref velocity, offset, reach, ChainKnifeTuning.JerkKeep);
                 Projectile.velocity = velocity;
                 ChainKnifeFx.Flight(prevHead, Projectile.Center);
 
-                if ((full || blocked) && !jerked)
+                if (full && !blocked && !jerked)
                 {
                     jerked = true;
-                    if (blocked)
-                        ChainKnifeFx.Clink(Projectile.Center, 10f);
-                    else
-                        ChainKnifeFx.Jerk(Projectile.Center);
+                    ChainKnifeFx.Jerk(Projectile.Center);
                 }
-                if (isOwner && State == Phase.Flight && (full || blocked || stateAge >= ChainKnifeTuning.MaxFlightTicks))
+                if (isOwner && State == Phase.Flight)
                 {
-                    hitFall = false;
-                    fallTicks = ChainKnifeTuning.FallTicks;
-                    Go(Phase.Fall);
+                    if (blocked)
+                        TileHit(owner, incoming);
+                    else if (full || stateAge >= ChainKnifeTuning.MaxFlightTicks)
+                        Drop(false, false, ChainKnifeTuning.FallTicks);
                 }
             }
             else if (seenState == Phase.Fall)
@@ -345,10 +368,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             if (blockedX || blockedY)
             {
                 Projectile.velocity = Vector2.Zero;
-                hitFall = false;
-                fallTicks = ChainKnifeTuning.FallTicks;
                 ChainKnifeFx.Clink(Projectile.Center, 8f);
-                Go(Phase.Fall);
+                Drop(false, false, ChainKnifeTuning.FallTicks);
             }
             else
                 Go(Phase.Flight);
@@ -396,10 +417,59 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         {
             if (Projectile.owner != Main.myPlayer || State != Phase.Flight)
                 return;
-            Projectile.velocity = Projectile.velocity * -ChainKnifeTuning.HitBounce - Vector2.UnitY * GravDir(Main.player[Projectile.owner]) * 2f;
-            hitFall = true;
-            fallTicks = ChainKnifeTuning.HitHangTicks;
+            Projectile.velocity = SnapBack(Main.player[Projectile.owner], Projectile.velocity);
+            Drop(true, false, ChainKnifeTuning.HitHangTicks);
+        }
+
+        static Vector2 SnapBack(Player owner, Vector2 incoming) =>
+            incoming * -ChainKnifeTuning.HitBounce - Vector2.UnitY * GravDir(owner) * 2f;
+
+        // Owner only: the throw is over, the head hangs for a moment before the reel.
+        void Drop(bool snapped, bool tile, int ticks)
+        {
+            hitFall = snapped;
+            tileSnap = tile;
+            fallTicks = ticks;
             Go(Phase.Fall);
+        }
+
+        // ---- impulse hook ----
+        static bool Hooks(Player owner, Vector2 point) => Vector2.Distance(owner.Center, point) >= ChainKnifeTuning.HookMinPx;
+
+        // Owner only: the head ran into a solid tile. It snaps like an enemy hit and yanks the player toward that point.
+        void TileHit(Player owner, Vector2 incoming)
+        {
+            if (Hooks(owner, Projectile.Center))
+            {
+                Pull(owner, Projectile.Center);
+                needsRelease = true;
+            }
+            Projectile.velocity = SnapBack(owner, incoming);
+            Drop(true, true, ChainKnifeTuning.HitHangTicks);
+        }
+
+        // Owner only: ONE impulse. Vanilla collision stops the player at any block on the way, and no fall damage is kept.
+        static void Pull(Player owner, Vector2 point)
+        {
+            Vector2 toPoint = point - owner.Center;
+            float distance = toPoint.Length();
+            Vector2 direction = toPoint.SafeNormalize(-Vector2.UnitY);
+
+            // speed already going that way is kept
+            float speed = Math.Min(ChainKnifeTuning.HookSpeedMax, Math.Max(ChainKnifeTuning.HookSpeed, Vector2.Dot(owner.velocity, direction)));
+            Vector2 velocity = direction * speed;
+            float ticks = distance / Math.Max(1f, speed);
+            velocity.Y -= owner.gravity * GravDir(owner) * ticks * 0.5f * ChainKnifeTuning.HookLift;
+            if (velocity.Length() > ChainKnifeTuning.HookSpeedMax)
+                velocity = Vector2.Normalize(velocity) * ChainKnifeTuning.HookSpeedMax;
+
+            // a grapple, a pulley or a held jump would overwrite the impulse
+            owner.RemoveAllGrapplingHooks();
+            owner.pulley = false;
+            owner.jump = 0;
+            PlayerPull.DragPlayer(owner, velocity, 0);
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+                NetMessage.SendData(MessageID.PlayerControls, -1, -1, null, owner.whoAmI);   // the others see the yank at once
         }
 
         // ---- the chain's wave (drawn only) ----
