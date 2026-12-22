@@ -237,7 +237,7 @@ so that it works with hot reload
 - [~] Night's Edge patch 6a3 (2026-11-14, section 23, applied, untested): (1) THE IMPALE HOLD KEEPS ITS BLADE ANGLE: the blade stays `ImpaleBladeAngleDeg` off the arm the whole hold (it no longer straightens out) and only the arm lifts, from where the swing ended to `ImpaleHeldAngleDeg` (above the horizontal, 90 = straight up; replaces `ImpaleLiftDeg`). (2) THE WAVE HAS A TRAIL ON EACH TIP of its crescent (`PixelTrail` with `NightsEdgeWaveTipTrailStyle`, the flail head's glow + hot core look; `WaveTipTrailWidth`, `WaveTipTrailLifeTicks`).
 - [~] Night's Edge patch 6a2 (2026-11-14, section 23, applied, untested): three changes on top of 6a. (1) THE WAVES PASS THROUGH BLOCKS (`tileCollide` false; they end at the end of their range). (2) THE DARK DROPLETS AND PUDDLES NOW HURT: an enemy that touches one takes `DropDamageMultiplier` 0.35 of the Night's Edge's damage (with the player's melee bonuses) at most once per `DropHitCooldownTicks` 30 across all droplets, plus the Shadowflame as before. (3) THE IMPALE IS AN UPPERCUT: the arm drops 75 deg below the aim, then swings up to the aim in 7 ticks with the blade held `ImpaleBladeAngleDeg` 90 deg off the arm (across the hand like a hook; 0 = the old straight stab); the blade sweeps an arc, which is what catches the enemy; during the hold the arm rises and the blade straightens out along it, lifting the enemy
 - [~] Light's Bane (2026-11-13, section 19, applied, untested): the charge now fades even when full: it holds `ChargeHoldTicks` (180) after the last counted hit, then drains by `ChargeDecayPerTick`; the imbue still holds it at full while the buff lasts (`LightsBanePlayer`, one condition removed)
-- [~] Chain Knife (section 47, planned 2026-12-21, patches K1 to K5): vanilla `ItemID.ChainKnife`; simulated chain, dangling idle, back-spin throw with a traveling wave, tile rope swing, enemy whip snap; K1 (idle dangle, put away before switching) applied, untested; K1 tested 2026-12-21 (passed apart from the changes of K1b); K1b (solid tiles only, scrape sparks, head air drag, instant switching) applied, untested; K2 (back spin, throw, wave, hit, miss, reel) applied, untested; chain sim rewritten as plain verlet, steps 1 to 5 (step 1 tested 2026-12-22, smooth; steps 2 and 3 applied 2026-12-22, untested)
+- [~] Chain Knife (section 47, planned 2026-12-21, patches K1 to K5): vanilla `ItemID.ChainKnife`; simulated chain, dangling idle, back-spin throw with a traveling wave, tile impulse hook (changed 2026-12-22, no rope), enemy whip snap; K1 (idle dangle, put away before switching) applied, untested; K1 tested 2026-12-21 (passed apart from the changes of K1b); K1b (solid tiles only, scrape sparks, head air drag, instant switching) applied, untested; K2 (back spin, throw, wave, hit, miss, reel) applied, untested; chain sim rewritten as plain verlet, steps 1 to 5 (step 1 tested 2026-12-22, smooth; steps 2 and 3 applied and tested 2026-12-22, work correctly)
 
 ## 1. Ice Boomerang (vanilla `ItemID.IceBoomerang`) [DONE]
 
@@ -2508,27 +2508,27 @@ B2b test: the gust does no damage (no numbers on enemies, a target dummy keeps i
 
 Next prompt for a new chat: "Bat Bat (docs/ROADMAP.md section 46): B2 and B2b test results: <paste>. If they pass (or with the fixes listed), implement patch B3 (polish from the test results: gust and push numbers, crescent look, cloud amount, anything else I list). Clone the repo first; the gust is `BatBatGustProjectile` with `BatBatGustFx`, `BatBatGustNet` and `BatBatGustPushTune`, and the numbers are in `BatBatTuning` (sections: the gust flight, enemy push, hitbox, player push, crescents, streaks, cloud gore, feel)."
 
-## 47. Chain Knife (vanilla `ItemID.ChainKnife`, item 1325, projectile 273, Flails) [planned 2026-12-21; defaults accepted; K1 tested 2026-12-21; K1b, K2 applied, untested; chain rewrite step 1 tested, steps 2 and 3 applied, untested]
+## 47. Chain Knife (vanilla `ItemID.ChainKnife`, item 1325, projectile 273, Flails) [planned 2026-12-21; defaults accepted; K1 tested 2026-12-21; K1b, K2 applied, untested; chain rewrite steps 1 to 3 tested 2026-12-22]
 
 Design (Ismail): vanilla sprites for the chain and the knife head. The chain is simulated, one segment per chain link.
 - IDLE (item held): the head dangles about 20 px below the hand on a short piece of chain, physically simulated, with its own momentum and inertia, affected by the player's velocity.
 - LEFT CLICK: starts from the idle pose with no cut. The arm lifts, the chain does 1 backward spin behind the back, the arm swings down toward the cursor and the head is thrown that way. The head has gravity the whole time.
 - THROW WAVE: at the release a sine-like burst of vibration starts at the player and travels along the chain.
-- TILE LATCH: a second, smaller wave travels from the head back to the hand. Holding left click keeps the knife in the tile, the chain locks at its current length and the player swings on it like a movie rope hook.
+- TILE HIT, IMPULSE HOOK (changed 2026-12-22, replaces the rope hook): a throw that hits a solid tile does the same snap as when the head hits an enemy (the head snaps and bounces, sparks, camera punch). After the snap the player is pulled with an impulse toward the point the head snapped from, so the knife is an impulse hook. No holding, no locked length, no swinging on a rope.
 - ENEMY LATCH: the player whips the start of the chain very hard, the wave travels fast to the enemy, whip lashes the head, snaps it out, deals damage and retracts.
 - SWITCHING WEAPONS: instant, like any weapon (Ismail after the K1 test; the retract and put-away animation was removed).
 
 Accepted defaults (change any of them and say so):
 - Reach about 22 tiles (vanilla 9.4). A throw that hits nothing jerks to a stop at full length, falls, then is reeled back.
-- Releasing left click frees the head from a tile and reels it in; the player keeps the swing momentum. Releasing before the head lands does not cancel the throw.
-- On the rope: the locked length is a maximum (the chain can go slack), A / D pump the swing, jump lets go with a small hop. Fall damage is reset while hanging.
-- Holding the button after a finished attack (not after a tile latch) chains the next throw.
+- Impulse hook (proposed defaults, change any of them and say so): the pull is ONE impulse on the player at the snap (`Player.velocity` set toward the hit point at `HookSpeed`, `HookSpeedMax` caps it), the chain does not hold the player afterwards. The head then hangs briefly and is reeled in like after an enemy hit. Fall damage is reset by the pull. Holding or releasing left click changes nothing: the throw is the same as any other. The pull needs a clear line of sight: a block in the way stops the player like any block. A hit closer than `HookMinPx` gives no pull.
+- Short range: the impulse is the same at any distance (a fixed speed), so a far tile pulls the player fast and for long. Whether it should scale with the distance is open until it is felt.
+- Holding the button after a finished attack (not after a tile hook pull) chains the next throw.
 - Damage: the head entering an enemy deals the weapon's damage, the snap out deals 1.5x. An enemy that dies first: the head just retracts. Vanilla stats, drop and price unchanged.
 - Death, crowd control or mounting removes the chain at once.
 
 Chain (`Common/Chain/VerletChain`, rewritten 2026-12-21, see K2d): plain verlet in world space, one point per link plus the head, hand pinned, head heavier; each tick velocity times damping plus gravity, then a few passes of pull-only distance constraints (the chain can go slack). `Common/Rope/VerletRope` is not used: it is pinned at both ends and moves with the hand, so it cannot give inertia. The waves are NOT physics: a sine inside a moving envelope, added sideways to the drawn links (hand to head or head to hand), so size, speed and fade are exact and tunable. The whip hit lands on the tick the wave reaches the head.
 
-MULTIPLAYER: one held projectile per player, spawned while the item is held (the yoyo pattern). The owner's client decides the click, the aim, the head's flight, the latch (tile position, or NPC index plus offset), the locked length, the hits and the release. Synced: state, head position and velocity, latch data and a wave serial. Every machine simulates its own links, plays its own waves, arm poses and idle. Swinging changes `Player.velocity` on the owner's client only (vanilla player sync carries it). Hits are the owner's normal hits. No custom packets.
+MULTIPLAYER: one held projectile per player, spawned while the item is held (the yoyo pattern). The owner's client decides the click, the aim, the head's flight, the latch (NPC index plus offset), the tile hook (the hit point and the pull impulse, applied to `Player.velocity` on the owner's client), the hits and the release. Synced: state, head position and velocity, latch data and a wave serial. Every machine simulates its own links, plays its own waves, arm poses and idle. Swinging changes `Player.velocity` on the owner's client only (vanilla player sync carries it). Hits are the owner's normal hits. No custom packets.
 
 Code: `Content/Weapons/Melee/PreHardmode/Flails/ChainKnife/`: `ChainKnifeGlobalItem` (uses `ReworkToggle.Applies`; does not join the shared flail loop), `ChainKnifePlayer`, `ChainKnifeProjectile`, `ChainKnifeTuning`, `ChainKnifeFx`.
 
@@ -2537,7 +2537,7 @@ To verify before K1: the vanilla chain texture used by projectile 273, and the h
 Patches and tests:
 - K1: item, chain simulation, idle dangle. Test: run, jump, stop, turn, flip gravity: the head swings with its own inertia; switching is instant; die while holding it: nothing is left behind.
 - K2: arm lift, back spin, throw, gravity, throw wave, hit, miss and reel. Test: no jump from idle to attack at any swing angle of the head; all cursor directions, both facings; melee speed changes the timing.
-- K3: tile latch, return wave, rope swing. Test: ceiling, wall and floor latches; release at the bottom of a swing keeps speed; mine the latched tile: the head lets go; no clipping into blocks.
+- K3: tile hit snap and impulse hook (replaces the latch and the rope swing). Test: ceiling, wall and floor hits snap like an enemy hit and pull the player to the hit point; no hook through a block in the way; no clipping into blocks; fall damage is not taken after a pull; the head reels in after.
 - K4: enemy latch, whip, snap out. Test: fast, flying, boss and worm enemies; an enemy that dies mid whip.
 - K5: tuning and juice from the test results (sparks, pixel trail on the head, camera shake, sounds).
 
@@ -2561,8 +2561,8 @@ Files: new `ChainKnifeProjectile.Attack.cs` (partial class) and `Common/BehindBo
 - States in `ai[0]`: Idle, Windup, Flight, Fall, Reel. `ai[1]` aim, `ai[2]` windup ticks (melee speed). Head = `Center` + `velocity`.
 - The spin starts from the live head angle, radius and swing speed. The aim is taken at the click. Release is where the circle's tangent points along the aim.
 - The thrown head uses `ThrowGravity` only (no `HeadAirDrag`).
-- First enemy hit ends the throw (bounce, short hang, reel). A solid tile bounces it off (K3 replaces this with the latch).
-- The throw wave is draw-only (`Wave` in the projectile), measured from the hand; K3 and K4 reuse it (K3 runs it head to hand).
+- First enemy hit ends the throw (bounce, short hang, reel). A solid tile bounces it off (K3 replaces this with the snap and the impulse hook).
+- The throw wave is draw-only (`Wave` in the projectile), measured from the hand; K4 reuses it.
 
 ### K2b (applied 2026-12-21, untested): K2 test changes
 
@@ -2575,10 +2575,10 @@ Files: new `ChainKnifeProjectile.Attack.cs` (partial class) and `Common/BehindBo
 
 Replaces the K1 to K2c simulation. Left out on purpose: substeps, hand-frame blending, air drag, wind, link tile collision, friction.
 - Step 1 (tested 2026-12-22: the idle sim looks smooth): core sim. The free chain and head pass through ALL blocks. The attack's driven head still collides (`VerletChain.Move`). `HeadTouching` and the impact speed are stubbed, so no scrape or idle clink. `DebugSwingLog` removed.
-- Step 2 (applied 2026-12-22, untested): the free head collides with fully solid tiles only (platforms pass through), via `VerletChain.Move` from where it started the tick. Blocked axes lose their speed, the sliding axis keeps `Friction` per tick. Only the head collides; the links still pass through blocks. A head stuck far behind a block resets the chain straight. The head can now rest on the floor (hand about 14 px above the feet, chain 30 px).
-- Step 3 (applied 2026-12-22, untested): no new code. `HeadTouching`, `TouchNormal` and the returned impact speed work again, so the projectile's existing scrape sparks, scrape sound and clink (`ClinkSpeed`) run on idle again.
+- Step 2 (applied and tested 2026-12-22, works correctly): the free head collides with fully solid tiles only (platforms pass through), via `VerletChain.Move` from where it started the tick. Blocked axes lose their speed, the sliding axis keeps `Friction` per tick. Only the head collides; the links still pass through blocks. A head stuck far behind a block resets the chain straight. The head can now rest on the floor (hand about 14 px above the feet, chain 30 px).
+- Step 3 (applied and tested 2026-12-22, works correctly): no new code. `HeadTouching`, `TouchNormal` and the returned impact speed work again, so the projectile's existing scrape sparks, scrape sound and clink (`ClinkSpeed`) run on idle again.
 - Step 4, only if the feel needs it: head air drag, outdoor wind.
-- Step 5: K3 (tile latch, return wave, rope swing).
+- Step 5: K3 (tile hit snap and impulse hook, see the design change of 2026-12-22).
 
 Midline jerk: cause unknown. A harness run of the old class (walk, stop, turn, flat floor, wind) showed no jerk, so check it in game. If it is still there in step 1, debug `BuildJoints` / `DrawKnife` before adding anything.
 
@@ -2588,4 +2588,6 @@ Without substeps a fast throw stretches the chain more, so `AttackIterations` we
 
 Multiplayer: unchanged. The idle chain is not synced (every machine simulates its own); the owner decides the attack and syncs the head.
 
-Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47, K2d): step 2 and 3 test results: <paste>. Fix what failed, then do step 4 only if the feel needs it, else start K3. Clone the repo first."
+Design change 2026-12-22 (Ismail): no rope hook. A throw that hits a tile snaps like an enemy hit, then pulls the player toward the snap point with an impulse. Old rope pieces removed from this section: the tile latch wave, holding the button to keep the knife in the tile, the locked chain length, A / D pumping, jump to let go, and the "no clipping" rope test. The enemy latch (K4) is unchanged. K3 needs `HookSpeed`, `HookSpeedMax` and `HookMinPx` in `ChainKnifeTuning` and a hit-point sync (`ai[]` or the existing head sync).
+
+Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47, K2d done; K3 is now the impulse hook, no rope): start patch K3. Step 4 (head air drag, wind) only if the feel needs it. Clone the repo first."
