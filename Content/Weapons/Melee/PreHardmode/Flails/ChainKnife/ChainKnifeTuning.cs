@@ -57,6 +57,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float HeadMass => 3f;
         public static int Iterations => 8;
         public static int HeadBoxPx => 8;              // the driven head's tile box (attack)
+        public static float Friction => 0.8f;          // part of the sliding speed the head keeps on a tile, per tick
         public static float WaterDamping => 0.9f;      // replaces Damping while the head is in liquid
 
         // ---- scraping ----
@@ -83,7 +84,9 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             Damping = wet ? WaterDamping : Damping,
             HeadMass = HeadMass,
             Iterations = Iterations,
-            GravDir = gravDir
+            GravDir = gravDir,
+            HeadBoxPx = HeadBoxPx,
+            Friction = Friction
         };
     }
 }

@@ -13,6 +13,8 @@ namespace IsmailsWeaponReworks.Common.Chain
         public float HeadMass;     // the head's mass, a link is 1
         public int Iterations;     // constraint passes per tick
         public float GravDir;      // the owner's gravDir
+        public int HeadBoxPx;      // tile collision box of the head
+        public float Friction;     // part of the sliding speed the head keeps on a tile, per tick
     }
 
     /// <summary>
@@ -34,9 +36,10 @@ namespace IsmailsWeaponReworks.Common.Chain
         public Vector2 Head => pos[0];
         public bool Ready => pos.Count > 1;
 
-        // No tile contact yet: the free chain passes through blocks.
-        public bool HeadTouching => false;
-        public Vector2 TouchNormal => Vector2.Zero;
+        /// <summary>The head rests or slides on a solid tile (this tick).</summary>
+        public bool HeadTouching { get; private set; }
+        /// <summary>From the head toward the surface it touches (only with HeadTouching).</summary>
+        public Vector2 TouchNormal { get; private set; }
 
         // Only fully solid tiles: platforms, tables and other top-solid or non-solid blocks are passed through.
         static bool Solid(Vector2 center, int box) => Collision.SolidCollision(center - new Vector2(box * 0.5f), box, box);
@@ -71,6 +74,21 @@ namespace IsmailsWeaponReworks.Common.Chain
             return done;
         }
 
+        // Is there a solid tile right under, beside or over the head?
+        void FindContact(int box, float gravDir)
+        {
+            HeadTouching = false;
+            Span<Vector2> sides = stackalloc Vector2[] { new Vector2(0f, gravDir), new Vector2(1f, 0f), new Vector2(-1f, 0f), new Vector2(0f, -gravDir) };
+            foreach (Vector2 side in sides)
+            {
+                if (!Solid(pos[0] + side * 1.5f, box))
+                    continue;
+                HeadTouching = true;
+                TouchNormal = side;
+                return;
+            }
+        }
+
         // Give a free head a velocity (px per tick), for the tick a driven head is let go.
         public void SetHeadVelocity(Vector2 perTick)
         {
@@ -87,7 +105,7 @@ namespace IsmailsWeaponReworks.Common.Chain
             {
                 // hanging straight down from the hand, head first
                 Vector2 p = hand + new Vector2(0f, Math.Max(0f, length - i * link) * gravDir);
-                if (i == segments)
+                if (i == segments || Solid(p, 4))
                     p = hand;
                 pos.Add(p);
                 prev.Add(p);
@@ -114,7 +132,7 @@ namespace IsmailsWeaponReworks.Common.Chain
 
         float Rest(int segment) => segment < pos.Count - 2 ? link : Math.Max(0f, length - link * (pos.Count - 2));
 
-        /// <summary>One tick. Returns how hard the head hit a tile (always 0 while the free chain has no tile collision).</summary>
+        /// <summary>One tick. Returns how hard the free head hit a tile this tick (px per tick, 0 = no hit). Only the head collides, the links pass through blocks.</summary>
         /// <param name="pinnedHead">Where the weapon drives the head this tick (a spin, a throw); null = the head swings freely.</param>
         public float Step(Vector2 hand, float newLength, float linkLength, in VerletChainSettings s, Vector2? pinnedHead = null)
         {
@@ -163,7 +181,28 @@ namespace IsmailsWeaponReworks.Common.Chain
                     pos[i + 1] -= correction * wj;
                 }
             }
-            return 0f;
+
+            // The free head travels from where it started the tick to where it wants to be, stopping at solid tiles.
+            float impact = 0f;
+            if (driven)
+                HeadTouching = false;
+            else
+            {
+                Vector2 move = pos[0] - prev[0];
+                Vector2 allowed = Move(prev[0], move, s.HeadBoxPx, out bool blockedX, out bool blockedY);
+                if (blockedX || blockedY)
+                {
+                    impact = Math.Max(blockedX ? Math.Abs(move.X) : 0f, blockedY ? Math.Abs(move.Y) : 0f);
+                    pos[0] = prev[0] + allowed;
+                    float friction = MathHelper.Clamp(s.Friction, 0f, 1f);
+                    prev[0] = pos[0] - new Vector2(blockedX ? 0f : allowed.X * friction, blockedY ? 0f : allowed.Y * friction);
+                }
+                // A head stuck far behind a block would stretch the chain without end: lay it straight again.
+                if (Vector2.Distance(pos[0], hand) > length * 1.6f + 24f)
+                    Reset(hand, s.GravDir);
+                FindContact(s.HeadBoxPx, s.GravDir);
+            }
+            return impact;
         }
     }
 }

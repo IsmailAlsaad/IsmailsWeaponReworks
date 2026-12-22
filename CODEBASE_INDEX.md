@@ -388,9 +388,9 @@ tModLoader/other bases -> project types:
     +BodyTouches(Rectangle,Vector2,Vector2,float)[s] +Touches(Rectangle,Vector2,Vector2,float,Vector2,Vector2,float,float)[s] +InTriangle(Vector2,Vector2,Vector2,Vector2)[s]
 
 ### Common/Chain/
-**VerletChain.cs**
+**VerletChain.cs** uses: Span
   struct VerletChainSettings
-    +Gravity:float +Damping:float +HeadMass:float +Iterations:int +GravDir:float
+    +Gravity:float +Damping:float +HeadMass:float +Iterations:int +GravDir:float +HeadBoxPx:int +Friction:float
   class VerletChain
     +Count:int +this:Vector2 +Head:Vector2 +Ready:bool +HeadTouching:bool +TouchNormal:Vector2 +Move(Vector2,Vector2,int,out bool,out bool)[s] +SetHeadVelocity(Vector2) +Step(Vector2,float,float,VerletChainSettings,Vector2?)
 
@@ -1463,7 +1463,7 @@ tModLoader/other bases -> project types:
     +SoundFolder:string[s] +PlayLunge(Vector2)[s] +PlaySnap(Vector2,float)[s] +PlayHit(Vector2)[s] +PlayThrow(Vector2)[s] +Whoosh(Vector2)[s] +PullOut(Vector2)[s] +Bounce(Vector2,int)[s] +Implant(Vector2)[s] +Rattle(Vector2,float)[s] +Stick(Vector2,Vector2)[s] +Drip(Vector2)[s] +Bleed(Vector2)[s] +TearOut(Vector2,Vector2)[s] +Unsheathe(Vector2,Vector2)[s] +SnipGlint(Vector2,Vector2)[s] +DrawDebugLine(Vector2,Vector2,Color)[s]
 **StylishScissorsGlobalItem.cs** uses: HeldAim, ReworkToggle, StylishScissorsPlayer, StylishScissorsSnipProjectile, StylishScissorsTuning
   class StylishScissorsGlobalItem : GlobalItem
-    +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov]
+    +AppliesToEntity(Item,bool)[ov] +CanUseItem(Item,Player)[ov] +Shoot(Item,Player,EntitySource_ItemUse_WithAmmo,Vector2,Vector2,int,int,float)[ov] +ModifyTooltips(Item,List<TooltipLine>)[ov]
 **StylishScissorsPlayer.cs** uses: HeldAim, ReworkToggle, StylishScissorsSnipProjectile, StylishScissorsThrowProjectile, StylishScissorsThrownProjectile
   class StylishScissorsPlayer : ModPlayer
     +TakeStep() +Find(int,int)[s] +BlocksSnip:bool +PostUpdate()[ov]
@@ -1675,7 +1675,7 @@ tModLoader/other bases -> project types:
     +Texture:string[ov] +CanDamage()[ov] +CanCutTiles()[ov] +ShouldUpdatePosition()[ov] +AI()[ov] +PreDraw(ref Color)[ov] +AddBehindHandDrawData(ref PlayerDrawSet) +AddBehindBodyDrawData(ref PlayerDrawSet)
 **ChainKnifeTuning.cs** uses: VerletChainSettings
   static class ChainKnifeTuning
-    +IdleChainPx:float[s] +IdleArmDeg:float[s] +DrawOutTicks:int[s] +WindupTicks:int[s] +SpinMinDeg:float[s] +SpinRadiusPx:float[s] +SpinEndSpeed:float[s] +SpinCarryMax:float[s] +ArmLiftPart:float[s] +ArmSwingStart:float[s] +WindupArmDeg:float[s] +ArmWobbleDeg:float[s] +ArmFollow:float[s] +ReachPx:float[s] +ThrowSpeed:float[s] +ThrowGravity:float[s] +AimLift:float[s] +SpinHeadSettleTicks:float[s] +MaxFlightTicks:int[s] +JerkKeep:float[s] +TileBounce:float[s] +FallTicks:int[s] +FallDrag:float[s] +HitBounce:float[s] +HitHangTicks:int[s] +HitThicknessPx:float[s] +ReelStartSpeed:float[s] +ReelAccel:float[s] +ReelMaxSpeed:float[s] +ReelCarry:float[s] +FlightSlackPx:float[s] +AttackIterations:int[s] +FlightHeadTurn:float[s] +WaveAmplitudePx:float[s] +WaveLengthPx:float[s] +WaveWidthPx:float[s] +WaveSpeed:float[s] +WaveLifeTicks:int[s] +Gravity:float[s] +Damping:float[s] +HeadMass:float[s] +Iterations:int[s] +HeadBoxPx:int[s] +WaterDamping:float[s] +ScrapeSpeed:float[s] +ScrapeSparksPerPx:float[s] +ScrapeSoundTicks:int[s] +ScrapeSparkLength:float[s] +ScrapeSparkLifeTicks:int[s] +ScrapeSparkMinSpeed:float[s] +ScrapeSparkMaxSpeed:float[s] +ScrapeSparkSpreadDegrees:float[s] +ScrapeSparkColor:Color[s] +LinkOverlapPx:float[s] +HeadRotationDeg:float[s] +HeadTurn:float[s] +HeadScale:float[s] +ClinkSpeed:float[s] +Chain(float,bool)[s]
+    +IdleChainPx:float[s] +IdleArmDeg:float[s] +DrawOutTicks:int[s] +WindupTicks:int[s] +SpinMinDeg:float[s] +SpinRadiusPx:float[s] +SpinEndSpeed:float[s] +SpinCarryMax:float[s] +ArmLiftPart:float[s] +ArmSwingStart:float[s] +WindupArmDeg:float[s] +ArmWobbleDeg:float[s] +ArmFollow:float[s] +ReachPx:float[s] +ThrowSpeed:float[s] +ThrowGravity:float[s] +AimLift:float[s] +SpinHeadSettleTicks:float[s] +MaxFlightTicks:int[s] +JerkKeep:float[s] +TileBounce:float[s] +FallTicks:int[s] +FallDrag:float[s] +HitBounce:float[s] +HitHangTicks:int[s] +HitThicknessPx:float[s] +ReelStartSpeed:float[s] +ReelAccel:float[s] +ReelMaxSpeed:float[s] +ReelCarry:float[s] +FlightSlackPx:float[s] +AttackIterations:int[s] +FlightHeadTurn:float[s] +WaveAmplitudePx:float[s] +WaveLengthPx:float[s] +WaveWidthPx:float[s] +WaveSpeed:float[s] +WaveLifeTicks:int[s] +Gravity:float[s] +Damping:float[s] +HeadMass:float[s] +Iterations:int[s] +HeadBoxPx:int[s] +Friction:float[s] +WaterDamping:float[s] +ScrapeSpeed:float[s] +ScrapeSparksPerPx:float[s] +ScrapeSoundTicks:int[s] +ScrapeSparkLength:float[s] +ScrapeSparkLifeTicks:int[s] +ScrapeSparkMinSpeed:float[s] +ScrapeSparkMaxSpeed:float[s] +ScrapeSparkSpreadDegrees:float[s] +ScrapeSparkColor:Color[s] +LinkOverlapPx:float[s] +HeadRotationDeg:float[s] +HeadTurn:float[s] +HeadScale:float[s] +ClinkSpeed:float[s] +Chain(float,bool)[s]
 
 ### Content/Weapons/Melee/PreHardmode/Flails/FlamingMace/
 **FlamingMaceBlastProjectile.cs** uses: FlamingMaceFx, FlamingMaceTuning, IceFx, RemoteHitTracker
