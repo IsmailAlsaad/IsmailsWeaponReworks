@@ -41,7 +41,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float ReelMaxSpeed => 30f;
         public static float ReelCarry => 0.15f;        // how much reel speed the caught head swings on with
         public static float FlightSlackPx => 4f;
-        public static int AttackIterations => 20;      // higher = the long chain stretches less
+        public static int AttackIterations => 40;      // higher = the long chain stretches less
         public static float FlightHeadTurn => 0.7f;
 
         // ---- throw wave ----
@@ -53,18 +53,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
 
         // ---- chain physics ----
         public static float Gravity => 0.45f;
-        public static float Damping => 0.975f;
-        public static float HandFrame => 0.8f;         // lower = the head trails more while running
+        public static float Damping => 0.975f;         // part of the speed kept per tick; lower = settles sooner, but trails more while running
         public static float HeadMass => 3f;
-        public static int Substeps => 4;
         public static int Iterations => 8;
-        public static int LinkBoxPx => 4;
-        public static int HeadBoxPx => 8;
-        public static float Friction => 0.8f;         // part of the sliding speed the head keeps on a tile, per tick
-        public static float WindPush => 0.25f;         // idle head push at wind speed 1 (50 mph), px per tick per tick
-        public static float WindGust => 0.6f;          // how much the push swells and drops (0 = steady)
+        public static int HeadBoxPx => 8;              // the driven head's tile box (attack)
         public static float WaterDamping => 0.9f;      // replaces Damping while the head is in liquid
-        public static float HeadAirDrag => 0.012f;     // higher = the head trails more when falling and running; 0 = none
 
         // ---- scraping ----
         public static float ScrapeSpeed => 0.8f;       // the head must slide faster than this (px per tick) to spark
@@ -83,21 +76,14 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float HeadTurn => 0.35f;         // how fast the head turns to the chain's direction
         public static float HeadScale => 1f;
         public static float ClinkSpeed => 3.5f;
-        public static bool DebugSwingLog => true;      // TEMPORARY: logs 4 s of the idle chain after you stop walking        // a tile hit faster than this clinks and sparks
 
         public static VerletChainSettings Chain(float gravDir, bool wet) => new VerletChainSettings
         {
             Gravity = Gravity,
             Damping = wet ? WaterDamping : Damping,
-            HandFrame = HandFrame,
             HeadMass = HeadMass,
-            Substeps = Substeps,
             Iterations = Iterations,
-            LinkBoxPx = LinkBoxPx,
-            HeadBoxPx = HeadBoxPx,
-            Friction = Friction,
-            GravDir = gravDir,
-            HeadAirDrag = wet ? 0f : HeadAirDrag
+            GravDir = gravDir
         };
     }
 }

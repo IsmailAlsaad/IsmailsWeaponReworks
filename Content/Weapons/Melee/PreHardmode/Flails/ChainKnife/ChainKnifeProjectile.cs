@@ -28,7 +28,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         int scrapeSoundCooldown;
         float scrapeSparks;        // sparks owed: fractions add up over the ticks
         float headRotation;
-        int swingLogTicks;         // TEMPORARY, see DebugSwingLog
         VerletChain chain;
         Vector2 hand;
         Asset<Texture2D> chainTexture;
@@ -95,7 +94,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             float linkPx = Math.Max(4f, ChainTexture().Height - ChainKnifeTuning.LinkOverlapPx);
             Vector2 headBefore = chain.Ready ? chain.Head : hand;
             VerletChainSettings settings = ChainKnifeTuning.Chain(gravDir, wet);
-            settings.HeadWind = wet ? 0f : Wind(chain.Ready ? chain.Head : hand);
             float impact = 0f;
             if (seenState == Phase.Idle)
             {
@@ -110,7 +108,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             {
                 // the head is driven: the links follow between it and the hand
                 settings.Iterations = ChainKnifeTuning.AttackIterations;
-                settings.NoTiles = seenState == Phase.Windup || seenState == Phase.Reel;
                 float slack = seenState == Phase.Windup ? 1f : ChainKnifeTuning.FlightSlackPx;
                 chain.Step(hand, Vector2.Distance(hand, Projectile.Center) + slack, linkPx, settings, Projectile.Center);
             }
@@ -150,22 +147,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 }
             }
 
-            // ---- TEMPORARY: find the midline jump ----
-            if (ChainKnifeTuning.DebugSwingLog && Projectile.owner == Main.myPlayer && seenState == Phase.Idle)
-            {
-                if (Math.Abs(owner.velocity.X) > 0.5f)
-                    swingLogTicks = 240;
-                else if (swingLogTicks > 0)
-                {
-                    swingLogTicks--;
-                    Vector2 fromCenter = hand - owner.MountedCenter;
-                    Vector2 head = chain.Head - hand;
-                    Vector2 middle = chain[1] - hand;
-                    Mod.Logger.Info(FormattableString.Invariant(
-                        $"CKDBG t={swingLogTicks} dir={owner.direction} hand={fromCenter.X:0.00},{fromCenter.Y:0.00} head={head.X:0.00},{head.Y:0.00} n1={middle.X:0.00},{middle.Y:0.00} nodes={chain.Count} link={linkPx:0.0} wind={settings.HeadWind:0.000} touch={(chain.HeadTouching ? 1 : 0)} rot={headRotation:0.00}"));
-                }
-            }
-
             // ---- the head turns with the chain ----
             Vector2 along = chain.Head - chain[Math.Min(2, chain.Count - 1)];
             float turn = ChainKnifeTuning.HeadTurn;
@@ -186,16 +167,6 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 float target = along.ToRotation() + MathHelper.ToRadians(ChainKnifeTuning.HeadRotationDeg);
                 headRotation += MathHelper.WrapAngle(target - headRotation) * turn;
             }
-        }
-
-        // Outdoors only: above the surface with no wall behind. Main.windSpeedCurrent is the same on every machine.
-        static float Wind(Vector2 at)
-        {
-            if (at.Y / 16f > Main.worldSurface || Framing.GetTileSafely(at.ToTileCoordinates()).WallType > 0)
-                return 0f;
-            float time = (float)Main.timeForVisualEffects;
-            float gust = 1f + ChainKnifeTuning.WindGust * (float)(Math.Sin(time * 0.07f) * 0.6 + Math.Sin(time * 0.023f) * 0.4);
-            return Main.windSpeedCurrent * ChainKnifeTuning.WindPush * gust;
         }
 
         Texture2D ChainTexture()

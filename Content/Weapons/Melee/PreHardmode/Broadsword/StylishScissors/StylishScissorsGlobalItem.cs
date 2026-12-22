@@ -1,6 +1,7 @@
 ﻿using IsmailsWeaponReworks.Common;
 using IsmailsWeaponReworks.Common.Rework;
 using Microsoft.Xna.Framework;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -61,6 +62,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Broadsword.Styl
             int step = player.GetModPlayer<StylishScissorsPlayer>().TakeStep();
             Projectile.NewProjectile(source, player.MountedCenter, new Vector2(speed, 0f), type, damage, knockback, player.whoAmI, step, 0f, aim);
             return false;
+        }
+
+        public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
+        {
+            tooltips.Add(new TooltipLine(Mod, "Scissors1", "Right click to throw and retract"));
+            //tooltips.Add(new TooltipLine(Mod, "Phaseblade2", "Click again to call it back: it flies to your hand, hurting enemies on the way"));
         }
     }
 }

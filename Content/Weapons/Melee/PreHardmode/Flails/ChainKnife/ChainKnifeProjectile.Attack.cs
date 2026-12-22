@@ -156,7 +156,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                     behindBody = false;
                     if (previous != Phase.Idle)
                     {
-                        chain?.SetHeadVelocity(Projectile.velocity * ChainKnifeTuning.ReelCarry / Math.Max(1, ChainKnifeTuning.Substeps));
+                        chain?.SetHeadVelocity(Projectile.velocity * ChainKnifeTuning.ReelCarry);
                         ChainKnifeFx.Catch(Projectile.Center);
                     }
                     Projectile.velocity = Vector2.Zero;

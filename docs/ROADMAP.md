@@ -237,7 +237,7 @@ so that it works with hot reload
 - [~] Night's Edge patch 6a3 (2026-11-14, section 23, applied, untested): (1) THE IMPALE HOLD KEEPS ITS BLADE ANGLE: the blade stays `ImpaleBladeAngleDeg` off the arm the whole hold (it no longer straightens out) and only the arm lifts, from where the swing ended to `ImpaleHeldAngleDeg` (above the horizontal, 90 = straight up; replaces `ImpaleLiftDeg`). (2) THE WAVE HAS A TRAIL ON EACH TIP of its crescent (`PixelTrail` with `NightsEdgeWaveTipTrailStyle`, the flail head's glow + hot core look; `WaveTipTrailWidth`, `WaveTipTrailLifeTicks`).
 - [~] Night's Edge patch 6a2 (2026-11-14, section 23, applied, untested): three changes on top of 6a. (1) THE WAVES PASS THROUGH BLOCKS (`tileCollide` false; they end at the end of their range). (2) THE DARK DROPLETS AND PUDDLES NOW HURT: an enemy that touches one takes `DropDamageMultiplier` 0.35 of the Night's Edge's damage (with the player's melee bonuses) at most once per `DropHitCooldownTicks` 30 across all droplets, plus the Shadowflame as before. (3) THE IMPALE IS AN UPPERCUT: the arm drops 75 deg below the aim, then swings up to the aim in 7 ticks with the blade held `ImpaleBladeAngleDeg` 90 deg off the arm (across the hand like a hook; 0 = the old straight stab); the blade sweeps an arc, which is what catches the enemy; during the hold the arm rises and the blade straightens out along it, lifting the enemy
 - [~] Light's Bane (2026-11-13, section 19, applied, untested): the charge now fades even when full: it holds `ChargeHoldTicks` (180) after the last counted hit, then drains by `ChargeDecayPerTick`; the imbue still holds it at full while the buff lasts (`LightsBanePlayer`, one condition removed)
-- [~] Chain Knife (section 47, planned 2026-12-21, patches K1 to K5): vanilla `ItemID.ChainKnife`; simulated chain, dangling idle, back-spin throw with a traveling wave, tile rope swing, enemy whip snap; K1 (idle dangle, put away before switching) applied, untested; K1 tested 2026-12-21 (passed apart from the changes of K1b); K1b (solid tiles only, scrape sparks, head air drag, instant switching) applied, untested; K2 (back spin, throw, wave, hit, miss, reel) applied, untested
+- [~] Chain Knife (section 47, planned 2026-12-21, patches K1 to K5): vanilla `ItemID.ChainKnife`; simulated chain, dangling idle, back-spin throw with a traveling wave, tile rope swing, enemy whip snap; K1 (idle dangle, put away before switching) applied, untested; K1 tested 2026-12-21 (passed apart from the changes of K1b); K1b (solid tiles only, scrape sparks, head air drag, instant switching) applied, untested; K2 (back spin, throw, wave, hit, miss, reel) applied, untested; chain sim rewritten as plain verlet, steps 1 to 5 (step 1 applied 2026-12-21, untested)
 
 ## 1. Ice Boomerang (vanilla `ItemID.IceBoomerang`) [DONE]
 
@@ -2508,7 +2508,7 @@ B2b test: the gust does no damage (no numbers on enemies, a target dummy keeps i
 
 Next prompt for a new chat: "Bat Bat (docs/ROADMAP.md section 46): B2 and B2b test results: <paste>. If they pass (or with the fixes listed), implement patch B3 (polish from the test results: gust and push numbers, crescent look, cloud amount, anything else I list). Clone the repo first; the gust is `BatBatGustProjectile` with `BatBatGustFx`, `BatBatGustNet` and `BatBatGustPushTune`, and the numbers are in `BatBatTuning` (sections: the gust flight, enemy push, hitbox, player push, crescents, streaks, cloud gore, feel)."
 
-## 47. Chain Knife (vanilla `ItemID.ChainKnife`, item 1325, projectile 273, Flails) [planned 2026-12-21; defaults accepted; K1 tested 2026-12-21; K1b, K2 applied, untested]
+## 47. Chain Knife (vanilla `ItemID.ChainKnife`, item 1325, projectile 273, Flails) [planned 2026-12-21; defaults accepted; K1 tested 2026-12-21; K1b, K2 applied, untested; chain rewrite step 1 applied, untested]
 
 Design (Ismail): vanilla sprites for the chain and the knife head. The chain is simulated, one segment per chain link.
 - IDLE (item held): the head dangles about 20 px below the hand on a short piece of chain, physically simulated, with its own momentum and inertia, affected by the player's velocity.
@@ -2526,7 +2526,7 @@ Accepted defaults (change any of them and say so):
 - Damage: the head entering an enemy deals the weapon's damage, the snap out deals 1.5x. An enemy that dies first: the head just retracts. Vanilla stats, drop and price unchanged.
 - Death, crowd control or mounting removes the chain at once.
 
-Chain (`Common/Chain/`, new; `Common/Rope/VerletRope` is pinned at both ends and moves with the hand, so it cannot give inertia): a verlet chain in world space, one point per link (link length = the chain sprite's height), the head a heavier end point, several substeps per tick, links collide with tiles. The waves are NOT physics: a sine inside a moving envelope, added sideways to the drawn links (hand to head or head to hand), so size, speed and fade are exact and tunable. The whip hit lands on the tick the wave reaches the head.
+Chain (`Common/Chain/VerletChain`, rewritten 2026-12-21, see K2d): plain verlet in world space, one point per link plus the head, hand pinned, head heavier; each tick velocity times damping plus gravity, then a few passes of pull-only distance constraints (the chain can go slack). `Common/Rope/VerletRope` is not used: it is pinned at both ends and moves with the hand, so it cannot give inertia. The waves are NOT physics: a sine inside a moving envelope, added sideways to the drawn links (hand to head or head to hand), so size, speed and fade are exact and tunable. The whip hit lands on the tick the wave reaches the head.
 
 MULTIPLAYER: one held projectile per player, spawned while the item is held (the yoyo pattern). The owner's client decides the click, the aim, the head's flight, the latch (tile position, or NPC index plus offset), the locked length, the hits and the release. Synced: state, head position and velocity, latch data and a wave serial. Every machine simulates its own links, plays its own waves, arm poses and idle. Swinging changes `Player.velocity` on the owner's client only (vanilla player sync carries it). Hits are the owner's normal hits. No custom packets.
 
@@ -2571,6 +2571,21 @@ Files: new `ChainKnifeProjectile.Attack.cs` (partial class) and `Common/BehindBo
 - Wind pushes the idle head outdoors (`WindPush`, `WindGust`).
 - The spin runs the other way (forward, up, behind, underhand release), slides along blocks, and the head points away from the player's center. The arc is lifted to the aim (`AimLift`).
 
-Open bug: the idle head keeps swinging after walking and jumps at the player's midline. Not reproduced outside the game; K2c adds a temporary log (`DebugSwingLog`, lines tagged `CKDBG` in client.log). Remove it once fixed.
+### K2d (chain rewrite): plain verlet, one step per test
 
-Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47): K2b/K2c test results: <paste>. Fix what failed, then start patch K3. Clone the repo first."
+Replaces the K1 to K2c simulation. Left out on purpose: substeps, hand-frame blending, air drag, wind, link tile collision, friction.
+- Step 1 (applied 2026-12-21, untested): core sim. The free chain and head pass through ALL blocks. The attack's driven head still collides (`VerletChain.Move`). `HeadTouching` and the impact speed are stubbed, so no scrape or idle clink. `DebugSwingLog` removed.
+- Step 2: head collision with fully solid tiles only (platforms pass through).
+- Step 3: scrape sparks, scrape sound, clink (the Fx and projectile code is still there).
+- Step 4, only if the feel needs it: head air drag, outdoor wind.
+- Step 5: K3 (tile latch, return wave, rope swing).
+
+Midline jerk: cause unknown. A harness run of the old class (walk, stop, turn, flat floor, wind) showed no jerk, so check it in game. If it is still there in step 1, debug `BuildJoints` / `DrawKnife` before adding anything.
+
+For step 2: the idle hand is about 14 px above the player's feet and the chain is 30 px, so a standing player's head will reach the floor again once it collides (in step 1 it hangs about 20 px into the floor).
+
+Without substeps a fast throw stretches the chain more, so `AttackIterations` went from 20 to 40 (harness: about 9 to 15 px extra at full reach, 14 to 31 px at 20).
+
+Multiplayer: unchanged. The idle chain is not synced (every machine simulates its own); the owner decides the attack and syncs the head.
+
+Next prompt for a new chat: "Chain Knife (docs/ROADMAP.md section 47, K2d): step 1 test results: <paste>. Fix what failed, then do step 2. Clone the repo first."
