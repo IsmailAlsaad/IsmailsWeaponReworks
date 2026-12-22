@@ -50,14 +50,13 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float HookLift => 1f;            // 1 = lobbed up so gravity drops the player onto the point, 0 = straight at it
         public static float HookMinPx => 64f;          // a hit closer than this gives no pull
         public static int HookStreakTicks => 18;       // dust trailing the pulled player
-        public static int HookStickTicks => 10;        // how long the head stays stuck in the tile before the reel
         public static float HookBuryPx => 0f;          // how much of the tip sinks into the tile (hidden)
         public static float HookDownMin => 0.25f;      // a pull this much downward (0 = level, 1 = straight down) goes through platforms
         public static float HookArrivePx => 28f;       // a downward pull ends this close to the hit point
         public static float HookKeep => 0.3f;          // part of the speed kept after a downward pull
         public static float SpinAimFollow => 0.3f;     // how fast the spin follows the cursor in the windup
 
-        // ---- enemy latch and whip (tick counts are at 100% melee speed) ----
+        // ---- latch and whip, enemy and tile (tick counts are at 100% melee speed) ----
         public static int LatchPauseTicks => 10;       // the knife bites and the arm rears back
         public static float WhipWaveSpeed => 34f;      // px per tick, from the hand to the enemy
         public static int WhipMinTicks => 5;           // the whip never arrives sooner than this
@@ -103,6 +102,8 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float HeadRotationDeg => 90f;    // added to the chain direction (the vanilla head sprite points up)
         public static float HeadTurn => 0.35f;         // how fast the head turns to the chain's direction
         public static float HeadScale => 1f;
+        public static float HeadAlignPx => 60f;        // chain this close behind the head lines up with it, fading out (drawn only)
+        public static float HeadAlignStrength => 1f;   // 0 = off, 1 = fully in line right at the head
         public static float ClinkSpeed => 3.5f;
 
         public static VerletChainSettings Chain(float gravDir, bool wet) => new VerletChainSettings

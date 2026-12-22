@@ -204,6 +204,10 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             Vector2 line = (chain.Head - chain[chain.Count - 1]).SafeNormalize(Vector2.UnitX);
             Vector2 side = new Vector2(-line.Y, line.X);
 
+            // near the head the chain lines up behind it: full at the head, gone after HeadAlignPx (and always gone at the hand)
+            Vector2 back = -(headRotation - MathHelper.ToRadians(ChainKnifeTuning.HeadRotationDeg)).ToRotationVector2();
+            float alignPx = Math.Max(1f, Math.Min(ChainKnifeTuning.HeadAlignPx, total));
+
             drawPath.Clear();
             drawPath.Add(chain.Head);
             float fromHead = 0f;
@@ -216,7 +220,11 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 for (int p = 1; p <= pieces; p++)
                 {
                     float f = p / (float)pieces;
-                    drawPath.Add(Vector2.Lerp(a, b, f) + side * Wave(total - fromHead - length * f, total));
+                    float behind = fromHead + length * f;
+                    float weight = Math.Max(0f, 1f - behind / alignPx);
+                    weight = weight * weight * (3f - 2f * weight) * ChainKnifeTuning.HeadAlignStrength;
+                    Vector2 point = Vector2.Lerp(Vector2.Lerp(a, b, f), chain.Head + back * behind, weight);
+                    drawPath.Add(point + side * Wave(total - behind, total));
                 }
                 fromHead += length;
             }
@@ -269,7 +277,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             {
                 // the tip is the top of the sprite: what is inside the tile or the enemy is not drawn
                 float hidden = ChainKnifeTuning.LatchBuryPx;
-                if (State != Phase.Latch)
+                if (tileSnap)
                 {
                     float surface = SurfaceAhead(chain.Head, stickAngle.ToRotationVector2(), HeadHalfPx);
                     hidden = surface >= 0f ? HeadHalfPx - surface : 0f;
