@@ -50,7 +50,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float HookLift => 1f;            // 1 = lobbed up so gravity drops the player onto the point, 0 = straight at it
         public static float HookMinPx => 64f;          // a hit closer than this gives no pull
         public static int HookStreakTicks => 18;       // dust trailing the pulled player
-        public static float HookBuryPx => 0f;          // how much of the tip sinks into the tile (hidden)
+        public static float HookBuryPx => 10f;          // how much of the tip sinks into the tile (hidden)
         public static float HookDownMin => 0.25f;      // a pull this much downward (0 = level, 1 = straight down) goes through platforms
         public static float HookArrivePx => 28f;       // a downward pull ends this close to the hit point
         public static float HookKeep => 0.3f;          // part of the speed kept after a downward pull
@@ -66,7 +66,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         public static float WhipArmThroughDeg => 30f;  // and snaps through to this far below it
         public static float SnapDamageMult => 1.5f;
         public static float SnapPopSpeed => 9f;        // the head ripped out of the enemy (px per tick)
-        public static float LatchBuryPx => 0f;         // how much of the tip is hidden in the enemy
+        public static float LatchBuryPx => 10f;         // how much of the tip is hidden in the enemy
         public static float LatchBreakMult => 1.6f;    // the knife tears free beyond this many reaches
         public static float SlackPullInPx => 30f;      // a head beyond reach comes back this fast while hanging
 

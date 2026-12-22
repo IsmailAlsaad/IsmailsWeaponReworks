@@ -27,6 +27,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         int clinkCooldown;
         int scrapeSoundCooldown;
         float scrapeSparks;        // sparks owed: fractions add up over the ticks
+        bool buriedPending;        // the behind-tiles pass of this frame is still to be drawn
         float headRotation;
         VerletChain chain;
         Vector2 hand;
@@ -169,6 +170,7 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 float target = along.ToRotation() + MathHelper.ToRadians(ChainKnifeTuning.HeadRotationDeg);
                 headRotation += MathHelper.WrapAngle(target - headRotation) * turn;
             }
+            Projectile.hide = Stuck;   // DrawBehind is only asked for hidden projectiles
         }
 
         Texture2D ChainTexture()
@@ -178,7 +180,30 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
         }
 
         // Drawn by BehindHandLayer: over the body, under the front hand.
-        public override bool PreDraw(ref Color lightColor) => false;
+        // A stuck head (Projectile.hide) is drawn behind tiles and enemies, so they cover the sunk part. The links over the head's
+        // back half go with it, to stay under the head. The rest of the chain is still drawn in the player's layers.
+        public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
+        {
+            if (!Projectile.hide)
+                return;
+            behindNPCsAndTiles.Add(index);
+            buriedPending = true;
+        }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            // vanilla asks a second time for the held projectile inside the player's draw: only the first call draws
+            if (Projectile.hide && buriedPending && chain != null && chain.Ready && presence > 0f)
+            {
+                buriedPending = false;
+                int near = BuildKnife();
+                QueueLinks(0, near);
+                QueueHead();
+                foreach (DrawData data in knifeData)
+                    data.Draw(Main.spriteBatch);
+            }
+            return false;
+        }
 
         public void AddBehindHandDrawData(ref PlayerDrawSet drawInfo)
         {
@@ -249,14 +274,22 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 drawJoints.Add(drawPath[drawPath.Count - 1]);
         }
 
-        void DrawKnife(ref PlayerDrawSet drawInfo)
-        {
-            if (chain == null || !chain.Ready || presence <= 0f)
-                return;
+        readonly List<DrawData> knifeData = new List<DrawData>();
 
+        // Lays out the chain and empties the queue. Returns how many links, from the head, lie over the head sprite.
+        int BuildKnife()
+        {
+            float linkPx = Math.Max(4f, ChainTexture().Height - ChainKnifeTuning.LinkOverlapPx);
+            BuildJoints(linkPx);
+            knifeData.Clear();
+            return Math.Min(drawJoints.Count - 1, (int)Math.Ceiling(HeadHalfPx / linkPx));
+        }
+
+        // Links first..last-1 (0 = at the head), the one farthest from the head first.
+        void QueueLinks(int first, int last)
+        {
             Texture2D link = ChainTexture();
-            BuildJoints(Math.Max(4f, link.Height - ChainKnifeTuning.LinkOverlapPx));
-            for (int i = drawJoints.Count - 2; i >= 0; i--)
+            for (int i = last - 1; i >= first; i--)
             {
                 Vector2 a = drawJoints[i];
                 Vector2 d = drawJoints[i + 1] - a;
@@ -266,28 +299,33 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
                 Vector2 middle = a + d * 0.5f;
                 int height = Math.Min(link.Height, (int)Math.Ceiling(length + ChainKnifeTuning.LinkOverlapPx));
                 Rectangle source = new Rectangle(0, 0, link.Width, Math.Max(1, height));
-                drawInfo.DrawDataCache.Add(new DrawData(link, middle - Main.screenPosition, source, Light(middle),
+                knifeData.Add(new DrawData(link, middle - Main.screenPosition, source, Light(middle),
                     d.ToRotation() + MathHelper.PiOver2, source.Size() * 0.5f, 1f, SpriteEffects.None, 0));
             }
+        }
 
+        void QueueHead()
+        {
             Texture2D head = TextureAssets.Projectile[Type].Value;
-            Rectangle headSource = head.Bounds;
-            Vector2 origin = head.Size() * 0.5f;
-            if (Stuck)
+            knifeData.Add(new DrawData(head, chain.Head - Main.screenPosition, head.Bounds, Light(chain.Head),
+                headRotation, head.Size() * 0.5f, ChainKnifeTuning.HeadScale * presence, SpriteEffects.None, 0));
+        }
+
+        void DrawKnife(ref PlayerDrawSet drawInfo)
+        {
+            if (chain == null || !chain.Ready || presence <= 0f)
+                return;
+
+            int near = BuildKnife();
+            if (Projectile.hide)
+                QueueLinks(near, drawJoints.Count - 1);   // the rest is drawn behind the tiles
+            else
             {
-                // the tip is the top of the sprite: what is inside the tile or the enemy is not drawn
-                float hidden = ChainKnifeTuning.LatchBuryPx;
-                if (tileSnap)
-                {
-                    float surface = SurfaceAhead(chain.Head, stickAngle.ToRotationVector2(), HeadHalfPx);
-                    hidden = surface >= 0f ? HeadHalfPx - surface : 0f;
-                }
-                int cut = (int)MathHelper.Clamp(hidden / Math.Max(0.1f, ChainKnifeTuning.HeadScale), 0f, head.Height / 2);
-                headSource = new Rectangle(0, cut, head.Width, head.Height - cut);
-                origin.Y -= cut;
+                QueueLinks(0, drawJoints.Count - 1);
+                QueueHead();
             }
-            drawInfo.DrawDataCache.Add(new DrawData(head, chain.Head - Main.screenPosition, headSource, Light(chain.Head),
-                headRotation, origin, ChainKnifeTuning.HeadScale * presence, SpriteEffects.None, 0));
+            foreach (DrawData data in knifeData)
+                drawInfo.DrawDataCache.Add(data);
         }
 
         static Color Light(Vector2 world) => Lighting.GetColor((int)(world.X / 16f), (int)(world.Y / 16f));

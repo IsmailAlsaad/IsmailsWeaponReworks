@@ -571,7 +571,12 @@ namespace IsmailsWeaponReworks.Content.Weapons.Melee.PreHardmode.Flails.ChainKni
             stickAngle = direction.ToRotation();
             latchNpc = (short)target.whoAmI;
             latchType = target.type;
-            latchOffset = Vector2.Clamp(Projectile.Center - target.Center, -target.Size * 0.35f, target.Size * 0.35f);
+            // the tip goes LatchBuryPx past the edge of the hitbox, along the throw
+            Rectangle box = target.Hitbox;
+            Vector2 tip = Vector2.Clamp(Projectile.Center, box.TopLeft() + Vector2.One, box.BottomRight() - Vector2.One * 2f);
+            for (int i = box.Width + box.Height; i > 0 && box.Contains(tip.ToPoint()); i--)
+                tip -= direction;
+            latchOffset = tip - direction * (HeadHalfPx - ChainKnifeTuning.LatchBuryPx) - target.Center;
             Projectile.Center = target.Center + latchOffset;
             Projectile.velocity = Vector2.Zero;
             tileSnap = false;
